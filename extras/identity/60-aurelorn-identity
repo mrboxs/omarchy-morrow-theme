@@ -1,0 +1,3 @@
+#!/bin/bash
+# theme-set passes a slug. post-boot has no arguments.
+exec /usr/bin/python3 -B "$HOME/.config/omarchy/aurelorn/identity/activate.py" "$@"

@@ -1,0 +1,11 @@
+{
+  "logo": { "type": "none" },
+  "display": { "disableLinewrap": false },
+  "modules": [
+    {
+      "type": "command",
+      "key": " ",
+      "text": "python3 -I \"$HOME/.config/omarchy/aurelorn/fastfetch/render.py\""
+    }
+  ]
+}

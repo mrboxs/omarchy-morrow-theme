@@ -1,0 +1,71 @@
+/* Aurelorn · GTK 3. Load after THPM. Keep native geometry and focus indicators. */
+@define-color accent_fg_color #101918;
+@define-color destructive_fg_color #070D0C;
+
+window.background, dialog.background {
+  background-color: #101918;
+  color: #E0DBCB;
+}
+
+headerbar {
+  background-image: none;
+  background-color: #0B1211;
+  color: #E0DBCB;
+}
+
+.view:not(:selected):not(:disabled), list {
+  background-color: #101918;
+  color: #E0DBCB;
+}
+
+entry:not(:disabled) {
+  background-image: none;
+  background-color: #192725;
+  color: #E0DBCB;
+  caret-color: #F4EBD6;
+  border-color: #527773;
+}
+
+entry:focus, button:focus, treeview:focus, row:focus {
+  outline-color: #C5A167;
+  border-color: #C5A167;
+}
+
+entry:focus { box-shadow: inset 0 0 0 1px #C5A167; }
+
+selection, .view:selected:not(:disabled), row:selected:not(:disabled) {
+  background-color: #2D4842;
+  color: #F4EBD6;
+}
+
+button.suggested-action:not(:disabled), button.destructive-action:not(:disabled),
+check:checked:not(:disabled), radio:checked:not(:disabled) {
+  background-image: none;
+  background-color: #C5A167;
+  border-color: #C5A167;
+  color: #101918;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+button.suggested-action:hover:not(:disabled) {
+  background-color: #DDBD70;
+}
+
+button.destructive-action:not(:disabled) {
+  background-color: #D4776D;
+  border-color: #D4776D;
+  color: #070D0C;
+}
+
+button.destructive-action:hover:not(:disabled) {
+  background-color: #F19887;
+}
+
+button.suggested-action:focus, button.destructive-action:focus {
+  outline-color: #101918;
+}
+
+scrollbar slider:not(:disabled) { background-color: #527773; }
+scrollbar slider:hover:not(:disabled) { background-color: #96ADA0; }
+scrollbar slider:active:not(:disabled) { background-color: #C5A167; }

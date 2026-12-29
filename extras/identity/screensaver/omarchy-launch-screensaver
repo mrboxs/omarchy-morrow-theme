@@ -1,0 +1,36 @@
+#!/bin/bash
+# Install beside shell.qml, then link from ~/.local/bin for Omarchy's idle command.
+set -eu
+
+state=$HOME/.local/state/omarchy
+art=$state/current/theme/screensaver.txt
+dir=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+
+# Keep the full native CLI, including custom input, effects and headless tests.
+if [[ ! -r $state/current/theme.name || $(<"$state/current/theme.name") != aurelorn ||
+      ! -s $art || ! -r $dir/shell.qml || ! -r $dir/Gate.qml ||
+      ! -x /usr/bin/quickshell || $# -gt 1 ||
+      ( $# -eq 1 && $1 != force && $1 != --force ) ]]; then
+  exec /usr/bin/omarchy-launch-screensaver "$@"
+fi
+
+if (( $# == 0 )); then
+  [[ ! -f $state/toggles/screensaver-off ]] || exit 0
+  [[ $(omarchy-shell lock isLocked 2>/dev/null) != true ]] || exit 0
+fi
+
+AURELORN_GATE=$(<"$art")
+AURELORN_MOTION=0
+if [[ -r $HOME/.config/omarchy/aurelorn/motion/motion.lua && -r $dir/Fireflies.qml ]]; then
+  AURELORN_MOTION=1
+fi
+if [[ $(gsettings get org.gnome.desktop.interface enable-animations 2>/dev/null) == false ]] ||
+   hyprctl -j getoption animations:enabled 2>/dev/null | jq -e '.bool == false' &>/dev/null; then
+  AURELORN_REDUCED_MOTION=1
+fi
+export AURELORN_GATE AURELORN_REDUCED_MOTION AURELORN_MOTION
+
+# Both idle and lock dismiss the saver by matching the native path in its
+# command line. Keep that identifier on the single foreground overlay process.
+exec -a 'Aurelorn screensaver (/usr/lib/omarchy-screensaver/omarchy-screensaver)' \
+  /usr/bin/quickshell -n -p "$dir/shell.qml"

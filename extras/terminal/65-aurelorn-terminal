@@ -1,0 +1,5 @@
+#!/bin/bash
+# Omarchy passes the selected slug on theme-set and no argument on post-boot.
+set -eu
+file=$(readlink -f -- "$0")
+exec /usr/bin/python3 -B "${file%/*}/activate.py" "$@"

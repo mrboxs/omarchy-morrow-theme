@@ -1,0 +1,12 @@
+#!/bin/sh
+# Ctrl-T can return directories and non-regular entries too.
+[ -f "$1" ] && [ -r "$1" ] || exit 0
+case "$1" in
+  -*) set -- "./$1" ;;
+esac
+if command -v bat >/dev/null; then
+  exec bat --paging=never --style=header-filename --decorations=always --color=always \
+    --theme=ansi --sanitize=always --line-range=:250 -- "$1"
+fi
+# Keep the plain-text fallback bounded and strip terminal controls.
+head -c 65536 -- "$1" | LC_ALL=C tr -d '\000-\010\013-\037\177' | head -n 250

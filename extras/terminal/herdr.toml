@@ -1,0 +1,33 @@
+# Overlay for Herdr TUI. Keep the host ANSI palette and dark active-tab text.
+[theme]
+name = "terminal"
+
+[theme.custom]
+panel_bg = "reset"
+surface_dim = "#101918"
+surface0 = "#192725"
+surface1 = "#2D4842"
+overlay0 = "#7D9489"
+overlay1 = "#96ADA0"
+sidebar_bg = "#192725"
+active_row_bg = "#2D4842"
+selection_bg = "#2D4842"
+text = "#E0DBCB"
+subtext0 = "#96ADA0"
+green = "#97B47E"
+red = "#F19887"
+yellow = "#DDBD70"
+blue = "#80A6C0"
+teal = "#72B4A8"
+mauve = "#BA8CAA"
+peach = "#E7A064"
+
+[ui]
+accent = "#C5A167"
+status_indicators = "symbols"
+
+[ui.sidebar.spaces]
+rows = [["state_icon", { token = "workspace", bold = true }], ["branch", "git_status"]]
+
+[ui.sidebar.agents]
+rows = [["state_icon", "machine", "workspace", "tab"], ["agent", "state_text"]]

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="24" viewBox="0 0 224 24" fill="none">
+  <title>Lake journal divider</title>
+  <path stroke="#527773" d="M1 12h94m34 0h94"/>
+  <g stroke="#C5A167" stroke-width="1.25">
+    <path d="M112 3.5l8.5 8.5-8.5 8.5-8.5-8.5z"/>
+    <path d="M81 12l8-4 8 4-8 4zM143 12l-8-4-8 4 8 4z"/>
+  </g>
+  <path fill="#C5A167" d="M112 8l3 4-3 4-3-4zm-14 4 2-2 2 2-2 2zm24 0 2-2 2 2-2 2z"/>
+</svg>

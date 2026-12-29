@@ -1,0 +1,18 @@
+[lock]
+background       = "#101918"
+background-alpha = 1.0
+text             = "#E0DBCB"
+placeholder      = "#96ADA0"
+text-error       = "#D4776D"
+border           = "#C5A167"
+border-active    = "#C5A167"
+border-error     = "#D4776D"
+border-alpha     = 1.0
+border-width     = 3
+border-active-width = 3
+border-error-width  = 3
+selection        = "#2D4842"
+selection-alpha  = 1.0
+
+# Read only by the optional Aurelorn view. Stock Omarchy ignores this flag.
+aurelorn-symbol = true

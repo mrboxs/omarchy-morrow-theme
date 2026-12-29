@@ -1,0 +1,129 @@
+/* Aurelorn · Vesktop / Omarchy Midnight. Keep role, presence and avatar colours. */
+/* Midnight's "titlebar" mode hides history and moves controls onto the channel
+   header. Keep Discord's native row independent of the 12px panel gap. */
+html body {
+  --top-bar-height: 32px;
+  --top-bar-button-position: off;
+  --window-controls-padding: 0px;
+}
+
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:root {
+    --text-0: #101918;
+    --text-1: #F4EBD6;
+    --text-2: #E0DBCB;
+    --text-3: #BECBBC;
+    --text-4: #96ADA0;
+    --text-5: #96ADA0;
+    --bg-4: #101918;
+    --bg-3: #192725;
+    --bg-2: #2D4842;
+    --hover: #96ADA01C;
+    --active: #2D4842;
+    --active-2: #2D4842;
+    --border: #2D4842;
+    --border-hover: #527773;
+    --accent-1: #A3C9DD;
+    --accent-2: #DDBD70;
+    --accent-3: #C5A167;
+    --accent-4: #DDBD70;
+    --accent-5: #F1D894;
+    --accent-new: #D4776D;
+  }
+
+  #app-mount {
+    --focus-primary: #C5A167;
+    --background-modifier-selected: #2D4842;
+    --background-mod-strong: #2D4842;
+    --background-mentioned: #2D4842;
+    --background-mentioned-hover: #2D4842;
+    --scrollbar-thin-thumb: #527773;
+    --scrollbar-auto-thumb: #527773;
+    --text-link: #A3C9DD;
+  }
+
+  /* Friends and server navigation share a rail. Avoid changing panel widths. */
+  #app-mount :is([class^="privateChannels_"], [class^="sidebarList_"], [class^="peopleColumn_"]) {
+    background-color: #101918;
+  }
+
+  #app-mount :is([class^="membersWrap_"], [class^="members_"], [class^="nowPlayingColumn_"],
+                 [class^="nowPlayingColumn_"] [class^="scroller_"]) {
+    background-color: #192725 !important;
+  }
+
+  #app-mount :is([role="tab"][class*="addFriend_"], [role="tab"][data-tab-id="ADD_FRIEND"]):not([aria-disabled="true"]) {
+    background-color: #C5A167 !important;
+    color: #101918 !important;
+    font-weight: 650;
+  }
+  #app-mount [role="tab"][class*="addFriend_"]:hover:not([aria-disabled="true"]) {
+    background-color: #DDBD70 !important;
+  }
+
+  #app-mount :is([class*="modeSelected_"] [class^="link_"],
+                 [class^="privateChannels_"] [class^="selected_"],
+                 [class^="privateChannels_"] [class*=" selected_"],
+                 [class^="sidebarList_"] a[aria-current="page"]) {
+    background-color: #2D4842 !important;
+    color: #F4EBD6;
+  }
+  #app-mount [class*="modeSelected_"] [class^="name_"] { color: #F4EBD6; }
+
+  #app-mount [class*="message_"] {
+    /* Midnight draws a second stripe on mentions and active reply targets. */
+    &:is([class*="mentioned_"], [class*="hasReply_"], [class*="replying_"])::before {
+      content: none;
+    }
+
+    /* Discord marks incoming pings on the row. Quoted text may contain old mentions. */
+    &[class*="mentioned_"] {
+      background: var(--background-mentioned);
+      box-shadow: inset 2px 0 #C5A167;
+
+      /* Vencord's optional ThemeAttributes can identify the sender explicitly. */
+      &:where([data-is-self="true"]) {
+        background: transparent;
+        box-shadow: none;
+      }
+    }
+
+    /* Reply context alone only matters while the row is highlighted. */
+    &:is([class*="replying_"], [data-flash="true"], [data-flash="true"] *),
+    &:is(:hover, [class*="highlighted_"]):is([class*="hasReply_"],
+        :has([class*="repliedMessage_"], [id^="message-reply-context-"])) {
+      background: #C5A167 !important;
+      box-shadow: inset 2px 0 #2D4842;
+      color: #101918;
+
+      & :is([class*="messageContent_"], [class*="repliedMessage_"], [class*="repliedTextContent_"],
+            [class*="timestamp_"], [class*="username_"]:not([style*="color"]), time) {
+        color: #101918;
+      }
+      & [class*="repliedMessage_"]::before { border-color: #2D4842; }
+      /* Keep server role colours on a dark backing without moving the label. */
+      & [class*="username_"][style*="color"] {
+        background-color: #101918;
+        border-radius: 3px;
+      }
+    }
+  }
+  #app-mount [class*="messageContent_"] [class*="mention"]:not([class*="roleMention"], [style]) {
+    background-color: #2D4842;
+    color: #F4EBD6;
+  }
+  #app-mount [class*="repliedMessage_"]::before { border-color: #527773; }
+  #app-mount [class*="numberBadge_"] {
+    color: #070D0C !important;
+    background-color: #D4776D !important;
+  }
+  #app-mount [class^="channelTextArea_"] [class^="scrollableContainer_"] {
+    background-color: #192725;
+  }
+  #app-mount [class^="channelTextArea_"]:focus-within [class^="scrollableContainer_"],
+  #app-mount [class^="searchBar_"]:focus-within {
+    outline: 2px solid #C5A167;
+    outline-offset: -2px;
+    caret-color: #F4EBD6;
+  }
+}

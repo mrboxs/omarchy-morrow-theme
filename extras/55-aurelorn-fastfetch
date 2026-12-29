@@ -1,0 +1,31 @@
+#!/bin/bash
+# The original Fastfetch profile stays beside the managed link, including symlinks.
+set -eu
+state="$HOME/.local/state/omarchy"
+dir="$HOME/.config/fastfetch"
+target="$HOME/.config/omarchy/aurelorn/fastfetch/config.jsonc"
+profile="$dir/config.jsonc"
+saved="$dir/.pre-aurelorn.jsonc"
+[[ -n ${1:-} && -f $state/current/theme.name ]] || exit 0
+exec 7>"$state/.aurelorn-fastfetch.lock"
+flock 7
+[[ $1 == --remove || $1 == "$(<"$state/current/theme.name")" ]] || exit 0
+
+if [[ $1 == aurelorn ]]; then
+  [[ -r $target && -r ${target%/*}/render.py ]] || exit 1
+  mkdir -p "$dir"
+  [[ $(readlink "$profile" || :) != "$target" ]] || exit 0
+  # Never replace an existing backup or a profile edited after activation.
+  [[ ! -e $saved && ! -L $saved ]] || exit 0
+  if [[ -f $profile || -L $profile ]]; then mv -T "$profile" "$saved"; fi
+  if ! ln -sT "$target" "$profile"; then
+    if [[ -f $saved || -L $saved ]]; then mv -nT "$saved" "$profile"; fi
+    exit 1
+  fi
+elif [[ $(readlink "$profile" || :) == "$target" ]]; then
+  if [[ -f $saved || -L $saved ]]; then
+    mv -fT "$saved" "$profile"
+  else
+    unlink "$profile"
+  fi
+fi

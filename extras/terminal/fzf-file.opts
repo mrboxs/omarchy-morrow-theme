@@ -1,0 +1,1 @@
+--preview='"$AURELORN_TERMINAL_DIR/fzf-preview" {}' --preview-window='right,50%,border-rounded,<45(hidden)' --list-border=rounded --info=inline-right

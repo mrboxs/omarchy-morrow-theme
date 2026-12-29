@@ -1,0 +1,74 @@
+/* Aurelorn · GTK 4 and libadwaita. Keep native focus rings, spacing and radii. */
+@media (prefers-contrast: no-preference) {
+  :root {
+    --window-bg-color: #101918;
+    --window-fg-color: #E0DBCB;
+    --view-bg-color: #101918;
+    --view-fg-color: #E0DBCB;
+    --headerbar-bg-color: #0B1211;
+    --headerbar-fg-color: #E0DBCB;
+    --headerbar-backdrop-color: #0B1211;
+    --sidebar-bg-color: #0B1211;
+    --sidebar-fg-color: #E0DBCB;
+    --sidebar-backdrop-color: #0B1211;
+    --secondary-sidebar-bg-color: #192725;
+    --secondary-sidebar-fg-color: #E0DBCB;
+    --card-bg-color: #192725;
+    --card-fg-color: #E0DBCB;
+    --dialog-bg-color: #101918;
+    --dialog-fg-color: #E0DBCB;
+    --popover-bg-color: #192725;
+    --popover-fg-color: #E0DBCB;
+    --accent-bg-color: #C5A167;
+    --accent-color: #C5A167;
+    --accent-fg-color: #101918;
+    --destructive-color: #F19887;
+    --destructive-bg-color: #D4776D;
+    --destructive-fg-color: #070D0C;
+  }
+
+  window.background, .view:not(:selected):not(:disabled) {
+    background-color: #101918;
+    color: #E0DBCB;
+  }
+
+  entry:not(:disabled) {
+    background-color: #192725;
+    color: #E0DBCB;
+    caret-color: #F4EBD6;
+  }
+
+  entry:focus-within, button:focus-visible, row:focus-visible {
+    outline-color: #C5A167;
+  }
+
+  entry:focus-within {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-offset: -2px;
+  }
+
+  selection, row:selected:not(:disabled), .view:selected:not(:disabled),
+  .navigation-sidebar > row:selected:not(:disabled) {
+    background-color: #2D4842;
+    color: #F4EBD6;
+  }
+
+  button.suggested-action:not(:disabled), button.destructive-action:not(:disabled),
+  check:checked:not(:disabled), radio:checked:not(:disabled) {
+    background-image: none;
+    background-color: #C5A167;
+    color: #101918;
+  }
+
+  button.suggested-action:hover:not(:disabled) { background-color: #DDBD70; }
+  button.destructive-action:not(:disabled) {
+    background-color: #D4776D;
+    color: #070D0C;
+  }
+  button.destructive-action:hover:not(:disabled) { background-color: #F19887; }
+
+  scrollbar slider:not(:disabled) { background-color: #527773; }
+  scrollbar slider:hover:not(:disabled) { background-color: #96ADA0; }
+  scrollbar slider:active:not(:disabled) { background-color: #C5A167; }
+}

@@ -1,0 +1,46 @@
+# Aurelorn · Forest & Antique Gold
+mode = "dark"
+
+# Focus, selection and window borders
+accent = "#C5A167"                    # Antique Gold
+selection = "#2D4842"
+hyprland_inactive_border = "#527773"  # Muted Teal
+
+# Surfaces
+background = "#101918"                # Deep Forest
+dark_background = "#0B1211"
+darker_background = "#070D0C"
+lighter_background = "#192725"        # Dark Pine
+
+# Text
+muted = "#7D9489"                     # Comments
+dark_foreground = "#96ADA0"           # Misty Sage · secondary text
+light_foreground = "#BECBBC"
+foreground = "#E0DBCB"                # Warm Ivory
+bright_foreground = "#F4EBD6"         # Cursor and selected text
+
+# Terminal and syntax highlighting
+red = "#D4776D"                       # Errors
+green = "#97B47E"
+yellow = "#DDBD70"                    # Warnings
+blue = "#80A6C0"
+magenta = "#BA8CAA"
+cyan = "#72B4A8"
+orange = "#B77953"                    # Burnt Copper
+brown = "#AD937C"
+
+bright_red = "#F19887"
+bright_green = "#BAD49C"
+bright_yellow = "#F1D894"
+bright_blue = "#A3C9DD"
+bright_magenta = "#D9ADCA"
+bright_cyan = "#98D7C5"
+
+# Extra shades for custom syntax templates outside the 16 ANSI slots
+bright_orange = "#E7A064"
+bright_brown = "#D0B598"
+
+# Papercraft keeps its original shapes and derives icon_main from accent.
+icon_main_end = "#DDBD70"             # Gold edge of the fold
+icon_mark = "#96ADA0"                 # Misty Sage · tabs, keys, handles
+icon_ink = "#527773"                  # Muted Teal · ink on paper

@@ -1,0 +1,1 @@
+--color=bg:#101918,fg:#E0DBCB,bg+:#2D4842,fg+:#F4EBD6,hl:#DDBD70:bold,hl+:#DDBD70:bold,info:#96ADA0,prompt:#C5A167,pointer:#DDBD70,marker:#BAD49C,spinner:#DDBD70,header:#96ADA0,border:#527773,separator:#527773,gutter:#101918,preview-bg:#101918,preview-fg:#E0DBCB,preview-border:#527773 --highlight-line --prompt='❯ ' --gutter=' ' --pointer=◆ --marker='✓ '

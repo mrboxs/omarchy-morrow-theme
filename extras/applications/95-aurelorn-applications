@@ -1,0 +1,5 @@
+#!/bin/bash
+# Runs after 90-thpm, which regenerates the underlying app palettes.
+set -eu
+file=$(readlink -f -- "$0")
+exec /usr/bin/python3 -B "${file%/*}/activate.py" "$@"

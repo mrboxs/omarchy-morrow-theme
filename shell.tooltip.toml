@@ -1,0 +1,7 @@
+[tooltip]
+background       = "#192725"
+background-alpha = 1.0
+text             = "#E0DBCB"
+border           = "#527773"
+border-alpha     = 1.0
+border-width     = 1

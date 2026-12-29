@@ -1,0 +1,22 @@
+# Merge after personal settings and Snacks' nvim-remote configuration.
+gui:
+  theme:
+    activeBorderColor: ["#C5A167", bold]
+    inactiveBorderColor: ["#527773"]
+    searchingActiveBorderColor: ["#DDBD70", bold]
+    optionsTextColor: ["#96ADA0"]
+    defaultFgColor: ["#E0DBCB"]
+    selectedLineFgColor: ["#F4EBD6", bold]
+    selectedLineBgColor: ["#2D4842"]
+    inactiveViewSelectedLineBgColor: ["#192725"]
+    unstagedChangesColor: ["#DDBD70"]
+    cherryPickedCommitFgColor: ["#101918", bold]
+    cherryPickedCommitBgColor: ["#97B47E"]
+    markedBaseCommitFgColor: ["#101918", bold]
+    markedBaseCommitBgColor: ["#C5A167"]
+    authorColors:
+      "*": "#96ADA0"
+    # LazyGit matches branch names in order. The current branch retains its *.
+    branchColorPatterns:
+      "^(feat|feature|fix|bugfix|hotfix|refactor|chore|test|docs|perf|build|ci|wip|work|task)/": "#97B47E"
+      ".*": "#96ADA0"
