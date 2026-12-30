@@ -1,17 +1,17 @@
 [menu]
-background       = "#192725"
+background       = "#1F1A2F"
 background-alpha = 1.0
-text             = "#E0DBCB"
-border           = "#527773"
+text             = "#EDE6F2"
+border           = "#BF9BFF"
 border-alpha     = 1.0
 border-width     = 2
-scrim            = "#101918"
+scrim            = "#1F1A2F"
 scrim-alpha      = 0.5
 
-# Keep the command legible on green. Gold marks the cursor at the left edge.
-selected-background       = "#2D4842"
+# Keep the selected row opaque even over a bright wallpaper.
+selected-background       = "#2F2A3F"
 selected-background-alpha = 1.0
-selected-text             = "#E0DBCB"
-selected-border           = "#C5A167"
+selected-text             = "#FFE2A7"
+selected-border           = "#FFE2A7"
 selected-border-alpha     = 1.0
 selected-border-width     = "0 0 0 3"

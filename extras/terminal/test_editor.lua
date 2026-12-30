@@ -29,7 +29,8 @@ for k, v in read("colors.toml"):gmatch('([a-z_]+) = "(#%x+)"') do
   colors[k] = v
 end
 colors.fg, colors.bright_fg = colors.foreground, colors.bright_foreground
-colors.bright_orange = nil -- absent from the Omarchy Aether template
+colors.bg, colors.lighter_bg = colors.background, colors.lighter_background
+colors.cursor = colors.bright_foreground
 local specs = dofile(dir .. "/neovim.lua")
 local opts = { colors = colors, transparent = true }
 specs[1].opts(nil, opts)
@@ -67,7 +68,15 @@ for lang, text in pairs({
   end
 end
 assert(hl("Normal").bg == nil)
-assert(hl("Visual").bg == 0x2D4842 and hl("Visual").fg == 0xF4EBD6)
+assert(hl("Cursor").bg == 0xFFE2A7 and hl("Cursor").fg == 0x1F1A2F)
+assert(hl("CursorLine").bg == 0x302743)
+assert(hl("Visual").bg == 0x3D3352 and hl("Visual").fg == 0xEDE6F2)
+assert(hl("VisualNOS").bg == hl("Visual").bg)
+assert(hl("PmenuMatchSel").bg == 0x3D3352 and hl("PmenuMatchSel").fg == 0xFFE2A7)
+assert(hl("BlinkCmpMenuSelection").bg == 0x3D3352 and hl("BlinkCmpLabelMatch").fg == 0xFFE2A7)
+assert(hl("@tag.delimiter.tsx").fg == 0x5E7C8E)
+assert(hl("@tag.builtin").fg == 0x72B4A8 and not hl("@tag.builtin").bold)
+assert(hl("@punctuation.bracket").fg == 0xE0DBCB)
 assert(hl("DiagnosticUnderlineError").underline and not hl("DiagnosticUnderlineError").fg)
 
 local snacks = require("snacks")

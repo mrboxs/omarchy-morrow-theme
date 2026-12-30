@@ -11,7 +11,12 @@ local function active()
   return vim.fn.filereadable(data .. "/active") == 1
 end
 
-local function syntax(hl, c)
+-- Keep AURELORN token colors independent of Omarchy's terminal palette.
+local function syntax(hl)
+  local c = {
+    blue = "#80A6C0", cyan = "#72B4A8", yellow = "#DDBD70", magenta = "#BA8CAA",
+    red = "#D4776D", orange = "#E7A064", green = "#97B47E", muted = "#7D9489", fg = "#E0DBCB",
+  }
   -- One definition per family keeps Tree-sitter and semantic tokens in sync.
   local function group(name, style, links)
     hl[name] = style
@@ -39,20 +44,19 @@ local function syntax(hl, c)
     @variable @variable.member @variable.parameter @variable.parameter.builtin @property
     @lsp.type.variable @lsp.type.parameter @lsp.type.property
   ]])
-  -- Omarchy's Aether template lacks the bright_orange slot from colors.toml.
-  group("Constant", { fg = c.bright_orange or "#E7A064" }, [[
+  group("Constant", { fg = c.orange }, [[
     Number Float Boolean @number @number.float @boolean @constant @constant.builtin
     @lsp.type.number @lsp.type.boolean @lsp.type.decorator @lsp.type.enumMember
     @lsp.typemod.variable.readonly @lsp.typemod.property.readonly
   ]])
   group("@variable.builtin", { fg = c.yellow }, "@lsp.typemod.variable.defaultLibrary")
   group("String", { fg = c.green }, "Character @string @string.documentation @lsp.type.string")
-  group("SpecialChar", { fg = c.cyan }, "@string.regexp @string.escape @lsp.type.regexp")
+  group("SpecialChar", { fg = c.cyan }, "@string.regexp @string.escape @lsp.type.regexp @tag.builtin")
   group("Comment", { fg = c.muted, italic = true }, "@comment @lsp.type.comment")
   group("Delimiter", { fg = c.fg }, "@punctuation.bracket @punctuation.delimiter @tag.delimiter")
   group("Tag", { fg = c.red, bold = true }, "@tag @tag.tsx @tag.javascript")
-  group("Visual", { bg = c.selection, fg = c.bright_fg }, "VisualNOS")
-  hl.DiagnosticUnderlineError = { sp = c.bright_red, underline = true }
+  -- Aether otherwise blends these delimiters from the current blue and background.
+  hl["@tag.delimiter.tsx"] = { fg = "#5E7C8E" }
 end
 
 local function aether(_, opts)
@@ -62,7 +66,18 @@ local function aether(_, opts)
       previous(hl, colors)
     end
     if active() then
-      syntax(hl, colors)
+      syntax(hl)
+      hl.Cursor = { bg = colors.cursor, fg = colors.bg }
+      hl.lCursor = "Cursor"
+      hl.CursorIM = "Cursor"
+      hl.CursorLine = { bg = colors.lighter_bg }
+      hl.Visual = { bg = colors.selection, fg = colors.fg }
+      hl.VisualNOS = "Visual"
+      hl.PmenuSel = { bg = colors.selection, fg = colors.fg }
+      hl.PmenuMatchSel = { bg = colors.selection, fg = colors.accent }
+      hl.BlinkCmpMenuSelection = "PmenuSel"
+      hl.BlinkCmpLabelMatch = { fg = colors.accent }
+      hl.DiagnosticUnderlineError = { sp = colors.bright_red, underline = true }
     end
   end
 end

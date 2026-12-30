@@ -174,8 +174,8 @@ def render(data, columns, height, color=True, ascii_only=False):
         if len(middle) > width:
             return paint(title[:width].center(width), "accent")
         left = (width - len(middle)) // 2
-        return (paint(stroke * left, "hyprland_inactive_border") + paint(middle, "accent")
-                + paint(stroke * (width - left - len(middle)), "hyprland_inactive_border"))
+        return (paint(stroke * left, "divider") + paint(middle, "accent")
+                + paint(stroke * (width - left - len(middle)), "divider"))
 
     name = "M O R R O W" if width >= 15 else "MORROW"
     lines = [] if wide else [paint(name[:width].center(width), "accent")]
