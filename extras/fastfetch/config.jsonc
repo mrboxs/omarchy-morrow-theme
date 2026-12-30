@@ -5,7 +5,7 @@
     {
       "type": "command",
       "key": " ",
-      "text": "python3 -I \"$HOME/.config/omarchy/aurelorn/fastfetch/render.py\""
+      "text": "python3 -I \"$HOME/.config/omarchy/morrow/fastfetch/render.py\""
     }
   ]
 }

@@ -147,9 +147,9 @@ def build(directory, static):
     xdir, hdir = directory / "cursors", directory / "hyprcursors"
     xdir.mkdir()
     hdir.mkdir()
-    (directory / "index.theme").write_text("[Icon Theme]\nName=Aurelorn\nInherits=Adwaita\n")
+    (directory / "index.theme").write_text("[Icon Theme]\nName=Morrow\nInherits=Adwaita\n")
     (directory / "manifest.hl").write_text(
-        "name = Aurelorn\ndescription = Forest & Antique Gold\nversion = 1.0\ncursors_directory = hyprcursors\n"
+        "name = Morrow\ndescription = Forest & Antique Gold\nversion = 1.0\ncursors_directory = hyprcursors\n"
     )
     for shape, data in artwork().items():
         primary, *aliases = SHAPES[shape].split()
@@ -169,15 +169,15 @@ def build(directory, static):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("destination", type=Path, help="Parent directory for the new Aurelorn theme")
+    parser.add_argument("destination", type=Path, help="Parent directory for the new Morrow theme")
     parser.add_argument("--static", action="store_true", help="Keep the hourglass upright")
     args = parser.parse_args()
     args.destination.mkdir(parents=True, exist_ok=True)
-    target = args.destination / "Aurelorn"
+    target = args.destination / "Morrow"
     if target.exists() or target.is_symlink():
         parser.error(f"Destination already exists: {target}")
     with TemporaryDirectory(dir=args.destination) as tmp:
-        output = Path(tmp) / "Aurelorn"
+        output = Path(tmp) / "Morrow"
         output.mkdir()
         build(output, args.static)
         output.rename(target)

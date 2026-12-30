@@ -1,12 +1,12 @@
 -- LazyVim merges these optional specs with Omarchy's generated theme and Snacks.
-local data = (vim.env.XDG_DATA_HOME or vim.fn.expand("~/.local/share")) .. "/aurelorn/terminal"
+local data = (vim.env.XDG_DATA_HOME or vim.fn.expand("~/.local/share")) .. "/morrow/terminal"
 local state = (vim.env.XDG_STATE_HOME or vim.fn.expand("~/.local/state")) .. "/omarchy/current/theme.name"
 local overlay = data .. "/lazygit.yml"
 
 local function active()
   -- Omarchy updates theme.name before the theme-set hooks finish.
   if vim.fn.filereadable(state) == 1 then
-    return vim.fn.readfile(state, "", 1)[1] == "aurelorn"
+    return vim.fn.readfile(state, "", 1)[1] == "morrow"
   end
   return vim.fn.filereadable(data .. "/active") == 1
 end

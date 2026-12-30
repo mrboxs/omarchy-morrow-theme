@@ -33,7 +33,7 @@ class Selectors(unittest.TestCase):
             self.page.add_style_tag(content=defaults)
         css = (SOURCE / sheet).read_text()
         # Chromium does not recognize Gecko's browser-document guard.
-        if sheet == "zen/aurelorn.css":
+        if sheet == "zen/morrow.css":
             css = css.replace('@-moz-document url("chrome://browser/content/browser.xhtml")', '@media all')
         self.page.add_style_tag(content=css)
 
@@ -47,7 +47,7 @@ class Selectors(unittest.TestCase):
         self.check(selector, "box-shadow", "none")
 
     def test_zen_new_tab_on_light_desktop(self):
-        self.scene("zen/aurelorn.css", """
+        self.scene("zen/morrow.css", """
           <div id="main-window">
             <button id="tabs-newtab-button" in-urlbar="true">New Tab</button>
             <div id="urlbar"><div class="urlbar-background"></div></div>
@@ -188,7 +188,7 @@ class Selectors(unittest.TestCase):
         self.assertEqual(self.page.locator("main").bounding_box()["y"], 32)
 
     def test_notes(self):
-        self.scene("obsidian/aurelorn.css", """
+        self.scene("obsidian/morrow.css", """
           <body class="theme-dark">
             <div class="markdown-preview-view markdown-rendered"><h1>Book</h1><blockquote>Quote</blockquote></div>
             <div class="markdown-source-view"><span class="cm-header-1">Title</span></div>
@@ -208,4 +208,4 @@ class Selectors(unittest.TestCase):
         self.check(".search-result-file-matched-text", "color", FOREST)
         self.check(".search-result-file-matched-text", "background-color", GOLD)
         self.page.evaluate("document.body.className = 'theme-light'")
-        self.check("body", "--aurelorn-gold", "")
+        self.check("body", "--morrow-gold", "")

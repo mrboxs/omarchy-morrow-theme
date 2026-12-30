@@ -1,4 +1,4 @@
-# Aurelorn · Cinematic motion
+# Morrow · Cinematic motion
 
 [Integrations](../README.md) · [Hyprland profile](motion.lua) · [Foot background](foot.py) · [Fireflies](../identity/screensaver/Fireflies.qml)
 
@@ -15,7 +15,7 @@
 
 ## Install and remove
 
-Use the `aurelorn` base theme and run the commands from the root of a full repository checkout. The reference setup uses Omarchy 4.6.3-1, Hyprland 0.57.2 with Lua configuration, Foot 1.28, Python 3.11+, GSettings and Quickshell.
+Use the `morrow` base theme and run the commands from the root of a full repository checkout. The reference setup uses Omarchy 4.6.3-1, Hyprland 0.57.2 with Lua configuration, Foot 1.28, Python 3.11+, GSettings and Quickshell.
 
 The window profile works on its own. For the screensaver, install [Desktop Identity](../identity/README.md). If you already have it, the motion installer refreshes only the screensaver files that Desktop Identity manages.
 
@@ -23,13 +23,13 @@ The window profile works on its own. For the screensaver, install [Desktop Ident
 python3 -B extras/motion/install.py
 ```
 
-The installer validates the proposed configuration with `Hyprland --verify-config` and backs up your files under `~/.local/state/omarchy/backups/aurelorn-motion.*` before changing them. In a running Hyprland session, it reloads the configuration and checks `hyprctl configerrors`. If the reload fails, it restores the previous profile. Run the same command again to update.
+The installer validates the proposed configuration with `Hyprland --verify-config` and backs up your files under `~/.local/state/omarchy/backups/morrow-motion.*` before changing them. In a running Hyprland session, it reloads the configuration and checks `hyprctl configerrors`. If the reload fails, it restores the previous profile. Run the same command again to update.
 
 If the checker exits on SIGSEGV before it reports a parsing result, the installer retries once. A configuration error or a second failure stops setup before it changes your files. The error message includes the checker’s output and exit status.
 
 **Open a new Foot window once** to load the background color matching mode. Omarchy updates colors and alpha in existing terminals.
 
-To remove Cinematic Motion, run the command below. It removes the Aurelorn block from `~/.config/hypr/looknfeel.lua` and the alpha settings that Aurelorn manages. Desktop Identity stays installed. Its screensaver keeps the original sweep of gold light without the fireflies.
+To remove Cinematic Motion, run the command below. It removes the Morrow block from `~/.config/hypr/looknfeel.lua` and the alpha settings that Morrow manages. Desktop Identity stays installed. Its screensaver keeps the original sweep of gold light without the fireflies.
 
 ```sh
 python3 -B extras/motion/install.py --remove
@@ -37,8 +37,8 @@ python3 -B extras/motion/install.py --remove
 
 ## How the profile respects your settings
 
-- **Theme.** When Hyprland loads its configuration, the profile in `~/.config/omarchy/aurelorn/motion/` reads the active theme name. Other themes keep their own rules and color files. When you switch back to Aurelorn or change window modes, Hyprland syncs Foot automatically after reloading. No extra daemon or shortcut is needed.
-- **Transparency.** Choose **Transparent** for Aurelorn’s effects. Omarchy controls **Opaque** and **Glassy**. In Transparent mode, Foot sets its own background alpha. The sync script validates the proposed configuration with `foot -C` before updating a single marked block in `~/.local/state/omarchy/current/theme/foot.ini`. Your own alpha settings in that file take precedence. As in the default Omarchy setup, your main Foot configuration must include the active theme’s color file.
+- **Theme.** When Hyprland loads its configuration, the profile in `~/.config/omarchy/morrow/motion/` reads the active theme name. Other themes keep their own rules and color files. When you switch back to Morrow or change window modes, Hyprland syncs Foot automatically after reloading. No extra daemon or shortcut is needed.
+- **Transparency.** Choose **Transparent** for Morrow’s effects. Omarchy controls **Opaque** and **Glassy**. In Transparent mode, Foot sets its own background alpha. The sync script validates the proposed configuration with `foot -C` before updating a single marked block in `~/.local/state/omarchy/current/theme/foot.ini`. Your own alpha settings in that file take precedence. As in the default Omarchy setup, your main Foot configuration must include the active theme’s color file.
 - **Blur.** The profile uses your existing system blur settings. The reference setup uses the Glassy dock with a blur radius of 4, two passes and brightness set to 0.75. For readability, Foot increases background opacity to 94% if system blur is off, if Foot does not request blur, or if blur brightness exceeds 0.75. The profile leaves blur off if you disabled it. Recognized password managers and fullscreen windows use opaque buffers.
 - **Reduced motion.** The profile follows Omarchy’s **Animations** setting. If you change `org.gnome.desktop.interface enable-animations` directly through GSettings, run `hyprctl reload` so Hyprland reads the new value. The screensaver checks it on every launch. Reduced motion and compact mode show a static gate or wordmark. Fewer fireflies appear as the sides narrow, leaving at least 24 px of space around the logo.
 - **Desktop.** Your wallpaper, intro, wallpaper transitions, idle timeout, Stay Awake setting, menu, dock and gestures stay as configured.

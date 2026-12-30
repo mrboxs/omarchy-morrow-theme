@@ -67,7 +67,7 @@ class Motion(unittest.TestCase):
         self.ini.parent.mkdir()
         self.base = b"[colors-dark]\nbackground=101918\nblur=yes\nforeground=E0DBCB"
         self.ini.write_bytes(self.base)
-        (root / "theme.name").write_text("aurelorn\n")
+        (root / "theme.name").write_text("morrow\n")
         self.enterContext(patch.multiple(foot, PROFILE=self.dest / "motion.lua", INI=self.ini,
                                         CURRENT=root, TOGGLES=root, LOCK=root / "lock"))
         self.enterContext(patch.multiple(install, HYPR=root, LOOK=self.look, DEST=self.dest,
@@ -166,7 +166,7 @@ class SaverUpdate(unittest.TestCase):
         source = install.SOURCE.parent / "identity"
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
-            package = home / ".config/omarchy/aurelorn/identity"
+            package = home / ".config/omarchy/morrow/identity"
             saver = package / "screensaver"
             saver.mkdir(parents=True)
             (package / "default.theme").write_text("my theme")

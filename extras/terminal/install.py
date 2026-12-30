@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
-"""Install Aurelorn's optional terminal integrations in the current user's home."""
+"""Install Morrow's optional terminal integrations in the current user's home."""
 import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
-from activate import CONFIG, CURRENT, DATA, HERDR, HOME, OMARCHY, SAVED, lock, sync, write
 import herdr
 import starship
+from activate import (
+    CONFIG,
+    CURRENT,
+    DATA,
+    HERDR,
+    HOME,
+    OMARCHY,
+    SAVED,
+    lock,
+    sync,
+    write,
+)
 
 SOURCE = Path(__file__).resolve().parent
-THEME = OMARCHY / "themes/aurelorn"
-HOOK = "65-aurelorn-terminal"
+THEME = OMARCHY / "themes/morrow"
+HOOK = "65-morrow-terminal"
 ASSETS = (
     HOOK, "activate.py", "herdr.py", "herdr.toml", "starship.py", "terminal.zsh",
     "fzf.opts", "fzf-file.opts", "fzf-preview", "terminal.fish",
@@ -25,8 +36,8 @@ ASSETS = (
 LINKS = {
     OMARCHY / "hooks/theme-set.d" / HOOK: DATA / HOOK,
     OMARCHY / "hooks/post-boot.d" / HOOK: DATA / HOOK,
-    CONFIG / "nvim/lua/plugins/aurelorn-terminal.lua": DATA / "neovim.lua",
-    CONFIG / "fish/conf.d/zz-aurelorn.fish": DATA / "terminal.fish",
+    CONFIG / "nvim/lua/plugins/morrow-terminal.lua": DATA / "neovim.lua",
+    CONFIG / "fish/conf.d/zz-morrow.fish": DATA / "terminal.fish",
 }
 MANIFEST = DATA / "manifest.json"
 
@@ -69,8 +80,8 @@ def startup(remove):
         if not path.is_file():
             continue
         original = path.read_text()
-        start = "# >>> Aurelorn terminal >>>"
-        end = "# <<< Aurelorn terminal <<<"
+        start = "# >>> Morrow terminal >>>"
+        end = "# <<< Morrow terminal <<<"
         block = f"\n{start}\n{command}\n{end}\n"
         if start in original or end in original:
             if original.count(start) != 1 or original.count(end) != 1 or block not in original:
@@ -92,7 +103,7 @@ def btop():
         raise SystemExit(f"Preserving existing theme override: {target}")
     if not target.exists():
         write(target, content)
-    if (CURRENT / "theme.name").read_text().strip() == "aurelorn":
+    if (CURRENT / "theme.name").read_text().strip() == "morrow":
         cache = CURRENT / "theme" / target.name
         if cache.is_symlink():
             raise SystemExit(f"Preserving symlink: {cache}")
@@ -119,7 +130,7 @@ def install(remove):
         return
 
     if not (THEME / "colors.toml").is_file():
-        raise SystemExit("Install the base theme as aurelorn first.")
+        raise SystemExit("Install the base theme as morrow first.")
     # Validate the merged profiles before touching shell startup files.
     with tempfile.TemporaryDirectory() as tmp:
         starship.generate(Path(tmp))
@@ -154,4 +165,4 @@ if __name__ == "__main__":
         raise SystemExit(0)
     with lock():
         install(args.remove)
-    print("Aurelorn terminal extras removed." if args.remove else "Aurelorn terminal extras installed.")
+    print("Morrow terminal extras removed." if args.remove else "Morrow terminal extras installed.")

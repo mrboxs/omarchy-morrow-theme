@@ -1,10 +1,9 @@
 """Reversible per-file overlays. The journal stores only our inserted text."""
-from contextlib import suppress
 import json
-import os
-from pathlib import Path
 import shutil
 import tempfile
+from contextlib import suppress
+from pathlib import Path
 
 
 def read(path):
@@ -49,13 +48,13 @@ class Changes:
         prev = self.saved.get(str(path), {})
         if prev.get("block") and text.count(prev["block"]) == 1:
             text = text.replace(prev["block"], "", 1)
-        if "/* aurelorn-applications " in text:
-            raise ValueError(f"Preserving edited Aurelorn block: {path}")
+        if "/* morrow-applications " in text:
+            raise ValueError(f"Preserving edited Morrow block: {path}")
         created = prev.get("created", original is None)
         if contents is None:
             self.plan(path, original, None if created and not text else text)
             return
-        block = f"/* aurelorn-applications begin */\n{contents.rstrip()}\n/* aurelorn-applications end */\n"
+        block = f"/* morrow-applications begin */\n{contents.rstrip()}\n/* morrow-applications end */\n"
         if prepend:
             # Leave a possible CSS @charset directive before the import.
             start = len(text) - len(text.lstrip("\ufeff"))

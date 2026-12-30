@@ -1,0 +1,23 @@
+#!/bin/bash
+# Release shared settings before the next theme's hooks take ownership.
+# In particular 50..95-aurelorn-* would otherwise run before their Morrow peers.
+set -eu
+state="$HOME/.local/state/omarchy"
+[[ -f $state/current/theme.name ]] || exit 0
+name=$(<"$state/current/theme.name")
+[[ -n $name && $name != morrow && ${1:-$name} == "$name" ]] || exit 0
+hooks="$HOME/.config/omarchy/hooks/theme-set.d"
+terminal="${XDG_DATA_HOME:-$HOME/.local/share}/morrow/terminal"
+profile="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/config.jsonc"
+release() {
+  [[ ! -f $hooks/$1 ]] || bash "$hooks/$1" "$name"
+}
+[[ ! -s $state/morrow-shibumi ]] || release 50-morrow-shibumi
+[[ $(readlink "$profile" || :) != "$HOME/.config/omarchy/morrow/fastfetch/config.jsonc" ]] || release 55-morrow-fastfetch
+[[ ! -f $state/morrow-identity.json ]] || release 60-morrow-identity
+[[ ! -f $terminal/active && ! -f $state/morrow-terminal-herdr.json ]] || release 65-morrow-terminal
+[[ ! -f $state/morrow-applications.json ]] || release 95-morrow-applications
+# Let the incoming dock initialize before its lock clone is re-enabled at 99.
+if [[ -f $state/morrow-lock.json ]]; then
+  exec /usr/bin/python3 -B "$HOME/.config/omarchy/morrow/lock.py" --release "$name"
+fi

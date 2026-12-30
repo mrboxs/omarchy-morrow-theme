@@ -10,7 +10,7 @@ import render
 DATA = [
     ("I", "HARDWARE", [("CPU", "Sample CPU"), ("", "4 cores"), ("GPU 1", "A"), ("GPU 2", "B")]),
     ("II", "SOFTWARE", [("OS", "Omarchy"), ("Packages", "123"), ("WM", "Hyprland"),
-                        ("Theme", "Aurelorn"), ("Terminal", "foot 1.28.0"), ("Font", "JetBrainsMono Nerd Font")]),
+                        ("Theme", "Morrow"), ("Terminal", "foot 1.28.0"), ("Font", "JetBrainsMono Nerd Font")]),
     ("III", "AGE / UPTIME / UPDATE", [("Uptime", "4h 23m")]),
 ]
 

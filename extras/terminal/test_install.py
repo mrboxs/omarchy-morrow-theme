@@ -64,15 +64,15 @@ class Installer(unittest.TestCase):
         # A config refresh must never reach the running desktop during tests.
         for cmd in ("omarchy-restart-herdr", "omarchy-restart-btop"):
             self.put("bin/" + cmd, "#!/bin/sh\nexit 0\n").chmod(0o700)
-        self.name = self.put(".local/state/omarchy/current/theme.name", "aurelorn\n")
-        self.put(".config/omarchy/themes/aurelorn/colors.toml", "")
+        self.name = self.put(".local/state/omarchy/current/theme.name", "morrow\n")
+        self.put(".config/omarchy/themes/morrow/colors.toml", "")
         self.put(".config/lazygit/config.yml", "")
         self.profile = self.put(".config/herdr/config.toml", PERSONAL)
         self.zsh = self.put("dotfiles/zshrc", "# Personal\n")
         (self.home / ".zshrc").symlink_to(self.zsh)
         self.tmux = self.put(".config/tmux/tmux.conf", "set -g prefix C-Space")
-        self.assets = self.home / ".local/share/aurelorn/terminal"
-        self.hook = self.home / ".config/omarchy/hooks/theme-set.d/65-aurelorn-terminal"
+        self.assets = self.home / ".local/share/morrow/terminal"
+        self.hook = self.home / ".config/omarchy/hooks/theme-set.d/65-morrow-terminal"
 
     def put(self, name, text):
         path = self.home / name
@@ -91,19 +91,19 @@ class Installer(unittest.TestCase):
         self.install()
         self.install()
         for path in (self.tmux, self.zsh):
-            self.assertEqual(path.read_text().count("# >>> Aurelorn terminal"), 1)
+            self.assertEqual(path.read_text().count("# >>> Morrow terminal"), 1)
         self.assertTrue((self.home / ".zshrc").is_symlink())
         merged = tomllib.loads(self.profile.read_text())
         self.assertEqual(merged["ui"]["accent"], "#C5A167")
         self.assertFalse(merged["ui"]["pane_gaps"])
         self.assertEqual(merged["keys"]["prefix"], "ctrl+space")
         self.name.write_text("other\n")
-        self.command("bash", self.hook, "aurelorn")  # stale notification
+        self.command("bash", self.hook, "morrow")  # stale notification
         self.assertTrue((self.assets / "active").exists())
         self.command("bash", self.hook, "other")
         self.assertFalse((self.assets / "active").exists())
         self.assertEqual(self.profile.read_text(), PERSONAL)
-        self.name.write_text("aurelorn\n")
+        self.name.write_text("morrow\n")
         self.command("bash", self.hook)
         self.profile.write_text(self.profile.read_text().replace('accent = "#C5A167"', 'accent = "red"'))
         self.zsh.write_text(self.zsh.read_text() + "# edited\n")
@@ -115,7 +115,7 @@ class Installer(unittest.TestCase):
         self.assertFalse(self.assets.exists())
 
     def test_refuse_collisions(self):
-        self.put(".config/nvim/lua/plugins/aurelorn-terminal.lua", "return {}")
+        self.put(".config/nvim/lua/plugins/morrow-terminal.lua", "return {}")
         self.assertNotEqual(self.install(check=False).returncode, 0)
         self.assertEqual(self.profile.read_text(), PERSONAL)
         self.assertEqual(self.zsh.read_text(), "# Personal\n")
@@ -126,17 +126,17 @@ class Installer(unittest.TestCase):
         self.env.update(FZF_DEFAULT_OPTS="--cycle", FZF_CTRL_T_OPTS="--preview=custom",
                         STARSHIP_CONFIG="/tmp/personal.toml", LG_CONFIG_FILE="one,two")
         result = self.command("zsh", "-i", "-c", """
-            COLUMNS=75; _aurelorn_environment
+            COLUMNS=75; _morrow_environment
             print -r -- "${STARSHIP_CONFIG:t} $FZF_CTRL_T_OPTS"
-            COLUMNS=76; _aurelorn_environment
+            COLUMNS=76; _morrow_environment
             print -r -- "${STARSHIP_CONFIG:t} $FZF_DEFAULT_OPTS"
             print -r -- "$LG_CONFIG_FILE"
-            AURELORN_ASCII=1; _aurelorn_environment
+            MORROW_ASCII=1; _morrow_environment
             print -r -- "${STARSHIP_CONFIG:t}"
-            unset AURELORN_ASCII; _aurelorn_environment
+            unset MORROW_ASCII; _morrow_environment
             print -r -- "${STARSHIP_CONFIG:t}"
-            rm "$AURELORN_TERMINAL_DIR/active"
-            _aurelorn_environment
+            rm "$MORROW_TERMINAL_DIR/active"
+            _morrow_environment
             print -r -- "$STARSHIP_CONFIG $FZF_DEFAULT_OPTS $FZF_CTRL_T_OPTS $LG_CONFIG_FILE"
         """)
         lines = result.stdout.splitlines()
@@ -152,11 +152,11 @@ class Installer(unittest.TestCase):
         self.install()
         self.env["FZF_DEFAULT_OPTS"] = "--cycle"
         result = self.command("fish", "--no-config", "-i", "-c", """
-            source ~/.config/fish/conf.d/zz-aurelorn.fish
-            __aurelorn_fzf
+            source ~/.config/fish/conf.d/zz-morrow.fish
+            __morrow_fzf
             echo $FZF_DEFAULT_OPTS
-            rm "$AURELORN_TERMINAL_DIR/active"
-            __aurelorn_fzf
+            rm "$MORROW_TERMINAL_DIR/active"
+            __morrow_fzf
             echo $FZF_DEFAULT_OPTS
         """)
         self.assertEqual(result.stdout.count("--color="), 1)

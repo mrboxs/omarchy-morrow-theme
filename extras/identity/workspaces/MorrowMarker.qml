@@ -5,7 +5,7 @@ import "../hancore.shibumi.state/lib/presentation" as Presentation
 Item {
   id: marker
   required property var cellItem
-  required property AurelornLabels labels
+  required property MorrowLabels labels
   readonly property bool selected: cellItem.focused
   readonly property color ivory: "#E0DBCB"
   readonly property color sage: "#96ADA0"

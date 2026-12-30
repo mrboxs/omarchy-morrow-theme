@@ -11,6 +11,7 @@ import tomllib
 import unicodedata
 
 HOME = Path.home()
+CONFIG = Path(os.getenv("XDG_CONFIG_HOME") or HOME / ".config")
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE if (HERE / "colors.toml").is_file() else HERE.parent.parent
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
@@ -46,8 +47,8 @@ def time_modules():
     # Keep the user's install date and localized Omarchy commands private and live.
     # Standard Omarchy files are JSON with a .jsonc extension.
     commands = {}
-    profile_dir = HOME / ".config/fastfetch"
-    original = profile_dir / ".pre-aurelorn.jsonc"
+    profile_dir = CONFIG / "fastfetch"
+    original = profile_dir / ".pre-morrow.jsonc"
     if not original.exists():
         original = profile_dir / "config.jsonc"
     for path in (Path("/etc/fastfetch/config.jsonc"), original):
@@ -78,7 +79,7 @@ def font_fallback():
     }
     if terminal in patterns:
         filename, regex = patterns[terminal]
-        path = HOME / ".config" / filename
+        path = CONFIG / filename
         if path.is_file():
             match = re.search(regex, path.read_text(), re.MULTILINE)
             if match:
@@ -176,7 +177,7 @@ def render(data, columns, height, color=True, ascii_only=False):
         return (paint(stroke * left, "hyprland_inactive_border") + paint(middle, "accent")
                 + paint(stroke * (width - left - len(middle)), "hyprland_inactive_border"))
 
-    name = "A U R E L O R N" if width >= 15 else "AURELORN"
+    name = "M O R R O W" if width >= 15 else "MORROW"
     lines = [] if wide else [paint(name[:width].center(width), "accent")]
     for numeral, title, rows in data:
         if not rows:
@@ -228,6 +229,6 @@ def render(data, columns, height, color=True, ascii_only=False):
 
 if __name__ == "__main__":
     plain = os.getenv("TERM") == "dumb"
-    ascii_only = plain or os.getenv("AURELORN_ASCII") == "1" or not sys.stdout.encoding.lower().startswith("utf")
+    ascii_only = plain or os.getenv("MORROW_ASCII") == "1" or not sys.stdout.encoding.lower().startswith("utf")
     print(render(chapters(), *terminal_size(), color=not plain and "NO_COLOR" not in os.environ,
                  ascii_only=ascii_only))

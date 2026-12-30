@@ -20,8 +20,8 @@ def build(source, output):
             raise SystemExit(f"Unsupported Shibumi workspace widget near {original[:48]!r}")
         widget = widget.replace(original, replacement)
 
-    replace(f'moduleName: "{plugin_id}"', 'moduleName: "aurelorn.workspaces"\n'
-            '  AurelornLabels { id: aurelorn; widget: root }')
+    replace(f'moduleName: "{plugin_id}"', 'moduleName: "morrow.workspaces"\n'
+            '  MorrowLabels { id: morrow; widget: root }')
     replace('Qt.resolvedUrl("WorkspacePanel.qml")',
             f'Qt.resolvedUrl("../{plugin_id}/WorkspacePanel.qml")')
     # During a Shell reload the provider can disappear one binding update
@@ -31,27 +31,27 @@ def build(source, output):
     replace("return perMonitorWorkspaces ? workspaceService.slotOf(id) : id",
             "return workspaceService && perMonitorWorkspaces ? workspaceService.slotOf(id) : id")
     replace('readonly property int numberWidth: Commons.Style.space(20)',
-            'readonly property int numberWidth: aurelorn.cellWidth(modelData, aurelorn.useRoman)')
+            'readonly property int numberWidth: morrow.cellWidth(modelData, morrow.useRoman)')
     replace('geometryStyle === "numbers" ? Commons.Style.space(22)',
             'geometryStyle === "numbers" ? numberWidth')
     replace('Behavior on implicitWidth {',
             'Behavior on implicitWidth {\n            enabled: cell.geometryStyle !== "numbers"')
     start = widget.index('            Rectangle {', widget.index('id: numberMarker'))
     end = widget.index('\n          }\n', start)
-    replace(widget[start:end], """            AurelornMarker {
+    replace(widget[start:end], """            MorrowMarker {
               anchors.fill: parent
               cellItem: cell
-              labels: aurelorn
+              labels: morrow
             }""")
 
     # No second service or IPC endpoint. The original G2 provider stays live.
     result = {key: manifest[key] for key in ("schemaVersion", "version", "author", "license")}
-    result.update(id="aurelorn.workspaces", name="Aurelorn Workspaces", kinds=["bar-widget"],
+    result.update(id="morrow.workspaces", name="Morrow Workspaces", kinds=["bar-widget"],
                   entryPoints={"barWidget": "BarWidget.qml"},
-                  barWidget={**manifest["barWidget"], "displayName": "Aurelorn Workspaces"})
+                  barWidget={**manifest["barWidget"], "displayName": "Morrow Workspaces"})
     output.mkdir(parents=True, exist_ok=True)
     (output / "BarWidget.qml").write_text(widget)
-    for name in ("AurelornLabels.qml", "AurelornMarker.qml"):
+    for name in ("MorrowLabels.qml", "MorrowMarker.qml"):
         shutil.copyfile(Path(__file__).with_name(name), output / name)
     (output / "manifest.json").write_text(json.dumps(result, indent=2) + "\n")
 

@@ -14,5 +14,5 @@ border-error-width  = 3
 selection        = "#2D4842"
 selection-alpha  = 1.0
 
-# Read only by the optional Aurelorn view. Stock Omarchy ignores this flag.
-aurelorn-symbol = true
+# Read only by the optional Morrow view. Stock Omarchy ignores this flag.
+morrow-symbol = true

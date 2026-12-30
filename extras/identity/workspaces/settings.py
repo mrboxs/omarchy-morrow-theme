@@ -1,6 +1,6 @@
 """Swap the Shibumi V1 presentation in place without replacing its service."""
 
-WIDGET = "aurelorn.workspaces"
+WIDGET = "morrow.workspaces"
 GROUP = "G:" + WIDGET
 SECTIONS = ("left", "center", "right")
 

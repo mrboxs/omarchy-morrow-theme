@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install or remove the optional Aurelorn application integrations."""
+"""Install or remove the optional Morrow application integrations."""
 import argparse
 import hashlib
 import os
@@ -11,14 +11,14 @@ from activate import DATA, OMARCHY, SAVED, STATE, lock, restore, sync
 from changes import Changes, read
 
 SOURCE = Path(__file__).resolve().parent
-SLUG = "aurelorn"
+SLUG = "morrow"
 THEME = OMARCHY / "themes" / SLUG
-HOOK = "95-aurelorn-applications"
+HOOK = "95-morrow-applications"
 LINKS = [OMARCHY / "hooks" / event / HOOK for event in ("theme-set.d", "post-boot.d")]
 FILES = ("activate.py", "changes.py", HOOK, "spotify/user.css", "discord/quickCss.css",
-         "zen/aurelorn.css", "obsidian/aurelorn.css", "native/gtk-3.css", "native/gtk-4.css",
+         "zen/morrow.css", "obsidian/morrow.css", "native/gtk-3.css", "native/gtk-4.css",
          "native/qt.py")
-MARKER = ".aurelorn-generated"
+MARKER = ".morrow-generated"
 
 
 def digest(folder):
@@ -43,7 +43,7 @@ def check():
 def install(remove=False):
     check()
     if not remove and not (THEME / "colors.toml").is_file():
-        raise SystemExit("Install the base theme as aurelorn first.")
+        raise SystemExit("Install the base theme as morrow first.")
     if remove and not DATA.exists():
         if SAVED.exists():
             sync(remove=True)
@@ -51,7 +51,7 @@ def install(remove=False):
             link.unlink(missing_ok=True)
         return
     DATA.parent.mkdir(exist_ok=True, parents=True)
-    backups = Path(os.environ.get("AURELORN_BACKUP_DIR") or STATE / "backups")
+    backups = Path(os.environ.get("MORROW_BACKUP_DIR") or STATE / "backups")
     backups.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=DATA.parent) as tmp:
         new, old = Path(tmp) / "new", Path(tmp) / "old"
@@ -63,7 +63,7 @@ def install(remove=False):
             shutil.copy2(SOURCE.parents[1] / "chromium.theme", new)
             (new / MARKER).write_text(digest(new))
         changed = remove or not DATA.exists() or digest(new) != digest(DATA)
-        backup = Path(tempfile.mkdtemp(prefix="aurelorn-applications.", dir=backups))
+        backup = Path(tempfile.mkdtemp(prefix="morrow-applications.", dir=backups))
         created = []
         try:
             if changed and DATA.exists():
@@ -89,7 +89,7 @@ def install(remove=False):
         finally:
             if not any(backup.iterdir()):
                 backup.rmdir()
-            elif not os.getenv("AURELORN_BACKUP_DIR"):
+            elif not os.getenv("MORROW_BACKUP_DIR"):
                 print(f"Backup: {backup}")
         if remove:
             for link in LINKS:
@@ -99,14 +99,14 @@ def install(remove=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check for conflicts without installing")
-    parser.add_argument("--remove", action="store_true", help="Remove Aurelorn application overlays")
+    parser.add_argument("--remove", action="store_true", help="Remove Morrow application overlays")
     opts = parser.parse_args()
     if opts.check:
         check()
         if SAVED.exists():
             # Plan restoration first so an edited block stops the entire setup
             # before switching themes or removing any other integration.
-            restore(Changes(SAVED), "aurelorn")
+            restore(Changes(SAVED), "morrow")
         raise SystemExit(0)
     with lock():
         install(opts.remove)

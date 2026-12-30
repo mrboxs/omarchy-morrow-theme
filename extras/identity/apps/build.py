@@ -16,7 +16,7 @@ def tint_icons(qml, dock, ids):
     # the dock crossfade. Leave unrelated artwork in future versions alone.
     def replace(match):
         indent = match["indent"]
-        return (f"{indent}AurelornIcon {{\n"
+        return (f"{indent}MorrowIcon {{\n"
                 f"{indent}  papercraft: {dock} ? {dock}.papercraft : null\n")
 
     for anchor in ids:
@@ -28,7 +28,7 @@ def tint_icons(qml, dock, ids):
 
 
 def build_tint(target):
-    for name in ("AurelornIcon.qml", "Papercraft.qml"):
+    for name in ("MorrowIcon.qml", "Papercraft.qml"):
         shutil.copyfile(HERE / name, target / name)
     if QSB.is_file():
         subprocess.run([QSB, "--qt6", HERE / "icon-tint.frag", "-o", target / "icon-tint.frag.qsb"],
@@ -71,7 +71,7 @@ def build(target):
     tail = tint_icons(tail, "root.dock", ("id: icon", "visible: root.dragging && !!root.dragEntry"))
     window = tint_icons((source / "DockWindow.qml").read_text(), "window.dock",
                         ("id: previous", "id: current"))
-    manifest.update(id="aurelorn.dock", name="Aurelorn Apps")
+    manifest.update(id="morrow.dock", name="Morrow Apps")
     manifest.setdefault("omarchy", {})["clonedFrom"] = "omarchy.dock"
     shutil.copytree(source, target)
     build_tint(target)
@@ -92,9 +92,9 @@ def build(target):
   readonly property var dockConfig: preferences.dock || defaults.dock || ({})
   readonly property var defaultDockConfig: defaults.dock || ({})
 """ + finish + after)
-    shutil.copyfile(HERE / "AurelornSearch.qml", target / "AurelornSearch.qml")
+    shutil.copyfile(HERE / "MorrowSearch.qml", target / "MorrowSearch.qml")
     (target / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    (target / "AppGrid.qml").write_text(head + """        AurelornSearch {
+    (target / "AppGrid.qml").write_text(head + """        MorrowSearch {
           x: root.cellGutter
           width: parent.width - root.cellGutter * 2
           height: root.headerHeight

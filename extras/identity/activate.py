@@ -1,27 +1,30 @@
 #!/usr/bin/env python3
-"""Apply the identity only for Aurelorn. Never restore an entire old shell.json."""
+"""Apply the identity only for Morrow. Never restore an entire old shell.json."""
 import ast
 import fcntl
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 from workspaces import settings
 
 HOME = Path.home()
 CONFIG = HOME / ".config/omarchy"
 STATE = HOME / ".local/state/omarchy"
-SAVED = STATE / "aurelorn-identity.json"
+SAVED = STATE / "morrow-identity.json"
 SHELL = CONFIG / "shell.json"
 SHELL_DEFAULTS = Path(os.environ.get("OMARCHY_PATH") or "/usr/share/omarchy") / "config/omarchy/shell.json"
 ICONS = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "icons"
 DEFAULT = ICONS / "default/index.theme"
 INHERIT = Path(__file__).resolve().with_name("default.theme")
+LAUNCHER = HOME / ".local/bin/omarchy-launch-screensaver"
+SAVER = CONFIG / "morrow/identity/screensaver" / LAUNCHER.name
+AURELORN_SAVER = CONFIG / "aurelorn/identity/screensaver" / LAUNCHER.name
 SCHEMA = "org.gnome.desktop.interface"
-DOCK = "aurelorn.dock"
+DOCK = "morrow.dock"
 NATIVE = "omarchy.dock"
 
 
@@ -46,8 +49,13 @@ def shell_settings(config, saved, active):
         if (not {NATIVE, DOCK}.intersection(config.get("disabledPlugins", [])) and
                 not any(p.get("id") == DOCK for p in config.get("plugins", []))):
             saved["dock"] = True
-            saved["created"] = [key for key in ("plugins", "disabledPlugins", "cloneSourceRestores")
-                                if key not in config]
+            # Omarchy drops empty clone bookkeeping arrays. A failed lock
+            # switch may have removed their last other entry before the dock
+            # releases its own. Keep deliberately empty arrays from the user.
+            saved["prune"] = [key for key in ("disabledPlugins", "cloneSourceRestores")
+                              if config.get(key) != []]
+            if "plugins" not in config:
+                saved["prune"].append("plugins")
             config.setdefault("plugins", []).append({"id": DOCK})
             config.setdefault("disabledPlugins", []).append(NATIVE)
             if DOCK not in config.setdefault("cloneSourceRestores", []):
@@ -59,7 +67,7 @@ def shell_settings(config, saved, active):
             if NATIVE in config.get("disabledPlugins", []):
                 config["disabledPlugins"].remove(NATIVE)
         settings.deactivate(config, saved.get("workspaces"))
-        for key in saved.get("created", []):
+        for key in saved.get("prune", []):
             if config.get(key) == []:
                 del config[key]
 
@@ -72,6 +80,30 @@ def cursor_theme():
     return ast.literal_eval(output("gsettings", "get", SCHEMA, "cursor-theme"))
 
 
+def screensaver(saved, active):
+    # Idle always calls the same command. Borrow only the known Aurelorn link,
+    # and only while Morrow is current. Never follow or replace a personal file.
+    if "launcher" not in saved:
+        return
+    previous = saved["launcher"]
+    expected = previous if active else str(SAVER)
+    target = str(SAVER) if active else previous
+    if not os.path.lexists(LAUNCHER):
+        if active and previous is None:
+            LAUNCHER.parent.mkdir(parents=True, exist_ok=True)
+            LAUNCHER.symlink_to(SAVER)
+        return
+    if not LAUNCHER.is_symlink() or str(LAUNCHER.readlink()) != expected:
+        return
+    if target is None:
+        LAUNCHER.unlink()
+    else:
+        with tempfile.TemporaryDirectory(dir=LAUNCHER.parent) as tmp:
+            link = Path(tmp) / LAUNCHER.name
+            link.symlink_to(target)
+            link.replace(LAUNCHER)
+
+
 def cursors(saved, active):
     # Hyprland, GTK, and clients which ask libXcursor for "default".
     if active:
@@ -81,11 +113,11 @@ def cursors(saved, active):
     elif DEFAULT.is_symlink() and DEFAULT.readlink() == INHERIT:
         DEFAULT.unlink()
 
-    target = "Aurelorn" if active else saved["gtk"]
-    if cursor_theme() == ("Aurelorn" if not active else saved["gtk"]):
+    target = "Morrow" if active else saved["gtk"]
+    if cursor_theme() == ("Morrow" if not active else saved["gtk"]):
         output("gsettings", "set", SCHEMA, "cursor-theme", target)
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
-        theme = "Aurelorn" if active else saved["hypr"]
+        theme = "Morrow" if active else saved["hypr"]
         size = saved["size"]
         reply = output("hyprctl", "setcursor", theme, str(size))
         if reply.lower() != "ok":
@@ -96,15 +128,15 @@ def sync(request=None, remove=False):
     name = "" if remove else (STATE / "current/theme.name").read_text().strip()
     if request and name != request:
         return  # A later theme selection overtook this hook.
-    active = name == "aurelorn" and not remove
+    active = name == "morrow" and not remove
     saved = json.loads(SAVED.read_text()) if SAVED.exists() else {}
     if not active and not saved:
         return
     # Shibumi can be installed after the first activation. Apply its new
-    # widget without capturing the Aurelorn dock and cursors as defaults.
+    # widget without capturing the Morrow dock and cursors as defaults.
     resuming = active and bool(saved)
     add_widget = (active and saved.get("workspaces") is None
-                  and (CONFIG / "plugins/aurelorn.workspaces/manifest.json").is_file())
+                  and (CONFIG / "plugins/morrow.workspaces/manifest.json").is_file())
     if resuming and not add_widget:
         cursors(saved, True)
         return
@@ -117,6 +149,10 @@ def sync(request=None, remove=False):
         size = os.environ.get("HYPRCURSOR_SIZE") or output("gsettings", "get", SCHEMA, "cursor-size")
         saved = dict(gtk=previous, size=int(size),
                      hypr=os.environ.get("HYPRCURSOR_THEME") or os.environ.get("XCURSOR_THEME") or previous)
+        if not os.path.lexists(LAUNCHER):
+            saved["launcher"] = None
+        elif LAUNCHER.is_symlink() and LAUNCHER.resolve() == AURELORN_SAVER:
+            saved["launcher"] = str(LAUNCHER.readlink())
         if source == SHELL_DEFAULTS:
             saved["createdShell"] = True
     if not resuming:
@@ -133,6 +169,7 @@ def sync(request=None, remove=False):
             SHELL.unlink()
         else:
             write_json(SHELL, config)
+    screensaver(saved, active)
     cursors(saved, active)
     if not active:
         SAVED.unlink()
@@ -140,7 +177,7 @@ def sync(request=None, remove=False):
 
 if __name__ == "__main__":
     # Omarchy releases its theme switch lock before running either hook.
-    with (STATE / ".aurelorn-identity.lock").open("a") as lock:
+    with (STATE / ".morrow-identity.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if sys.argv[1:] == ["--remove"]:
             sync(remove=True)

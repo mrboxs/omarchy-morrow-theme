@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply Aurelorn only to existing, compatible application profiles."""
+"""Apply Morrow only to existing, compatible application profiles."""
 import configparser
 import fcntl
 import json
@@ -16,13 +16,13 @@ from native import qt
 HOME = Path.home()
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 OMARCHY = HOME / ".config/omarchy"
-DATA = OMARCHY / "aurelorn/applications"
+DATA = OMARCHY / "morrow/applications"
 STATE = HOME / ".local/state/omarchy"
 CURRENT = STATE / "current"
-SAVED = STATE / "aurelorn-applications.json"
+SAVED = STATE / "morrow-applications.json"
 QT = CURRENT / "theme/qtengine.colors"
 SPOTIFY = CONFIG / "spicetify/Themes/omarchy/user.css"
-SNIPPET = "aurelorn-manuscript"
+SNIPPET = "morrow-manuscript"
 PREF = "toolkit.legacyUserProfileCustomizations.stylesheets"
 
 
@@ -124,12 +124,12 @@ def zen(changes):
         return
     chrome = profile / "chrome"
     user = profile / "user.js"
-    css = chrome / "aurelorn-applications.css"
+    css = chrome / "morrow-applications.css"
     if chrome.is_symlink():
         print("Preserving redirected Zen chrome directory.", file=sys.stderr)
         return
     # Keep all other userChrome rules, including @namespace and existing imports.
-    changes.asset(css, (DATA / "zen/aurelorn.css").read_text())
+    changes.asset(css, (DATA / "zen/morrow.css").read_text())
     changes.block(chrome / "userChrome.css", f'@import url("{css.name}");', prepend=True)
     pattern = r'(?m)^\s*user_pref\(\s*"' + re.escape(PREF) + r'"\s*,\s*(true|false)\s*\)'
     prefs = re.findall(pattern, (profile / "prefs.js").read_text())
@@ -156,10 +156,10 @@ def obsidian(changes):
         if not isinstance(snippets, list):
             continue
         if str(css) in changes.saved and SNIPPET not in snippets:
-            # Respect a user disabling the snippet while Aurelorn is active.
+            # Respect a user disabling the snippet while Morrow is active.
             changes.next[str(css)] = changes.saved[str(css)]
             continue
-        changes.asset(css, (DATA / "obsidian/aurelorn.css").read_text())
+        changes.asset(css, (DATA / "obsidian/morrow.css").read_text())
         if SNIPPET not in snippets:
             changes.next[str(appearance)] = {"snippet": True, "created": old is None,
                                               "new_key": "enabledCssSnippets" not in data}
@@ -176,7 +176,7 @@ def restore(changes, slug):
                 changes.block(path, None)
         elif "asset" in record:
             changes.asset(path, None)
-        elif "qt" in record and slug == "aurelorn" and path == QT and QT.is_file():
+        elif "qt" in record and slug == "morrow" and path == QT and QT.is_file():
             text = read(QT)
             changes.plan(QT, text, qt.restore(text, record["qt"]))
         elif record.get("snippet") and path.is_file():
@@ -197,10 +197,10 @@ def sync(request=None, *, remove=False, backup=None):
     changes = Changes(SAVED)
     # A named theme file takes precedence over Omarchy's generated template.
     # Do not write system policy or change the selected web browser.
-    chrome = OMARCHY / "themes/aurelorn/chromium.theme"
+    chrome = OMARCHY / "themes/morrow/chromium.theme"
     if not remove and chrome.parent.is_dir() and (not chrome.exists() or str(chrome) in changes.saved):
         changes.asset(chrome, (DATA / "chromium.theme").read_text())
-    if slug == "aurelorn" and not remove:
+    if slug == "morrow" and not remove:
         if not high_contrast():
             native(changes)
         players(changes)

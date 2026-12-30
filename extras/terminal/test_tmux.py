@@ -36,7 +36,7 @@ class TmuxTest(unittest.TestCase):
         return self.tmux("display-message", "-p", fmt)
 
     def start(self):
-        self.tmux("-f", self.config, "new-session", "-d", "-s", "aurelorn", "-n",
+        self.tmux("-f", self.config, "new-session", "-d", "-s", "morrow", "-n",
                   "directory", "-x", "120", "-y", "24", "sleep 60")
 
     def sync(self):

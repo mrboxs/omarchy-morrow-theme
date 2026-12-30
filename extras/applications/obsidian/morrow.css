@@ -2,33 +2,33 @@
    Retain the vault's text font, zoom, readable-line toggle and editor behaviour. */
 @media (forced-colors: none) and (prefers-contrast: no-preference) {
   body.theme-dark {
-    --aurelorn-forest: #101918;
-    --aurelorn-pine: #192725;
-    --aurelorn-selected: #2D4842;
-    --aurelorn-bright: #F4EBD6;
-    --aurelorn-gold: #C5A167;
-    --aurelorn-serif: "Liberation Serif", Georgia, "Noto Serif", serif;
+    --morrow-forest: #101918;
+    --morrow-pine: #192725;
+    --morrow-selected: #2D4842;
+    --morrow-bright: #F4EBD6;
+    --morrow-gold: #C5A167;
+    --morrow-serif: "Liberation Serif", Georgia, "Noto Serif", serif;
 
-    --background-primary: var(--aurelorn-forest);
+    --background-primary: var(--morrow-forest);
     --background-primary-alt: #0B1211;
-    --background-secondary: var(--aurelorn-pine);
+    --background-secondary: var(--morrow-pine);
     --background-secondary-alt: #0B1211;
-    --background-modifier-border: var(--aurelorn-selected);
+    --background-modifier-border: var(--morrow-selected);
     --background-modifier-border-hover: #527773;
-    --background-modifier-border-focus: var(--aurelorn-gold);
+    --background-modifier-border-focus: var(--morrow-gold);
     --background-modifier-hover: color-mix(in srgb, #96ADA0 10%, transparent);
     --text-normal: #E0DBCB;
     --text-muted: #96ADA0;
     --text-faint: #7D9489;
-    --text-accent: var(--aurelorn-gold);
+    --text-accent: var(--morrow-gold);
     --text-accent-hover: #DDBD70;
-    --interactive-accent: var(--aurelorn-gold);
+    --interactive-accent: var(--morrow-gold);
     --interactive-accent-hover: #DDBD70;
-    --text-on-accent: var(--aurelorn-forest);
-    --text-selection: var(--aurelorn-selected);
-    --caret-color: var(--aurelorn-gold);
-    --nav-item-background-active: var(--aurelorn-selected);
-    --nav-item-color-active: var(--aurelorn-bright);
+    --text-on-accent: var(--morrow-forest);
+    --text-selection: var(--morrow-selected);
+    --caret-color: var(--morrow-gold);
+    --nav-item-background-active: var(--morrow-selected);
+    --nav-item-color-active: var(--morrow-bright);
     --nav-item-color: #BECBBC;
     --scrollbar-thumb-bg: #527773;
     --scrollbar-active-thumb-bg: #96ADA0;
@@ -43,14 +43,14 @@
     --link-unresolved-opacity: 1;
     --code-normal: #98D7C5;
     --code-background: #0B1211;
-    --tag-background: var(--aurelorn-selected);
+    --tag-background: var(--morrow-selected);
     --tag-color: #98D7C5;
 
     /* Omarchy's generated rules use these aliases in addition to Obsidian's
        own --h*-color and --link-color variables. */
     --text-link: var(--link-color);
-    --text-title-h1: var(--aurelorn-gold);
-    --text-title-h2: var(--aurelorn-bright);
+    --text-title-h1: var(--morrow-gold);
+    --text-title-h2: var(--morrow-bright);
     --text-title-h3: #E0DBCB;
     --text-title-h4: #E0DBCB;
     --text-title-h5: #BECBBC;
@@ -60,8 +60,8 @@
   body.theme-dark :is(.markdown-preview-view, .markdown-source-view) {
     --line-height-normal: 1.7;
     --file-line-width: 72ch;
-    --h1-font: var(--aurelorn-serif);
-    --h2-font: var(--aurelorn-serif);
+    --h1-font: var(--morrow-serif);
+    --h2-font: var(--morrow-serif);
     --h1-size: 2.45em;
     --h2-size: 1.65em;
     --h1-weight: 400;
@@ -80,14 +80,14 @@
     --blockquote-font-style: italic;
     --blockquote-border-color: transparent;
     --blockquote-border-thickness: 0px;
-    --blockquote-background-color: var(--aurelorn-selected);
-    --blockquote-color: var(--aurelorn-bright);
+    --blockquote-background-color: var(--morrow-selected);
+    --blockquote-color: var(--morrow-bright);
     --hr-color: #527773;
     --hr-thickness: 1px;
   }
 
   body.theme-dark :is(.markdown-rendered blockquote, .is-live-preview .HyperMD-quote) {
-    font-family: var(--aurelorn-serif);
+    font-family: var(--morrow-serif);
     border-inline-start: 0;
     background-color: var(--blockquote-background-color);
   }
@@ -105,9 +105,9 @@
     top: calc(var(--hr-thickness) / -2);
     width: 0.45em;
     height: 0.45em;
-    border: 1px solid var(--aurelorn-gold);
-    background: var(--aurelorn-forest);
-    box-shadow: 0 0 0 0.35em var(--aurelorn-forest);
+    border: 1px solid var(--morrow-gold);
+    background: var(--morrow-forest);
+    box-shadow: 0 0 0 0.35em var(--morrow-forest);
     transform: translate(-50%, -50%) rotate(45deg);
     pointer-events: none;
   }
@@ -127,14 +127,14 @@
 
   /* Obsidian uses an outline overlay in Reading View and spans in the editor. */
   body.theme-dark .markdown-rendered .search-highlight > div.is-active {
-    box-shadow: 0 0 0 2px var(--aurelorn-gold);
+    box-shadow: 0 0 0 2px var(--morrow-gold);
     mix-blend-mode: normal;
   }
 
   body.theme-dark .search-result-file-matched-text,
   body.theme-dark .cm-s-obsidian span.obsidian-search-match-highlight {
-    color: var(--aurelorn-forest);
-    background: var(--aurelorn-gold);
+    color: var(--morrow-forest);
+    background: var(--morrow-gold);
     mix-blend-mode: normal;
     box-shadow: none;
   }

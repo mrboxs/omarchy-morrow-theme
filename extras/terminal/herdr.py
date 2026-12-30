@@ -106,7 +106,7 @@ def restore(text, undo):
 
 
 def check(text):
-    with tempfile.TemporaryDirectory(prefix="aurelorn-herdr-") as temp:
+    with tempfile.TemporaryDirectory(prefix="morrow-herdr-") as temp:
         candidate = Path(temp) / "config.toml"
         candidate.write_text(text)
         subprocess.run(["herdr", "config", "check"], check=True, timeout=10,
