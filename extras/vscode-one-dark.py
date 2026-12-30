@@ -1,4 +1,4 @@
-"""Emit Aurelorn with more specific selectors for the two One Dark italic user rules."""
+"""Emit Morrow with more specific selectors for the two One Dark italic user rules."""
 
 import json
 from pathlib import Path

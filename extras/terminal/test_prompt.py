@@ -23,7 +23,7 @@ class Prompt(unittest.TestCase):
         self.env = {
             "HOME": tmp.name, "PATH": os.environ["PATH"], "TERM": "xterm-256color",
             "STARSHIP_CACHE": tmp.name, "STARSHIP_SHELL": "sh", "LANG": "C.UTF-8",
-            "AURELORN_TERMINAL_DIR": str(HERE),
+            "MORROW_TERMINAL_DIR": str(HERE),
         }
         user = self.root / ".config/starship.toml"
         user.parent.mkdir()
@@ -58,14 +58,14 @@ class Prompt(unittest.TestCase):
         self.assertEqual(full.read_bytes(), rendered)
         custom = self.root / "personal.toml"
         custom.write_text('[python]\nsymbol = "PY "\n')
-        self.env["AURELORN_BASE_STARSHIP"] = str(custom)
+        self.env["MORROW_BASE_STARSHIP"] = str(custom)
         self.generate()
         self.assertEqual(tomllib.loads(full.read_text())["python"]["symbol"], "PY ")
 
     @unittest.skipUnless(shutil.which("starship") and shutil.which("git"), "requires Starship and Git")
     def test_real_prompt(self):
         self.generate()
-        repo = self.root / "dev/aurelorn"
+        repo = self.root / "dev/morrow"
         repo.mkdir(parents=True)
         self.command("git", "init", "-q", "-b", "feat/" + "long" * 12, cwd=repo)
         (repo / "active.py").touch()
@@ -84,7 +84,7 @@ class Prompt(unittest.TestCase):
             top, bottom = prompt(repo, width, 127)
             # The fill module should reach the edge without wrapping past it.
             self.assertEqual(len(top), width)
-            for token in ("aurelorn", "feat/", "+1 ~1", "py ", ".venv", "3s", "127"):
+            for token in ("morrow", "feat/", "+1 ~1", "py ", ".venv", "3s", "127"):
                 self.assertIn(token, top)
             if suffix == "-ascii":
                 self.assertTrue(top.isascii())

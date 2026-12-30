@@ -1,20 +1,20 @@
 /* Append to the active Spicetify omarchy stylesheet. THPM owns color.ini. */
 @media (forced-colors: none) {
   .encore-dark-theme {
-    --aurelorn-gold: #C5A167;
-    --aurelorn-pine: #192725;
-    --aurelorn-forest: #101918;
-    --aurelorn-selection: #2D4842;
-    --aurelorn-ivory: #F4EBD6;
-    --aurelorn-sage: #96ADA0;
-    --aurelorn-teal: #527773;
+    --morrow-gold: #C5A167;
+    --morrow-pine: #192725;
+    --morrow-forest: #101918;
+    --morrow-selection: #2D4842;
+    --morrow-ivory: #F4EBD6;
+    --morrow-sage: #96ADA0;
+    --morrow-teal: #527773;
 
     /* Existing local controls read Boxsmarchy aliases before Encore tokens. */
-    --boxsmarchy-accent: var(--aurelorn-gold);
-    --boxsmarchy-muted: var(--aurelorn-sage);
-    --boxsmarchy-selected: var(--aurelorn-selection);
-    --boxsmarchy-panel: var(--aurelorn-pine);
-    --spice-button: var(--aurelorn-gold);
+    --boxsmarchy-accent: var(--morrow-gold);
+    --boxsmarchy-muted: var(--morrow-sage);
+    --boxsmarchy-selected: var(--morrow-selection);
+    --boxsmarchy-panel: var(--morrow-pine);
+    --spice-button: var(--morrow-gold);
     --spice-button-active: #DDBD70;
     --spice-rgb-button: 197, 161, 103;
     --spice-rgb-button-active: 221, 189, 112;
@@ -27,20 +27,20 @@
 
   .encore-dark-theme :is(#Desktop_LeftSidebar_Id, #Desktop_PanelContainer_Id,
       [data-testid="now-playing-bar"], [data-testid="desktop-next-now-playing-bar"]) {
-    --background-base: var(--aurelorn-pine);
-    --text-bright-accent: var(--aurelorn-gold);
-    --essential-bright-accent: var(--aurelorn-gold);
-    --text-subdued: var(--aurelorn-sage);
-    background-color: var(--aurelorn-pine);
+    --background-base: var(--morrow-pine);
+    --text-bright-accent: var(--morrow-gold);
+    --essential-bright-accent: var(--morrow-gold);
+    --text-subdued: var(--morrow-sage);
+    background-color: var(--morrow-pine);
     border-radius: 6px;
   }
 
   .encore-dark-theme .main-view-container {
-    background-color: var(--aurelorn-forest);
+    background-color: var(--morrow-forest);
   }
 
   .encore-dark-theme #global-nav-bar :is(input[type="search"], input[role="combobox"]):focus-visible {
-    box-shadow: inset 0 0 0 2px var(--aurelorn-gold);
+    box-shadow: inset 0 0 0 2px var(--morrow-gold);
   }
 
   /* Play/pause is an inverted-light Encore button with its own inner span.
@@ -48,17 +48,17 @@
   .encore-dark-theme [data-testid="control-button-playpause"]:not(:disabled, [aria-disabled="true"]),
   .encore-dark-theme [data-testid="control-button-playpause"]:not(:disabled, [aria-disabled="true"])
       :is(.encore-inverted-light-set, [class*="button-primary__inner"]) {
-    --background-base: var(--aurelorn-gold);
+    --background-base: var(--morrow-gold);
     --background-highlight: #DDBD70 !important;
     --background-press: #DDBD70;
-    --text-base: var(--aurelorn-forest);
-    --essential-base: var(--aurelorn-forest);
-    color: var(--aurelorn-forest);
+    --text-base: var(--morrow-forest);
+    --essential-base: var(--morrow-forest);
+    color: var(--morrow-forest);
   }
 
   .encore-dark-theme [data-testid="control-button-playpause"]:not(:disabled, [aria-disabled="true"])
       [class*="button-primary__inner"] {
-    background-color: var(--aurelorn-gold);
+    background-color: var(--morrow-gold);
     border-radius: 50%;
   }
 
@@ -70,15 +70,15 @@
   .encore-dark-theme :is([data-testid="now-playing-bar"], [data-testid="desktop-next-now-playing-bar"])
       .progress-bar {
     --progress-bar-height: 4px;
-    --fg-color: var(--aurelorn-gold);
+    --fg-color: var(--morrow-gold);
     --is-active-fg-color: #DDBD70;
-    --bg-color: var(--aurelorn-teal);
+    --bg-color: var(--morrow-teal);
   }
 
   .encore-dark-theme [data-testid="control-button-queue"]:is([aria-pressed="true"], [data-active="true"]) {
-    --text-bright-accent: var(--aurelorn-gold);
-    --essential-bright-accent: var(--aurelorn-gold);
-    color: var(--aurelorn-gold);
+    --text-bright-accent: var(--morrow-gold);
+    --essential-bright-accent: var(--morrow-gold);
+    color: var(--morrow-gold);
   }
 
   /* Active Now playing rows use a semantic title. Keep the legacy track list
@@ -86,17 +86,17 @@
   .encore-dark-theme #Desktop_PanelContainer_Id
       :is([aria-colcount="3"] [id^="traits-list-row-"]:has([data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent),
           .main-trackList-queuePanelTracklist .main-trackList-trackListRow.main-trackList-active) {
-    --background-highlight: var(--aurelorn-selection);
+    --background-highlight: var(--morrow-selection);
     --text-subdued: #BECBBC;
-    background-color: var(--aurelorn-selection);
-    color: var(--aurelorn-ivory);
+    background-color: var(--morrow-selection);
+    color: var(--morrow-ivory);
     border-radius: 4px;
   }
 
   .encore-dark-theme #Desktop_PanelContainer_Id
       :is([aria-colcount="3"] [id^="traits-list-row-"] [data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent,
           .main-trackList-queuePanelTracklist .main-trackList-active .main-trackList-rowTitle) {
-    color: var(--aurelorn-ivory);
+    color: var(--morrow-ivory);
   }
 
   .encore-dark-theme #Desktop_PanelContainer_Id [aria-colcount="3"] [id^="traits-list-row-"]
@@ -106,14 +106,14 @@
     width: 10px;
     height: 12px;
     margin-inline-end: 6px;
-    background: linear-gradient(var(--aurelorn-gold) 0 0) left center / 2px 50% no-repeat,
-                linear-gradient(var(--aurelorn-gold) 0 0) center / 2px 100% no-repeat,
-                linear-gradient(var(--aurelorn-gold) 0 0) right center / 2px 75% no-repeat;
+    background: linear-gradient(var(--morrow-gold) 0 0) left center / 2px 50% no-repeat,
+                linear-gradient(var(--morrow-gold) 0 0) center / 2px 100% no-repeat,
+                linear-gradient(var(--morrow-gold) 0 0) right center / 2px 75% no-repeat;
   }
 
   .encore-dark-theme :is(#Desktop_PanelContainer_Id, [data-testid="now-playing-bar"],
       [data-testid="desktop-next-now-playing-bar"]) :is(button, [role="tab"], [role="slider"]):focus-visible {
-    outline: 2px solid var(--aurelorn-gold);
+    outline: 2px solid var(--morrow-gold);
     outline-offset: 1px;
   }
 }

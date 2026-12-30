@@ -3,10 +3,10 @@
 import copy
 import json
 import os
-from pathlib import Path
 import sys
 import tempfile
 import tomllib
+from pathlib import Path
 
 GOLD = "#C5A167"
 GREEN = "#97B47E"
@@ -137,8 +137,13 @@ def literal(value):
 def generate(directory):
     directory = directory.resolve()
     default = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "starship.toml"
-    inherited = os.environ.get("AURELORN_BASE_STARSHIP", os.environ.get("STARSHIP_CONFIG"))
+    inherited = os.environ.get("MORROW_BASE_STARSHIP", os.environ.get("STARSHIP_CONFIG"))
     source = Path(inherited or default).expanduser()
+    # A switch launched from Aurelorn inherits its generated prompt until
+    # the next precmd. Keep using the original Starship source in that case.
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    if source.parent == data / "aurelorn/terminal" and source.name in PROFILES:
+        source = Path(os.environ.get("AURELORN_BASE_STARSHIP") or default).expanduser()
     # A theme switch may be triggered from a shell already using one of our profiles.
     if source.resolve() in (directory / name for name in PROFILES):
         source = default

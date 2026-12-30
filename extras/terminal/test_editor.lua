@@ -5,7 +5,7 @@ local dir = vim.fs.dirname(fn.fnamemodify(arg[0], ":p"))
 local lazy = fn.stdpath("data") .. "/lazy/"
 vim.opt.rtp:prepend({ lazy .. "aether", lazy .. "snacks.nvim" })
 local tmp = fn.tempname()
-local data = tmp .. "/aurelorn/terminal"
+local data = tmp .. "/morrow/terminal"
 local state = tmp .. "/omarchy/current"
 local personal = tmp .. "/lazygit/config.yml"
 local overlay = data .. "/lazygit.yml"
@@ -15,7 +15,7 @@ end
 vim.env.XDG_DATA_HOME, vim.env.XDG_STATE_HOME = tmp, tmp
 vim.env.XDG_CACHE_HOME, vim.env.XDG_CONFIG_HOME = tmp, tmp
 vim.env.CONFIG_DIR, vim.env.LG_CONFIG_FILE = nil, nil
-fn.writefile({ "aurelorn" }, state .. "/theme.name")
+fn.writefile({ "morrow" }, state .. "/theme.name")
 fn.writefile({}, data .. "/active")
 fn.writefile(fn.readfile(dir .. "/lazygit.yml"), overlay)
 fn.writefile({ "gui:", "  showRandomTip: false" }, personal)
@@ -100,9 +100,9 @@ assert(launch() == expected)
 fn.writefile({ "other" }, state .. "/theme.name")
 vim.cmd.colorscheme("aether")
 assert(hl("@keyword").italic and launch() == personal .. "," .. generated)
-fn.writefile({ "aurelorn" }, state .. "/theme.name")
+fn.writefile({ "morrow" }, state .. "/theme.name")
 vim.cmd.colorscheme("aether")
 check("@keyword", "keyword")
 assert(launch() == expected)
 fn.delete(tmp, "rf")
-print("Aurelorn editor tests passed")
+print("Morrow editor tests passed")

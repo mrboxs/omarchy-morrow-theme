@@ -23,7 +23,7 @@ class AppIcons(unittest.TestCase):
         source = "  Image {\n    id: icon\n    mipmap: true\n  }\n"
         extra = "  Image {\n    id: banner\n  }\n"
         result = apps.tint_icons(source + extra, "root.dock", ("id: icon",))
-        self.assertIn("AurelornIcon {", result)
+        self.assertIn("MorrowIcon {", result)
         self.assertIn("mipmap: true", result)
         self.assertTrue(result.endswith(extra))
         for unknown in (extra, source * 2):
@@ -33,7 +33,7 @@ class AppIcons(unittest.TestCase):
     @unittest.skipUnless(shutil.which("quickshell") and activate.SHELL_DEFAULTS.is_file(),
                          "Needs Omarchy and Quickshell")
     def test_papercraft_selection_and_user_icons(self):
-        root = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="aurelorn icons ")))
+        root = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="morrow icons ")))
         current = root / ".local/state/omarchy/current"
         links = root / "icons/hicolor/scalable/apps"
         links.mkdir(parents=True)
@@ -91,13 +91,13 @@ class Hooks(unittest.TestCase):
         root = Path(tmp.name)
         self.theme = root / "current/theme.name"
         self.theme.parent.mkdir()
-        self.theme.write_text("aurelorn")
+        self.theme.write_text("morrow")
         self.shell = root / "shell.json"
         self.shell.write_text('{"version": 1, "idle": {"screensaver": 150, "lock": 300}}')
         self.default = root / "icons/default/index.theme"
         self.enterContext(patch.multiple(
             activate, STATE=root, CONFIG=root, SHELL=self.shell, SAVED=root / "saved.json",
-            DEFAULT=self.default))
+            DEFAULT=self.default, LAUNCHER=root / "bin/omarchy-launch-screensaver"))
         self.enterContext(patch.dict(os.environ, HYPRLAND_INSTANCE_SIGNATURE="test",
                                     HYPRCURSOR_THEME="previous", HYPRCURSOR_SIZE="32"))
         self.gtk = "previous"
@@ -117,13 +117,13 @@ class Hooks(unittest.TestCase):
     def test_theme_change(self):
         before = json.loads(self.shell.read_text())
         activate.sync()
-        activate.sync("aurelorn")
+        activate.sync("morrow")
         activate.sync("obsolete")
         self.assertTrue(self.default.is_symlink())
-        self.assertEqual(self.gtk, "Aurelorn")
-        self.assertEqual(self.calls, [("setcursor", "Aurelorn", "32")] * 2)
+        self.assertEqual(self.gtk, "Morrow")
+        self.assertEqual(self.calls, [("setcursor", "Morrow", "32")] * 2)
         current = json.loads(self.shell.read_text())
-        self.assertEqual(current["plugins"], [{"id": "aurelorn.dock"}])
+        self.assertEqual(current["plugins"], [{"id": "morrow.dock"}])
         current["dock"] = before["dock"] = {"pinned": ["custom"]}
         self.shell.write_text(json.dumps(current))
         self.theme.write_text("forest")
@@ -155,7 +155,7 @@ class Hooks(unittest.TestCase):
                    "workspace": {"style": "dots"}, "order": {"left": ["G2"]}}
         config["plugins"].append({"id": "hancore.shibumi.state", "shibumi": shibumi})
         self.shell.write_text(json.dumps(config))
-        plugin = activate.CONFIG / "plugins/aurelorn.workspaces"
+        plugin = activate.CONFIG / "plugins/morrow.workspaces"
         plugin.mkdir(parents=True)
         (plugin / "manifest.json").write_text("{}")
 
@@ -165,10 +165,10 @@ class Hooks(unittest.TestCase):
         shibumi["workspace"]["style"] = "numbers"
         self.shell.write_text(json.dumps(config))
         activate.sync()
-        activate.sync("aurelorn")
+        activate.sync("morrow")
         active = json.loads(self.shell.read_text())
         self.assertEqual(active["plugins"][-1]["shibumi"]["order"]["left"],
-                         ["G:aurelorn.workspaces"])
+                         ["G:morrow.workspaces"])
         activate.sync(remove=True)
         restored = json.loads(self.shell.read_text())
         self.assertEqual(restored["plugins"], config["plugins"][1:])
@@ -182,7 +182,7 @@ class Hooks(unittest.TestCase):
         before = defaults.read_bytes()
         with patch.object(activate, "SHELL_DEFAULTS", defaults):
             activate.sync()
-            self.assertEqual(json.loads(self.shell.read_text())["plugins"], [{"id": "aurelorn.dock"}])
+            self.assertEqual(json.loads(self.shell.read_text())["plugins"], [{"id": "morrow.dock"}])
             activate.sync(remove=True)
             self.assertFalse(self.shell.exists())
 

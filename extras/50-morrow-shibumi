@@ -1,16 +1,16 @@
 #!/bin/bash
-# Optional theme-set hook for Shibumi V1. Only change the bar while Aurelorn is active.
+# Optional theme-set hook for Shibumi V1. Only change the bar while Morrow is active.
 set -eu
 state="$HOME/.local/state/omarchy"
-saved="$state/aurelorn-shibumi"
+saved="$state/morrow-shibumi"
 config="$HOME/.config/omarchy/shell.json"
 [[ -f $config && -f $state/current/theme.name && -n ${1:-} ]] || exit 0
 
 # Hooks from successive switches can finish out of order.
-exec 7>"$state/.aurelorn-shibumi.lock"
+exec 7>>"$state/.morrow-shibumi.lock"
 flock 7
 [[ $1 == --remove || $1 == "$(<"$state/current/theme.name")" ]] || exit 0
-[[ $1 == aurelorn || -s $saved ]] || exit 0
+[[ $1 == morrow || -s $saved ]] || exit 0
 
 accent() {
   jq -er '.plugins[] | select(.id == "hancore.shibumi.state") | .shibumi.presentation.accent // empty' "$config"
@@ -29,7 +29,7 @@ set_accent() {
 
 current=$(accent) || exit 0
 background=$(jq -r '.bar.background // "none"' "$config")
-if [[ $1 == aurelorn ]]; then
+if [[ $1 == morrow ]]; then
   [[ ! -s $saved ]] || exit 0
   jq -e '.bar.id == "hancore.shibumi.bar" and any(.plugins[];
     .id == "hancore.shibumi.state" and .shibumi.presentation.shellStyle == "shibumi")' "$config" >/dev/null || exit 0

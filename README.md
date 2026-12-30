@@ -1,3 +1,7 @@
+# Morrow
+
+> **Development checkout.** The [installer](#install) targets Morrow. The artwork, gallery and [compatibility report](COMPATIBILITY.md) below still describe the Aurelorn starting point. See the [integration notes](extras/README.md) for the current scope and isolated tests.
+
 <p align="center">
   <img src="assets/brand/aurelorn-preview.png" width="100%" alt="Aurelorn · Forest &amp; Antique Gold">
 </p>
@@ -113,45 +117,9 @@ Run `omarchy theme bg next` to cycle through the scenes. Select an image to open
 
 ## Install
 
-Choose one method. If you already have the base theme, [add the integrations](#2-full-install) from your existing checkout.
+Use the local checkout containing the Morrow installer. The original import at `e6e4044` still targets Aurelorn. To test the lifecycle in a temporary home without connecting to an active desktop, run `python3 -B extras/test_setup.py -v`.
 
-| What’s included | [Base](#1-omarchy-install) | [Full](#2-full-install) |
-| --- | :---: | :---: |
-| Shell and terminal colors, [menus](shell.menu.toml) and [notifications](shell.notifications.toml) | ✓ | ✓ |
-| Nine 4K wallpapers and the mist intro | ✓ | ✓ |
-| [VS Code](vscode-theme.json), [btop](btop.theme) and [Chromium](chromium.theme) colors | ✓ | ✓ |
-| [Lock screen colors](shell.lock.toml) and [ASCII artwork](screensaver.txt) | ✓ | ✓ |
-| High Gate lock symbol and animated screensaver | No | ✓ |
-| 28 cursors, icon tinting and Roman numeral workspaces | No | ✓ |
-| Window and workspace animations | No | ✓ |
-| Fastfetch, terminal tools and app integrations | No | ✓ |
-
-### 1. Omarchy install
-
-For the base theme, use Omarchy’s built-in command. Back up local edits first. Omarchy replaces the existing Aurelorn directory.
-
-```sh
-omarchy theme install https://github.com/mrboxs/omarchy-aurelorn-theme.git
-```
-
-### 2. Full install
-
-Run the [installer](install) in an unlocked Omarchy session. It targets Omarchy 4.6.3-1 with Hyprland Lua and a running Omarchy Shell. You’ll need Python 3.11+, Pillow (`python-pillow`), Git, jq, GSettings and Foot.
-
-**For a fresh install**, clone the theme and run setup.
-
-```sh
-git clone https://github.com/mrboxs/omarchy-aurelorn-theme.git ~/.config/omarchy/themes/aurelorn &&
-  ~/.config/omarchy/themes/aurelorn/install
-```
-
-**If you already installed the base theme**, run only the setup script.
-
-```sh
-~/.config/omarchy/themes/aurelorn/install
-```
-
-If you keep a separate source checkout, run `./install` from its root. Reopen your terminal and applications after setup.
+The full [installer](install) requires an unlocked Omarchy session, Hyprland Lua, Omarchy Shell, Python 3.11+, Pillow, Git, jq, GSettings and Foot. From this checkout, `./install` installs to `~/.config/omarchy/themes/morrow`. Keep `~/.local/state/omarchy/morrow-install.json` and the integration journals for removal.
 
 ## Integrations
 
@@ -173,16 +141,7 @@ The full installer configures compatible apps and profiles it finds on your syst
 
 ## Update
 
-**Base theme.** Run `omarchy theme update` to update all installed Git themes. If Aurelorn is active, run `omarchy theme refresh` to apply the changes.
-
-**Full install.** Pull the latest changes and rerun setup. This picks up new app profiles and keeps the current wallpaper if Aurelorn is active.
-
-```sh
-git -C ~/.config/omarchy/themes/aurelorn pull --ff-only &&
-  ~/.config/omarchy/themes/aurelorn/install
-```
-
-If you installed from a separate source checkout, update that checkout and run `./install` there.
+Run `./install` again from the updated checkout. Reinstalling while Morrow is active refreshes the current wallpaper and preserves the original theme choice for removal.
 
 ## Switch back
 
@@ -192,27 +151,9 @@ Switching keeps the integrations installed for your next visit. To remove everyt
 
 ## Uninstall
 
-**If you ever ran the full installer, use [Full uninstall](#2-full-uninstall).** Omarchy’s built-in removal command deletes the cleanup script along with the theme directory.
+Use `./uninstall` from this checkout or `~/.config/omarchy/themes/morrow/uninstall` from the installed copy in an unlocked session. Leave the installed directory in place until cleanup finishes.
 
-### 1. Omarchy uninstall
-
-Use this command only for a base install. Save any local edits first.
-
-```sh
-omarchy theme remove aurelorn
-```
-
-### 2. Full uninstall
-
-Run this in an unlocked Omarchy session to remove the integrations and the base theme.
-
-```sh
-~/.config/omarchy/themes/aurelorn/uninstall
-```
-
-If Aurelorn is active, the [uninstaller](uninstall) restores the previous theme or falls back to the Omarchy default. If another theme is active, it stays selected.
-
-The uninstaller verifies the original lock service, restores your settings and removes Aurelorn’s hooks, generated files and installed checkout. It saves a modified checkout under `~/.local/state/omarchy/backups/` and reports the location. Reopen your terminal and applications to load the restored settings.
+If Morrow is active, the [uninstaller](uninstall) restores the previous theme or falls back to the Omarchy default. If another theme is active, it stays selected. The uninstaller checks the active lock provider before removing Morrow's plugin. It preserves a modified checkout under `~/.local/state/omarchy/backups/morrow-local.*/theme`.
 
 ## Compatibility
 

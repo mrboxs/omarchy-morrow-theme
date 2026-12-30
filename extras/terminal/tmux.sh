@@ -15,7 +15,7 @@ active=false
 # Native -F expansion also keeps user strings out of the command parser.
 style() {
   local scope=$1 key=$2 value=$3
-  local original="@aurelorn-original-$key" applied="@aurelorn-applied-$key"
+  local original="@morrow-original-$key" applied="@morrow-applied-$key"
   local current="#{O/g$scope:#{?#{==:#{option_name},$key},#{option_value},}}"
 
   if $active; then

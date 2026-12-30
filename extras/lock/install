@@ -3,22 +3,11 @@
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 base="${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/lock"
-plugins="$HOME/.config/omarchy/plugins"
-target="$plugins/aurelorn.lock"
-export OMARCHY_SHELL_IPC_TIMEOUT="${OMARCHY_SHELL_IPC_TIMEOUT:-10s}"
-
-unlocked() {
-  omarchy-shell lock status | jq -e '
-    .passwordPam and (.locked == false) and (.sessionLocked == false)
-    and (.requested == false) and (.pending == false) and (.authenticating == false)
-  ' >/dev/null
-}
-
 build() {
   local dest="$1"
   cp -aL "$base/." "$dest/"
   jq -e 'select(.id == "omarchy.lock" and .entryPoints.service == "Service.qml")
-    | .omarchy.clonedFrom = .id | .id = "aurelorn.lock" | .name = "Aurelorn Lock"' \
+    | .omarchy.clonedFrom = .id | .id = "morrow.lock" | .name = "Morrow Lock"' \
     "$base/manifest.json" > "$dest/manifest.json"
   python3 - "$dest/LockView.qml" "$here/mark.qml" <<'PY'
 from pathlib import Path
@@ -41,44 +30,4 @@ if [[ ${1:-} == --build && $# == 2 ]]; then
   exit 0
 fi
 [[ $# == 0 ]] || { echo "Usage: $0 [--build NEW_DIRECTORY]" >&2; exit 2; }
-mkdir -p "$plugins"
-stage=$(mktemp -d "$plugins/.aurelorn.XXXXXXXX")
-trap '[[ -z $stage ]] || rm -rf -- "$stage"' EXIT
-build "$stage"
-if [[ -e $target || -L $target ]]; then
-  if ! diff -qr "$stage" "$target"; then
-    echo "Existing Aurelorn lock differs. Disable and back it up before refreshing." >&2
-    exit 1
-  fi
-else
-  mv -T "$stage" "$target"
-  stage=""
-fi
-omarchy-shell shell rescanPlugins >/dev/null
-for ((attempt = 0; attempt < 40; attempt++)); do
-  list=$(omarchy plugin list --json)
-  if jq -e 'any(.[]; .id == "aurelorn.lock")' <<<"$list" >/dev/null; then break; fi
-  sleep 0.1
-done
-jq -e 'any(.[]; .id == "aurelorn.lock" and .clonedFrom == "omarchy.lock")' <<<"$list" >/dev/null
-enabled() {
-  jq -e 'any(.[]; .id == "aurelorn.lock" and .enabled)' >/dev/null
-}
-if enabled <<<"$list"; then
-  omarchy-shell lock status | jq -e '.passwordPam' >/dev/null
-  echo "Aurelorn Lock is already enabled."
-  exit 0
-fi
-jq -e 'any(.[]; .id == "omarchy.lock" and .enabled)' <<<"$list" >/dev/null
-unlocked || { echo "Run when Omarchy is unlocked and ready." >&2; exit 1; }
-# An IPC timeout can occur after the switch. Read the state before any retry.
-if ! omarchy plugin enable aurelorn.lock; then
-  omarchy plugin list --json | enabled || exit 1
-fi
-for ((attempt = 0; attempt < 30; attempt++)); do
-  sleep 0.2
-  if omarchy-shell lock status | jq -e '.passwordPam' >/dev/null; then exit 0; fi
-done
-echo "Lock service unavailable, restoring Omarchy Lock." >&2
-omarchy plugin disable aurelorn.lock
-exit 1
+exec /usr/bin/python3 -B "$here/provider.py" --install

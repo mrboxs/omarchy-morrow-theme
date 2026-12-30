@@ -12,11 +12,11 @@ HOME = Path.home()
 CURRENT = HOME / ".local/state/omarchy/current"
 TOGGLES = Path(os.getenv("XDG_STATE_HOME") or HOME / ".local/state") / "omarchy/toggles/hypr"
 LOCK = Path(os.getenv("XDG_RUNTIME_DIR") or "/tmp") / "omarchy-theme-set.lock"
-PROFILE = HOME / ".config/omarchy/aurelorn/motion/motion.lua"
+PROFILE = HOME / ".config/omarchy/morrow/motion/motion.lua"
 INI = CURRENT / "theme/foot.ini"
 BLURRED_ALPHA = "0.80"
 FALLBACK_ALPHA = "0.94"
-BLOCK = "# aurelorn-motion begin\nalpha={}\nalpha-mode=matching\n# aurelorn-motion end\n"
+BLOCK = "# morrow-motion begin\nalpha={}\nalpha-mode=matching\n# morrow-motion end\n"
 
 
 def dark_blur():
@@ -36,8 +36,8 @@ def render(text, enabled):
     # Recognize the previous 0.90 block on upgrade. Preserve user alpha settings.
     for alpha in (BLURRED_ALPHA, FALLBACK_ALPHA, "0.90"):
         text = text.replace(BLOCK.format(alpha), "")
-    if "# aurelorn-motion " in text:
-        raise ValueError("Preserving a locally edited Aurelorn block in foot.ini")
+    if "# morrow-motion " in text:
+        raise ValueError("Preserving a locally edited Morrow block in foot.ini")
     if not enabled or re.search(r"(?m)^\s*alpha(?:-mode)?\s*=", text):
         return text
     header = re.search(r"(?m)^\[colors-dark\][ \t]*\n", text)
@@ -56,7 +56,7 @@ def sync(remove=False):
         fcntl.flock(lock, fcntl.LOCK_EX)
         if not INI.is_file() or INI.is_symlink() or INI.parent.is_symlink():
             return
-        if (CURRENT / "theme.name").read_text().strip() != "aurelorn":
+        if (CURRENT / "theme.name").read_text().strip() != "morrow":
             return
         enabled = not remove and PROFILE.is_file() and not any(
             (TOGGLES / f"window-{mode}.lua").exists() for mode in ("opaque", "glassy"))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install or remove Aurelorn Cinematic Motion for this Omarchy user."""
+"""Install or remove Morrow Cinematic Motion for this Omarchy user."""
 import argparse
 import filecmp
 import hashlib
@@ -20,26 +20,26 @@ HYPR = HOME / ".config/hypr"
 LOOK = HYPR / "looknfeel.lua"
 DEST = foot.PROFILE.parent
 IDENTITY = DEST.parent / "identity"
-BACKUPS = Path(os.environ.get("AURELORN_BACKUP_DIR") or HOME / ".local/state/omarchy/backups")
-MARKER = ".aurelorn-generated"
+BACKUPS = Path(os.environ.get("MORROW_BACKUP_DIR") or HOME / ".local/state/omarchy/backups")
+MARKER = ".morrow-generated"
 ASSETS = ("motion.lua", "foot.py")
 BLOCK = """
--- aurelorn-motion begin
+-- morrow-motion begin
 do
-  local path = os.getenv("HOME") .. "/.config/omarchy/aurelorn/motion/motion.lua"
+  local path = os.getenv("HOME") .. "/.config/omarchy/morrow/motion/motion.lua"
   local file = io.open(path, "r")
   if file then
     file:close()
     dofile(path)
   end
 end
--- aurelorn-motion end
+-- morrow-motion end
 """.encode()
 
 
 def updated(before, remove):
     clean = before.replace(BLOCK, b"")
-    if b"-- aurelorn-motion " in clean:
+    if b"-- morrow-motion " in clean:
         sys.exit(f"Preserving a locally edited motion block in {LOOK}")
     if remove:
         return clean
@@ -81,12 +81,12 @@ def preflight(look):
         path = Path(tmp)
         shutil.copy2(SOURCE / "motion.lua", path)
         (path / "looknfeel.lua").write_bytes(look.replace(
-            b'os.getenv("HOME") .. "/.config/omarchy/aurelorn/motion/motion.lua"',
-            b'os.getenv("AURELORN_CHECK") .. "/motion.lua"'))
+            b'os.getenv("HOME") .. "/.config/omarchy/morrow/motion/motion.lua"',
+            b'os.getenv("MORROW_CHECK") .. "/motion.lua"'))
         entry = path / "hyprland.lua"
         entry.write_text("""
 package.preload["hypr.looknfeel"] = function()
-  dofile(os.getenv("AURELORN_CHECK") .. "/looknfeel.lua")
+  dofile(os.getenv("MORROW_CHECK") .. "/looknfeel.lua")
 end
 dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
 """)
@@ -94,7 +94,7 @@ dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
         # result in a nested session. Never retry a reported config error.
         for attempt in range(2):
             result = subprocess.run(["Hyprland", "--verify-config", "-c", entry],
-                                    env=dict(os.environ, AURELORN_CHECK=tmp),
+                                    env=dict(os.environ, MORROW_CHECK=tmp),
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             if (attempt or result.returncode != -signal.SIGSEGV
                     or "Config parsing result" in result.stdout):
@@ -139,8 +139,8 @@ def install(remove=False):
         foot.sync()
         return
     BACKUPS.mkdir(parents=True, exist_ok=True)
-    backup = Path(tempfile.mkdtemp(dir=BACKUPS, prefix="aurelorn-motion."))
-    if not os.getenv("AURELORN_BACKUP_DIR"):
+    backup = Path(tempfile.mkdtemp(dir=BACKUPS, prefix="morrow-motion."))
+    if not os.getenv("MORROW_BACKUP_DIR"):
         print(f"Backup: {backup}", flush=True)
     shutil.copy2(LOOK, backup)
     if DEST.exists():

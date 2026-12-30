@@ -8,7 +8,7 @@ local function read(path)
   return line
 end
 
-if read(home .. "/.local/state/omarchy/current/theme.name") ~= "aurelorn" then return end
+if read(home .. "/.local/state/omarchy/current/theme.name") ~= "morrow" then return end
 
 local state = os.getenv("XDG_STATE_HOME")
 if not state or state == "" then state = home .. "/.local/state" end
@@ -19,8 +19,8 @@ end
 -- Omarchy reloads Hyprland on both theme switches and opacity changes.
 -- Run outside the compositor, after the remaining user toggles have loaded.
 local function sync_foot()
-  if read(home .. "/.config/omarchy/aurelorn/motion/foot.py") then
-    hl.exec_cmd('python3 -B "$HOME/.config/omarchy/aurelorn/motion/foot.py"')
+  if read(home .. "/.config/omarchy/morrow/motion/foot.py") then
+    hl.exec_cmd('python3 -B "$HOME/.config/omarchy/morrow/motion/foot.py"')
   end
 end
 hl.on("config.reloaded", sync_foot)
@@ -55,18 +55,18 @@ if settings then
   end
 end
 
-hl.curve("aurelornOpen", { type = "bezier", points = { { 0.22, 0.75 }, { 0.20, 1 } } })
-hl.curve("aurelornLight", { type = "bezier", points = { { 0.20, 0 }, { 0.60, 1 } } })
-hl.curve("aurelornClose", { type = "bezier", points = { { 0.40, 0 }, { 0.60, 1 } } })
-hl.curve("aurelornSlide", { type = "bezier", points = { { 0.35, 0 }, { 0.20, 1 } } })
+hl.curve("morrowOpen", { type = "bezier", points = { { 0.22, 0.75 }, { 0.20, 1 } } })
+hl.curve("morrowLight", { type = "bezier", points = { { 0.20, 0 }, { 0.60, 1 } } })
+hl.curve("morrowClose", { type = "bezier", points = { { 0.40, 0 }, { 0.60, 1 } } })
+hl.curve("morrowSlide", { type = "bezier", points = { { 0.35, 0 }, { 0.20, 1 } } })
 
 local function animate(leaf, ms, curve, style)
   hl.animation({ leaf = leaf, enabled = true, speed = ms / 100, bezier = curve, style = style })
 end
-animate("windowsIn",   240, "aurelornOpen",  "popin 96%")
-animate("fadeIn",      140, "aurelornLight")
-animate("windowsOut",  160, "aurelornClose", "popin 97%")
-animate("fadeOut",     160, "aurelornClose")
-animate("windowsMove", 180, "aurelornOpen")
-animate("border",      120, "aurelornLight")
-animate("workspaces",  220, "aurelornSlide", "slidefade 6%")
+animate("windowsIn",   240, "morrowOpen",  "popin 96%")
+animate("fadeIn",      140, "morrowLight")
+animate("windowsOut",  160, "morrowClose", "popin 97%")
+animate("fadeOut",     160, "morrowClose")
+animate("windowsMove", 180, "morrowOpen")
+animate("border",      120, "morrowLight")
+animate("workspaces",  220, "morrowSlide", "slidefade 6%")

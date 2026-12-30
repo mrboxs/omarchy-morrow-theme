@@ -1,0 +1,4 @@
+#!/bin/bash
+# Switch only after both themes have finished updating shell.json.
+[[ ${MORROW_INSTALLING:-} != 1 ]] || exit 0
+exec /usr/bin/python3 -B "$HOME/.config/omarchy/morrow/lock.py" "$@"

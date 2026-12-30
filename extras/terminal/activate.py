@@ -13,12 +13,12 @@ import starship
 
 HOME = Path.home()
 CONFIG = Path(os.getenv("XDG_CONFIG_HOME") or HOME / ".config")
-DATA = Path(os.getenv("XDG_DATA_HOME") or HOME / ".local/share") / "aurelorn/terminal"
+DATA = Path(os.getenv("XDG_DATA_HOME") or HOME / ".local/share") / "morrow/terminal"
 OMARCHY = HOME / ".config/omarchy"
 STATE = HOME / ".local/state/omarchy"
 CURRENT = STATE / "current"
 HERDR = CONFIG / "herdr/config.toml"
-SAVED = STATE / "aurelorn-terminal-herdr.json"
+SAVED = STATE / "morrow-terminal-herdr.json"
 
 
 def write(path, text):
@@ -35,7 +35,7 @@ def sync(request=None, remove=False):
     name = "" if remove else (CURRENT / "theme.name").read_text().strip()
     if request and name != request:
         return  # A later switch already superseded this request.
-    active = name == "aurelorn"
+    active = name == "morrow"
     marker = DATA / "active"
     if not active and not marker.exists() and not SAVED.exists() and not remove:
         return
@@ -54,7 +54,7 @@ def sync(request=None, remove=False):
 
 def lock():
     STATE.mkdir(exist_ok=True, parents=True)
-    handle = (STATE / ".aurelorn-terminal.lock").open("a")
+    handle = (STATE / ".morrow-terminal.lock").open("a")
     fcntl.flock(handle, fcntl.LOCK_EX)
     return handle
 

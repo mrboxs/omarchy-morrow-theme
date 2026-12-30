@@ -1,35 +1,33 @@
 #!/usr/bin/env python3
-"""Build and install the optional, user-local Aurelorn Desktop Identity integrations."""
+"""Build and install the optional, user-local Morrow Desktop Identity integrations."""
 import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
-from activate import output, SCHEMA
+from activate import AURELORN_SAVER, LAUNCHER, SAVED, SAVER, SCHEMA, output
 
 SOURCE = Path(__file__).resolve().parent
 HOME = Path.home()
 CONFIG = HOME / ".config/omarchy"
-PRIVATE = CONFIG / "aurelorn/identity"
+PRIVATE = CONFIG / "morrow/identity"
 PLUGINS = CONFIG / "plugins"
 ICONS = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "icons"
-DOCK = PLUGINS / "aurelorn.dock"
-WIDGET = PLUGINS / "aurelorn.workspaces"
-CURSOR = ICONS / "Aurelorn"
-HOOK = "60-aurelorn-identity"
-SAVER = "omarchy-launch-screensaver"
+DOCK = PLUGINS / "morrow.dock"
+WIDGET = PLUGINS / "morrow.workspaces"
+CURSOR = ICONS / "Morrow"
+HOOK = "60-morrow-identity"
 LINKS = {
     CONFIG / "hooks/theme-set.d" / HOOK: PRIVATE / HOOK,
     CONFIG / "hooks/post-boot.d" / HOOK: PRIVATE / HOOK,
-    HOME / ".local/bin" / SAVER: PRIVATE / "screensaver" / SAVER,
 }
-MARKER = ".aurelorn-generated"
+MARKER = ".morrow-generated"
 
 
 def run(*args):
@@ -46,14 +44,17 @@ def digest(path):
     return result.hexdigest()
 
 
-def check_paths(screensaver_only=False):
+def check_paths(screensaver_only=False, removing=False):
     for path in ((PRIVATE,) if screensaver_only else (DOCK, WIDGET, CURSOR, PRIVATE)):
         if path.is_symlink() or (path.exists() and
                 (not (path / MARKER).is_file() or (path / MARKER).read_text() != digest(path))):
             sys.exit(f"Preserving existing or locally modified directory: {path}")
+    if (not removing and not SAVED.exists() and os.path.lexists(LAUNCHER)
+            and not (LAUNCHER.is_symlink() and LAUNCHER.resolve() in (AURELORN_SAVER, SAVER))):
+        sys.exit(f"Preserving existing launcher: {LAUNCHER}")
+    if screensaver_only:
+        return
     for path, target in LINKS.items():
-        if screensaver_only and path.name != SAVER:
-            continue
         if path.is_symlink() and path.readlink() == target:
             continue
         if os.path.lexists(path):
@@ -88,7 +89,7 @@ def publish(src, dest):
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
     # Rename locally, including when XDG_DATA_HOME is a different filesystem.
-    with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".aurelorn-") as scratch:
+    with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".morrow-") as scratch:
         new = Path(scratch) / "new"
         old = Path(scratch) / "previous"
         shutil.copytree(src, new, symlinks=True)
@@ -104,8 +105,8 @@ def publish(src, dest):
 
 def refresh_screensaver():
     """Update just the managed saver, keeping the existing hourglass and plugins."""
-    if not (PRIVATE / "screensaver").is_dir() or not (HOME / ".local/bin" / SAVER).is_symlink():
-        sys.exit("Install Aurelorn Desktop Identity before refreshing the screensaver.")
+    if not (PRIVATE / "screensaver").is_dir():
+        sys.exit("Install Morrow Desktop Identity before refreshing the screensaver.")
     with tempfile.TemporaryDirectory() as scratch:
         new = Path(scratch) / PRIVATE.name
         shutil.copytree(PRIVATE, new, symlinks=True, ignore=shutil.ignore_patterns("screensaver"))
@@ -122,7 +123,7 @@ def install(static):
         if not static and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
             option = output("hyprctl", "-j", "getoption", "animations:enabled")
             static = json.loads(option).get("bool") is False
-    print("Building Aurelorn with a", "static" if static else "rotating", "hourglass.")
+    print("Building Morrow with a", "static" if static else "rotating", "hourglass.")
     with tempfile.TemporaryDirectory() as scratch:
         tmp = Path(scratch)
         dirs = stage(tmp, static)
@@ -167,7 +168,7 @@ if __name__ == "__main__":
     group.add_argument("--static", action="store_true", help="Use an upright, non-animated hourglass")
     group.add_argument("--screensaver-only", action="store_true", help="Refresh the installed saver in place")
     args = parser.parse_args()
-    check_paths(args.screensaver_only)
+    check_paths(args.screensaver_only, args.remove)
     if args.check:
         sys.exit(0)
     if args.screensaver_only:

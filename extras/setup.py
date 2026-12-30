@@ -1,40 +1,41 @@
-"""Install the complete Aurelorn desktop or restore the previous Omarchy theme."""
-from contextlib import contextmanager
+"""Install the complete Morrow desktop or restore the previous Omarchy theme."""
 import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-import time
+from contextlib import contextmanager
+from pathlib import Path
+
+from lock import provider
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTRAS = ROOT / "extras"
 HOME = Path.home()
 CONFIG = HOME / ".config/omarchy"
-THEME = CONFIG / "themes/aurelorn"
+THEME = CONFIG / "themes/morrow"
 STATE = HOME / ".local/state/omarchy"
 CURRENT = STATE / "current/theme.name"
-RECEIPT = STATE / "aurelorn-install.json"
+RECEIPT = STATE / "morrow-install.json"
 DATA = Path(os.getenv("XDG_DATA_HOME") or HOME / ".local/share")
 APP_CONFIG = Path(os.getenv("XDG_CONFIG_HOME") or HOME / ".config")
 CACHE = Path(os.getenv("XDG_CACHE_HOME") or HOME / ".cache") / "omarchy"
-PROFILE = CONFIG / "aurelorn/fastfetch"
+PROFILE = CONFIG / "morrow/fastfetch"
 HOOKS = CONFIG / "hooks/theme-set.d"
-LOCK = CONFIG / "plugins/aurelorn.lock"
+LOCK = provider.TARGET
 SHELL = CONFIG / "shell.json"
 PACKAGES = {
-    "identity": CONFIG / "aurelorn/identity",
-    "motion": CONFIG / "aurelorn/motion",
-    "terminal": DATA / "aurelorn/terminal",
-    "applications": CONFIG / "aurelorn/applications",
+    "identity": CONFIG / "morrow/identity",
+    "motion": CONFIG / "morrow/motion",
+    "terminal": DATA / "morrow/terminal",
+    "applications": CONFIG / "morrow/applications",
 }
-SHIBUMI = HOOKS / "50-aurelorn-shibumi"
-FASTFETCH = HOOKS / "55-aurelorn-fastfetch"
+SHIBUMI = HOOKS / "50-morrow-shibumi"
+FASTFETCH = HOOKS / "55-morrow-fastfetch"
 FILES = {
     PROFILE / "about.txt": ROOT / "about.txt",
     PROFILE / "colors.toml": ROOT / "colors.toml",
@@ -42,12 +43,16 @@ FILES = {
     PROFILE / "render.py": EXTRAS / "fastfetch/render.py",
     SHIBUMI: EXTRAS / SHIBUMI.name,
     FASTFETCH: EXTRAS / FASTFETCH.name,
+    CONFIG / "morrow/lock.py": EXTRAS / "lock/provider.py",
+    **{directory / script.name: script
+       for directory in (HOOKS, CONFIG / "hooks/post-boot.d")
+       for script in (EXTRAS / "49-morrow-leave", EXTRAS / "lock/99-morrow-lock")},
 }
 # Only prune empty shared directories created by this installation.
 DIRECTORIES = (
-    PROFILE, PROFILE.parent, DATA / "aurelorn", DATA / "icons/default", DATA / "icons",
-    HOME / ".config/fastfetch", HOME / ".local/bin", CONFIG / "plugins",
-    HOOKS, CONFIG / "hooks/post-boot.d", CONFIG / "hooks",
+    PROFILE, PROFILE.parent, DATA / "morrow", DATA / "icons/default", DATA / "icons",
+    APP_CONFIG / "fastfetch", HOME / ".local/bin", CONFIG / "plugins",
+    HOOKS, CONFIG / "hooks/post-boot.d", CONFIG / "hooks", THEME.parent,
     APP_CONFIG / "nvim/lua/plugins", APP_CONFIG / "nvim/lua", APP_CONFIG / "nvim",
     APP_CONFIG / "fish/conf.d", APP_CONFIG / "fish",
 )
@@ -67,17 +72,18 @@ def current():
 
 def select(name):
     # Re-selecting the same theme cycles its wallpaper. Refresh preserves it.
-    if current() == name:
-        run("omarchy", "theme", "refresh")
-    else:
-        run("omarchy", "theme", "set", name)
+    action = ["refresh"] if current() == name else ["set", name]
+    # The installer verifies and activates the lock last. Reinstalling from
+    # another theme must not also activate it through an existing hook.
+    env = dict(os.environ, MORROW_INSTALLING="1") if name == "morrow" else None
+    subprocess.run(["omarchy", "theme", *action], env=env, check=True)
     if current() != name:
         raise RuntimeError(f"Omarchy did not activate {name}")
 
 
 def previous(receipt):
     def available(name):
-        if not name or name == "aurelorn" or not re.fullmatch(r"[a-z0-9_][a-z0-9._+-]*", name):
+        if not name or name == "morrow" or not re.fullmatch(r"[a-z0-9_][a-z0-9._+-]*", name):
             return False
         return any((base / name).is_dir() for base in (CONFIG / "themes", Path(os.environ["OMARCHY_PATH"]) / "themes"))
 
@@ -105,22 +111,9 @@ def fingerprint(folder):
     return digest.hexdigest()
 
 
-def require_unlocked():
-    state = json.loads(output("omarchy-shell", "lock", "status"))
-    if not state.get("passwordPam") or any(state.get(key) is not False for key in
-            ("locked", "sessionLocked", "requested", "pending", "authenticating")):
-        raise RuntimeError("Use an unlocked Omarchy session with password authentication available.")
-
-
-def enabled(plugin):
-    return any(p["id"] == plugin and p.get("enabled") for p in
-               json.loads(output("omarchy", "plugin", "list", "--json")))
-
-
 def check_lock(receipt, removing):
-    require_unlocked()
-    if not (enabled("omarchy.lock") or enabled("aurelorn.lock")):
-        raise RuntimeError("Preserving the existing lock provider. Enable Omarchy Lock first.")
+    provider.require_unlocked()
+    provider.current()
     if LOCK.is_symlink():
         raise RuntimeError(f"Preserving redirected plugin {LOCK}")
     if removing and not LOCK.exists():
@@ -128,23 +121,17 @@ def check_lock(receipt, removing):
     if removing and receipt.get("lock") == fingerprint(LOCK):
         return
     with tempfile.TemporaryDirectory() as tmp:
-        candidate = Path(tmp) / "aurelorn.lock"
+        candidate = Path(tmp) / "morrow.lock"
         run(EXTRAS / "lock/install", "--build", candidate)
         if LOCK.exists() and fingerprint(candidate) != fingerprint(LOCK):
             raise RuntimeError(f"Preserving a different lock plugin in {LOCK}")
 
 
 def remove_lock():
-    if enabled("aurelorn.lock"):
-        require_unlocked()
-        run("omarchy", "plugin", "disable", "aurelorn.lock")
-    for _ in range(30):
-        if enabled("omarchy.lock") and not enabled("aurelorn.lock"):
-            require_unlocked()
-            break
-        time.sleep(.2)
-    else:
-        raise RuntimeError("Could not verify the original lock service. Keeping the lock plugin.")
+    provider.sync(remove=True)
+    if provider.current() == provider.PLUGIN:
+        raise RuntimeError("Keeping the active Morrow lock plugin.")
+    provider.require_unlocked()
     if LOCK.exists():
         shutil.rmtree(LOCK)
         run("omarchy-shell", "shell", "rescanPlugins")
@@ -154,7 +141,16 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check_files(receipt):
+def check_files(receipt, removing):
+    for state, owner in (
+        (provider.SAVED, LOCK),
+        (STATE / "morrow-shibumi", SHIBUMI),
+        (STATE / "morrow-identity.json", PACKAGES["identity"]),
+        (STATE / "morrow-applications.json", PACKAGES["applications"]),
+        (STATE / "morrow-terminal-herdr.json", PACKAGES["terminal"]),
+    ):
+        if state.is_symlink() or (state.exists() and (not state.is_file() or (not receipt and not owner.exists()))):
+            raise RuntimeError(f"Preserving unrecognized state at {state}")
     for path, source in FILES.items():
         if not os.path.lexists(path):
             continue
@@ -166,10 +162,13 @@ def check_files(receipt):
                     b"$1 == --remove || ", b""):
                 continue
         raise RuntimeError(f"Preserving a different file at {path}")
-    profile = HOME / ".config/fastfetch/config.jsonc"
-    saved = profile.with_name(".pre-aurelorn.jsonc")
+    profile = APP_CONFIG / "fastfetch/config.jsonc"
+    saved = profile.with_name(".pre-morrow.jsonc")
     managed = profile.is_symlink() and profile.readlink() == PROFILE / profile.name
     if os.path.lexists(saved) and not managed:
+        if removing and receipt:
+            print(f"Keeping your replacement Fastfetch profile and the previous one at {saved}")
+            return
         raise RuntimeError(f"Preserving the current Fastfetch profile and its earlier backup at {saved}")
 
 
@@ -179,10 +178,10 @@ def install_files():
         with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
             new = Path(tmp) / path.name
             shutil.copy2(source, new)
-            new.chmod(0o755 if path.parent == HOOKS else 0o644)
+            new.chmod(0o755 if path.parent.parent == CONFIG / "hooks" else 0o644)
             new.replace(path)
     for hook in (SHIBUMI, FASTFETCH):
-        run("bash", hook, "aurelorn")
+        run("bash", hook, "morrow")
 
 
 def remove_files(paths):
@@ -208,7 +207,7 @@ def check_environment(removing):
         raise RuntimeError("Missing commands: " + ", ".join(missing))
     if not os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or os.getenv("OMARCHY_THEME_HEADLESS") == "1" or os.getenv("OMARCHY_THEME_OFFLINE") == "1":
         raise RuntimeError("Run this command in the Omarchy desktop session.")
-    for path in (RECEIPT, PROFILE, CONFIG / "aurelorn", DATA / "aurelorn"):
+    for path in (RECEIPT, PROFILE, CONFIG / "morrow", DATA / "morrow", *STATE.glob(".morrow-*.lock")):
         if path.is_symlink():
             raise RuntimeError(f"Preserving redirected path {path}")
 
@@ -231,8 +230,11 @@ def shell_layout():
     source = SHELL if SHELL.exists() else Path(os.environ["OMARCHY_PATH"]) / "config/omarchy/shell.json"
     config = json.loads(source.read_bytes())
     bar = config.get("bar", {})
-    return dict(target=str(SHELL.resolve()), bar="bar" in config, layout="layout" in bar,
-                sections=list(bar.get("layout", {})), plugins="plugins" in config)
+    return {
+        "target": str(SHELL.resolve()), "default": source != SHELL,
+        "bar": "bar" in config, "layout": "layout" in bar,
+        "sections": list(bar.get("layout", {})), "plugins": "plugins" in config,
+    }
 
 
 def restore_layout(original):
@@ -252,16 +254,22 @@ def restore_layout(original):
         del config["bar"]
     if not original["plugins"] and config.get("plugins") == []:
         del config["plugins"]
+    if original.get("default") and not SHELL.is_symlink():
+        defaults = Path(os.environ["OMARCHY_PATH"]) / "config/omarchy/shell.json"
+        if config == json.loads(defaults.read_bytes()) and path.read_bytes() == raw:
+            path.unlink()
+            return
     if config != json.loads(raw):
         save(config, path, raw)
 
 
-def preserve_theme():
+def preserve_theme(path=THEME):
     backups = STATE / "backups"
     backups.mkdir(parents=True, exist_ok=True)
-    dest = Path(tempfile.mkdtemp(dir=backups, prefix="aurelorn-local.")) / "theme"
-    shutil.move(THEME, dest)
+    dest = Path(tempfile.mkdtemp(dir=backups, prefix="morrow-local.")) / "theme"
+    shutil.move(path, dest)
     print(f"Preserved the local checkout at {dest}")
+    return dest
 
 
 def check_theme(receipt, removing):
@@ -277,14 +285,16 @@ def check_theme(receipt, removing):
         raise RuntimeError(f"Preserving an unrecognized theme at {THEME}. Move it aside before retrying.")
 
 
+@contextmanager
 def prepare_theme(receipt):
     if THEME.resolve() == ROOT:
+        yield
         return
     # A developer running ./install from another checkout keeps that checkout.
     # Only the distribution files are copied. Never include design/ or Git data.
     legacy = THEME.exists() and receipt.get("copy") != fingerprint(THEME)
     THEME.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=THEME.parent, prefix=".aurelorn-") as tmp:
+    with tempfile.TemporaryDirectory(dir=THEME.parent, prefix=".morrow-") as tmp:
         new = Path(tmp) / "theme"
         new.mkdir()
         for part in ("assets", "backgrounds", "notifications", "extras"):
@@ -293,15 +303,22 @@ def prepare_theme(receipt):
             for path in ROOT.glob(pattern):
                 shutil.copy2(path, new)
         receipt["copy"] = fingerprint(new)
-        if legacy:
-            preserve_theme()
-        elif THEME.exists():
-            THEME.rename(Path(tmp) / "old")
+        old = preserve_theme() if legacy else Path(tmp) / "old"
+        if not legacy and THEME.exists():
+            THEME.rename(old)
         try:
             new.rename(THEME)
-        except OSError:
-            if (Path(tmp) / "old").exists():
-                (Path(tmp) / "old").rename(THEME)
+            yield
+        except BaseException:
+            if THEME.exists():
+                if fingerprint(THEME) == receipt["copy"]:
+                    THEME.rename(new)
+                else:
+                    preserve_theme()
+            if old.exists():
+                shutil.move(old, THEME)
+                if legacy:
+                    old.parent.rmdir()
             raise
 
 
@@ -322,79 +339,102 @@ def remove_theme(receipt):
             shutil.rmtree(THEME)
         else:
             preserve_theme()
-    for path in (CACHE / "theme-selector/previews").glob("aurelorn.*"):
+    for path in (CACHE / "theme-selector/previews").glob("morrow.*"):
         if path.is_symlink() and path.readlink().is_relative_to(THEME):
             path.unlink()
-    (STATE / "theme-backgrounds/aurelorn").unlink(missing_ok=True)
+    (STATE / "theme-backgrounds/morrow").unlink(missing_ok=True)
 
 
-def install(receipt):
+def install(receipt, backup):
     before = current()
-    receipt.setdefault("shell", shell_layout())
+    fresh = not RECEIPT.exists()
+    layout = shell_layout()
+    receipt.setdefault("shell", layout)
     receipt.setdefault("directories", [str(p) for p in DIRECTORIES if not os.path.lexists(p)])
-    if before and before != "aurelorn" and not receipt.get("previous"):
+    if before and before != "morrow" and not receipt.get("previous"):
         receipt["previous"] = before
-    prepare_theme(receipt)
     created = [p for p in FILES if not p.exists()]
     added = []
     had_lock = LOCK.exists()
-    save(receipt)
     try:
-        select("aurelorn")
-        for name, location in PACKAGES.items():
-            if not location.exists():
-                added.append(name)
-            package(name)
-        install_files()
-        run(EXTRAS / "lock/install")
-        receipt.update(lock=fingerprint(LOCK), files={p.name: digest(p) for p in FILES})
-        save(receipt)
+        with prepare_theme(receipt):
+            select("morrow")
+            install_files()
+            for name, location in PACKAGES.items():
+                if not location.exists():
+                    added.append(name)
+                package(name)
+            provider.install(defer_restore=before != "morrow")
+            if current() != "morrow" or provider.current() != provider.PLUGIN:
+                raise RuntimeError("Morrow activation was interrupted.")
+            provider.require_unlocked()
+            receipt.update(lock=fingerprint(LOCK), files={p.name: digest(p) for p in FILES})
+            save(receipt)
     except BaseException:
         print("Setup failed. Restoring the previous theme and removing new integrations.", file=sys.stderr)
-        if current() == "aurelorn" and before != "aurelorn":
+        if current() == "morrow" and before != "morrow":
             select(previous({"previous": before}))
         if not had_lock and LOCK.exists():
             remove_lock()
+        elif provider.SAVED.exists() and current() != "morrow":
+            provider.sync(remove=True)
         remove_files(created)
         for name in reversed(added):
             package(name, "--remove")
-        restore_layout(receipt["shell"])
+        restore_layout(layout)
+        if fresh:
+            cleanup(receipt)
+        if fresh or not any(backup.iterdir()):
+            discard_backup(backup, receipt)
         raise
-    print("Aurelorn installed. Reopen terminals and applications to load their settings.")
+    print("Morrow installed. Reopen terminals and applications to load their settings.")
 
 
 def uninstall(receipt):
-    if current() == "aurelorn":
+    if current() == "morrow":
         select(previous(receipt))
-    if current() == "aurelorn" or not current():
-        raise RuntimeError("Switch to another theme before removing Aurelorn.")
+    if current() == "morrow" or not current():
+        raise RuntimeError("Switch to another theme before removing Morrow.")
     remove_lock()
     remove_files(FILES)
     for name in reversed(PACKAGES):
         package(name, "--remove")
     restore_layout(receipt.get("shell"))
     remove_theme(receipt)
-    for part in ("identity", "shibumi", "fastfetch", "terminal"):
-        path = STATE / f".aurelorn-{part}.lock"
+    cleanup(receipt)
+    RECEIPT.unlink(missing_ok=True)
+    print("Morrow removed. Reopen terminals and applications to load your restored settings.")
+
+
+def cleanup(receipt):
+    for part in ("identity", "shibumi", "fastfetch", "terminal", "provider"):
+        path = STATE / f".morrow-{part}.lock"
         if path.is_file() and not path.is_symlink() and path.stat().st_size == 0:
             path.unlink()
     for path in DIRECTORIES:
         if (str(path) in receipt.get("directories", []) and not path.is_symlink()
                 and path.is_dir() and not any(path.iterdir())):
             path.rmdir()
-    RECEIPT.unlink(missing_ok=True)
-    print("Aurelorn removed. Reopen terminals and applications to load your restored settings.")
 
 
 @contextmanager
 def setup_lock():
-    # Lock the directory inode so uninstall leaves no lock file behind.
-    fd = os.open(STATE, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        yield
-    finally:
-        os.close(fd)
+    path = STATE / ".morrow-setup.lock"
+    fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "r+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            yield
+        finally:
+            if not os.fstat(fd).st_size:
+                path.unlink(missing_ok=True)
+
+
+def discard_backup(backup, receipt):
+    backups = backup.parent
+    shutil.rmtree(backup)
+    if receipt.get("created_backups") and not backups.is_symlink() and not any(backups.iterdir()):
+        backups.rmdir()
 
 
 def main():
@@ -410,11 +450,11 @@ def main():
         receipt = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else {}
         if removing and not receipt and ROOT != THEME.resolve():
             if not os.path.lexists(THEME):
-                print("Aurelorn is already removed.")
+                print("Morrow is already removed.")
                 return
             raise RuntimeError("No complete installation found. Run uninstall from the installed theme.")
         check_theme(receipt, removing)
-        check_files(receipt)
+        check_files(receipt, removing)
         check_lock(receipt, removing)
         for name in PACKAGES:
             package(name, "--check", *(["--remove"] if removing else []))
@@ -422,21 +462,25 @@ def main():
         if not removing:
             receipt.setdefault("created_backups", not os.path.lexists(backups))
         backups.mkdir(parents=True, exist_ok=True)
-        backup = Path(tempfile.mkdtemp(dir=backups, prefix="aurelorn-setup."))
-        os.environ["AURELORN_BACKUP_DIR"] = str(backup)
+        backup = Path(tempfile.mkdtemp(dir=backups, prefix="morrow-setup."))
+        os.environ["MORROW_BACKUP_DIR"] = str(backup)
         try:
-            (uninstall if removing else install)(receipt)
+            if removing:
+                uninstall(receipt)
+            else:
+                install(receipt, backup)
         except BaseException:
-            print(f"Check the recovery files in {backup} before retrying.", file=sys.stderr)
+            if backup.exists() and not any(backup.iterdir()):
+                discard_backup(backup, receipt)
+            elif backup.exists():
+                print(f"Check the recovery files in {backup} before retrying.", file=sys.stderr)
             raise
         else:
-            shutil.rmtree(backup)
-            if removing and receipt.get("created_backups") and not backups.is_symlink() and not any(backups.iterdir()):
-                backups.rmdir()
+            discard_backup(backup, receipt)
 
 
 if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-        sys.exit(f"Aurelorn: {exc}")
+        sys.exit(f"Morrow: {exc}")

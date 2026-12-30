@@ -18,15 +18,15 @@ ShellRoot {
 
       Loader {
         anchors.fill: parent
-        active: Quickshell.env("AURELORN_MOTION") === "1" && !gate.reducedMotion && !gate.compact
+        active: Quickshell.env("MORROW_MOTION") === "1" && !gate.reducedMotion && !gate.compact
         sourceComponent: Fireflies { gateWidth: gate.width }
       }
 
       Gate {
         id: gate
         anchors.centerIn: parent
-        artwork: Quickshell.env("AURELORN_GATE")
-        reducedMotion: Quickshell.env("AURELORN_REDUCED_MOTION") === "1"
+        artwork: Quickshell.env("MORROW_GATE")
+        reducedMotion: Quickshell.env("MORROW_REDUCED_MOTION") === "1"
       }
 
       MouseArea {

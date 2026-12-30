@@ -2,16 +2,16 @@
 # The original Fastfetch profile stays beside the managed link, including symlinks.
 set -eu
 state="$HOME/.local/state/omarchy"
-dir="$HOME/.config/fastfetch"
-target="$HOME/.config/omarchy/aurelorn/fastfetch/config.jsonc"
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
+target="$HOME/.config/omarchy/morrow/fastfetch/config.jsonc"
 profile="$dir/config.jsonc"
-saved="$dir/.pre-aurelorn.jsonc"
+saved="$dir/.pre-morrow.jsonc"
 [[ -n ${1:-} && -f $state/current/theme.name ]] || exit 0
-exec 7>"$state/.aurelorn-fastfetch.lock"
+exec 7>>"$state/.morrow-fastfetch.lock"
 flock 7
 [[ $1 == --remove || $1 == "$(<"$state/current/theme.name")" ]] || exit 0
 
-if [[ $1 == aurelorn ]]; then
+if [[ $1 == morrow ]]; then
   [[ -r $target && -r ${target%/*}/render.py ]] || exit 1
   mkdir -p "$dir"
   [[ $(readlink "$profile" || :) != "$target" ]] || exit 0

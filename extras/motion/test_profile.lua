@@ -28,7 +28,7 @@ local function profile(theme, toggle, reduced, enabled)
   return animation, rules, callbacks, enabled
 end
 
-local a, rules, callbacks = profile("aurelorn", "", false, true)
+local a, rules, callbacks = profile("morrow", "", false, true)
 local expected = {
   windowsIn = { 2.4, "popin 96%" }, windowsOut = { 1.6, "popin 97%" },
   fadeIn = { 1.4 }, fadeOut = { 1.6 }, windowsMove = { 1.8 }, border = { 1.2 },
@@ -48,14 +48,14 @@ assert(byMatch["(folio|omawrite)"].opacity == "0.85 override 0.90 override 1 ove
 assert(byMatch.fullscreen.match.fullscreen and byMatch.fullscreen.force_rgbx)
 
 for _, mode in ipairs({ "window-opaque", "window-glassy" }) do
-  local active, windows = profile("aurelorn", mode, false, true)
+  local active, windows = profile("morrow", mode, false, true)
   assert(active.workspaces and #windows == 0)
 end
 local off, other, hooks = profile("another-theme", "", false, true)
 assert(not next(off) and #other == 0 and not next(hooks))
-local reduced, _, _, enabled = profile("aurelorn", "", true, true)
+local reduced, _, _, enabled = profile("morrow", "", true, true)
 assert(not enabled and not next(reduced))
-local disabled = profile("aurelorn", "", false, false)
-local toggle = profile("aurelorn", "no-animations", false, true)
+local disabled = profile("morrow", "", false, false)
+local toggle = profile("morrow", "no-animations", false, true)
 assert(not next(disabled) and not next(toggle))
 print("Motion channels, rules, theme and preference checks passed")
