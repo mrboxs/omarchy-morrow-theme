@@ -50,7 +50,7 @@ class Profiles(unittest.TestCase):
         self.assertEqual(colors["selected_fg"], palette["bright_foreground"])
         for key in ("cpu", "process"):
             self.assertEqual([colors[key + "_" + part] for part in ("start", "mid", "end")],
-                             [palette["hyprland_inactive_border"], palette["dark_foreground"], palette["accent"]])
+                             [palette["divider"], palette["dark_foreground"], palette["accent"]])
 
 
 class Installer(unittest.TestCase):

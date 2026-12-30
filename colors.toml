@@ -1,46 +1,45 @@
-# Aurelorn · Forest & Antique Gold
+# Morrow · Ink Purple, Pearl and Wing Gold
 mode = "dark"
+background = "#1F1A2F"
+foreground = "#EDE6F2"
+accent = "#FFE2A7"
 
-# Focus, selection and window borders
-accent = "#C5A167"                    # Antique Gold
-selection = "#2D4842"
-hyprland_inactive_border = "#527773"  # Muted Teal
+# Window and group borders use Omarchy's 2 px general.border_size.
+hyprland_active_border = "#BF9BFF"
+hyprland_inactive_border = "rgba(595959aa)"
 
-# Surfaces
-background = "#101918"                # Deep Forest
-dark_background = "#0B1211"
-darker_background = "#070D0C"
-lighter_background = "#192725"        # Dark Pine
+# Aether uses selection for code. Terminals use the explicit pair.
+selection = "#3D3352"
+selection_background = "#DBC1FF"
+selection_foreground = "#1F1A2F"
 
-# Text
-muted = "#7D9489"                     # Comments
-dark_foreground = "#96ADA0"           # Misty Sage · secondary text
-light_foreground = "#BECBBC"
-foreground = "#E0DBCB"                # Warm Ivory
-bright_foreground = "#F4EBD6"         # Cursor and selected text
+# Surfaces, dividers and secondary text
+dark_background = "#171423"
+darker_background = "#141121"
+lighter_background = "#302743"
+divider = "#8E77B2"
+muted = "#B2A8C0"
+dark_foreground = "#C7BDDA"
+light_foreground = "#F8F1FF"
 
-# Terminal and syntax highlighting
-red = "#D4776D"                       # Errors
-green = "#97B47E"
-yellow = "#DDBD70"                    # Warnings
-blue = "#80A6C0"
-magenta = "#BA8CAA"
-cyan = "#72B4A8"
-orange = "#B77953"                    # Burnt Copper
-brown = "#AD937C"
+# Foot and Ghostty use this for both the cursor and ANSI 15.
+# ANSI 7 and ordinary text stay pearl.
+bright_foreground = "#FFE2A7"
 
-bright_red = "#F19887"
-bright_green = "#BAD49C"
-bright_yellow = "#F1D894"
-bright_blue = "#A3C9DD"
-bright_magenta = "#D9ADCA"
-bright_cyan = "#98D7C5"
+red = "#EF8D9F"
+green = "#97C69F"
+yellow = "#E5B263"
+blue = "#91B1EF"
+magenta = "#BF9BFF"
+cyan = "#82C5D0"
 
-# Extra shades for custom syntax templates outside the 16 ANSI slots
-bright_orange = "#E7A064"
-bright_brown = "#D0B598"
+bright_red = "#FFB1BF"
+bright_green = "#B7E5BD"
+bright_yellow = "#FFCB79"
+bright_blue = "#B8D0FF"
+bright_magenta = "#DBC1FF"
+bright_cyan = "#A3E6EE"
 
-# Papercraft keeps its original shapes and derives icon_main from accent.
-icon_main_end = "#DDBD70"             # Gold edge of the fold
-icon_mark = "#96ADA0"                 # Misty Sage · tabs, keys, handles
-icon_ink = "#527773"                  # Muted Teal · ink on paper
+# Additional Aether shades outside the ANSI slots
+orange = "#F3A77D"
+brown = "#C49A83"

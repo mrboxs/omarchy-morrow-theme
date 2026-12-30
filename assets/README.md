@@ -1,4 +1,4 @@
-# Aurelorn assets
+# Morrow assets
 
 Omarchy reads the [palette](../colors.toml) and [wallpapers](../backgrounds/) from their standard locations. Run all commands from the repository root.
 
@@ -16,7 +16,7 @@ The [desktop gallery](../README.md#desktop-showcase) and the Omarchy theme picke
 
 ## Color palette
 
-The [wide palette](previews/palette.svg) and [mobile palette](previews/palette-mobile.svg) show the same 15 colors from [colors.toml](../colors.toml). Sample the flat center of each gem to avoid its shaded edges. Both SVGs use outlined lettering, so they display without installed fonts.
+[colors.toml](../colors.toml) defines the Morrow palette. The two palette illustrations under `previews/` still show Aurelorn.
 
 ## Desktop previews
 
@@ -41,31 +41,20 @@ With Pillow installed, run `python3 -B extras/identity/test_identity.py -v` to c
 
 ## Wallpapers
 
-All nine WebP images are 3840 × 2160. The numeric prefix sets the order. **The Dusk Gate** appears first in the wallpaper preview and when you apply Aurelorn without a personal wallpaper or saved selection.
+*The Full Story* contains nine 3840 × 2160 WebP stills exported from PhotoCraft. The filename prefixes follow the *Seven Years Earlier* playback order. Scene numbers follow the story.
 
-The README loads [480 × 270 wallpaper thumbnails](previews/wallpapers/). Keep each thumbnail’s filename identical to its full-size wallpaper.
+| Position | Scene | Wallpaper |
+| --- | --- | --- |
+| 1 | 05 | [A Single Shadow](../backgrounds/00-a-single-shadow.webp) |
+| 2 | 01 | [The Black Ribbon](../backgrounds/01-the-black-ribbon.webp) |
+| 3 | 02 | [The Northern Watch](../backgrounds/02-the-northern-watch.webp) |
+| 4 | 03 | [Give Her Wings](../backgrounds/03-give-her-wings.webp) |
+| 5 | 04 | [The First Light](../backgrounds/04-the-first-light.webp) |
+| 6 | 06 | [Barefoot](../backgrounds/05-barefoot.webp) |
+| 7 | 07 | [The Beautiful Illusion](../backgrounds/06-the-beautiful-illusion.webp) |
+| 8 | 08 | [The Third Turn](../backgrounds/07-the-third-turn.webp) |
+| 9 | 09 | [The Second Day](../backgrounds/08-the-second-day.webp) |
 
-| Order | Title |
-| --- | --- |
-| 00 | [The Dusk Gate](../backgrounds/00-the-dusk-gate.webp) |
-| 01 | [Twin Pines](../backgrounds/01-twin-pines.webp) |
-| 02 | [Path of Roots](../backgrounds/02-path-of-roots.webp) |
-| 03 | [The Mooring Ring](../backgrounds/03-the-mooring-ring.webp) |
-| 04 | [The Broken Crossing](../backgrounds/04-the-broken-crossing.webp) |
-| 05 | [Gold Leaf](../backgrounds/05-gold-leaf.webp) |
-| 06 | [The Open Hall](../backgrounds/06-the-open-hall.webp) |
-| 07 | [The Silent Isle](../backgrounds/07-the-silent-isle.webp) |
-| 08 | [The Last Reflection](../backgrounds/08-the-last-reflection.webp) |
-
-## The Dusk Gate intro
-
-Omarchy pairs the first wallpaper with its [intro video](../backgrounds/intros/00-the-dusk-gate.mp4) by matching filenames without their extensions. If you turn off animations or wallpaper intros, Omarchy displays the still image.
-
-You only need the [render script](intro/render) and [C++ source](intro/fog.cpp) to rebuild the video. Install a C++17 compiler, FFmpeg with libx264 and ffprobe. The following commands render a four-second clip at 3840 × 2160 and 24 fps in a temporary directory.
-
-```sh
-output=$(mktemp -d)
-assets/intro/render "$output/00-the-dusk-gate.mp4"
-```
+Keep the original WebP files intact. Run `python3 -B extras/test_theme.py -v` to check their names, dimensions and production SHA-256 digests. On Omarchy the same suite checks the first scene, wraparound and saved selections in a temporary profile.
 
 [Optional integrations](../extras/README.md)

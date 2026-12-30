@@ -1,6 +1,6 @@
 # Morrow
 
-> **Development checkout.** The [installer](#install) targets Morrow. The artwork, gallery and [compatibility report](COMPATIBILITY.md) below still describe the Aurelorn starting point. See the [integration notes](extras/README.md) for the current scope and isolated tests.
+> **Development checkout.** The [installer](#install), [palette](#color-palette) and [wallpapers](#wallpapers) are for Morrow. The banner, screenshots, cursor artwork and [compatibility report](COMPATIBILITY.md) still show the Aurelorn starting point. See the [integration notes](extras/README.md) for the current scope and isolated tests.
 
 <p align="center">
   <img src="assets/brand/aurelorn-preview.png" width="100%" alt="Aurelorn · Forest &amp; Antique Gold">
@@ -15,7 +15,7 @@
   &nbsp;&nbsp; <a href="#setup-guides">Guides</a>
 </p>
 
-Aurelorn is a dark fantasy theme for [Omarchy](https://omarchy.org/). Nine 4K wallpapers trace the shore of a forest lake at dusk. The gold on the stone gate marks your active window.
+Morrow is a dark theme for [Omarchy](https://omarchy.org/). Nine 4K wallpapers tell the story of the Knight and the Fairy, beginning with their dance in *A Single Shadow*.
 
 ## Desktop showcase
 
@@ -68,12 +68,9 @@ The screenshots use sample data. Select any image to open it at full size.
 
 ## Color palette
 
-<picture>
-  <source media="(max-width: 720px)" srcset="assets/previews/palette-mobile.svg">
-  <img src="assets/previews/palette.svg" width="100%" alt="Aurelorn’s Antique Gold accent, Deep Forest background and Warm Ivory text, followed by standard and bright shades of red, yellow, green, cyan, blue and magenta.">
-</picture>
+[Morrow’s palette](colors.toml) pairs pearl text with ink purple. The active window has an amethyst border using Omarchy’s default 2 px width. The inactive border returns to translucent gray. A gold cursor and gold menu text mark the current choice.
 
-Warm Ivory text sits on Deep Forest. When focus moves, the window border changes from Muted Teal to Antique Gold. [colors.toml](colors.toml) lists the 15 swatches above and the colors for selections, borders and comments.
+Foot and Ghostty use `bright_foreground` for both the cursor and ANSI 15, so bright white renders gold. Ordinary text and ANSI 7 stay pearl. Terminal selections use dark text on lavender. Code selections use a darker purple, `#3D3352`.
 
 ## Custom cursors
 
@@ -82,36 +79,13 @@ Warm Ivory text sits on Deep Forest. When focus moves, the window border changes
   <img src="assets/previews/cursors.svg" width="100%" alt="A gold compass beside 28 Aurelorn cursors for pointing, selection, navigation, drag and drop, moving and resizing.">
 </picture>
 
-The [full install](#2-full-install) adds 28 designs at 24, 32 and 48 px for XCursor and Hyprcursor. **Hourglass** turns while you wait. **Progress** keeps the arrow beside a small hourglass when you can still interact with the app. See the [cursor mappings](extras/identity/README.md#cursor-mappings).
+The [full install](#install) adds 28 designs at 24, 32 and 48 px for XCursor and Hyprcursor. **Hourglass** turns while you wait. **Progress** keeps the arrow beside a small hourglass when you can still interact with the app. See the [cursor mappings](extras/identity/README.md#cursor-mappings).
 
 ## Wallpapers
 
-<p align="center">
-  <em>“There was one more tree in the water than there was on the island.”</em><br>
-  <sub>From <a href="assets/previews/manuscript.webp">The Silent Isle</a>, a page in the lake journal</sub>
-</p>
+[The Full Story](assets/README.md#wallpapers) follows the *Seven Years Earlier* sequence. A fresh profile opens with [A Single Shadow](backgrounds/00-a-single-shadow.webp). The next scene takes you back seven years to [The Black Ribbon](backgrounds/01-the-black-ribbon.webp). After [The Second Day](backgrounds/08-the-second-day.webp), the dance begins again. This build contains still images only.
 
-Omarchy starts at **The Dusk Gate** unless you have a personal wallpaper or a saved selection. With animations and wallpaper intros on, mist drifts across the lake for four seconds.
-
-Run `omarchy theme bg next` to cycle through the scenes. Select an image to open the 3840 × 2160 original.
-
-<table>
-  <tr>
-    <td align="center" valign="top" width="33%"><a href="backgrounds/00-the-dusk-gate.webp"><img src="assets/previews/wallpapers/00-the-dusk-gate.webp" width="100%" alt="A pointed stone arch above a misty lake"><br>The Dusk Gate</a></td>
-    <td align="center" valign="top" width="33%"><a href="backgrounds/01-twin-pines.webp"><img src="assets/previews/wallpapers/01-twin-pines.webp" width="100%" alt="Two pine trunks frame a distant castle"><br>Twin Pines</a></td>
-    <td align="center" valign="top" width="33%"><a href="backgrounds/02-path-of-roots.webp"><img src="assets/previews/wallpapers/02-path-of-roots.webp" width="100%" alt="A knight and a princess run hand in hand through the forest"><br>Path of Roots</a></td>
-  </tr>
-  <tr>
-    <td align="center" valign="top"><a href="backgrounds/03-the-mooring-ring.webp"><img src="assets/previews/wallpapers/03-the-mooring-ring.webp" width="100%" alt="A bronze ring catches the last light at the water’s edge"><br>The Mooring Ring</a></td>
-    <td align="center" valign="top"><a href="backgrounds/04-the-broken-crossing.webp"><img src="assets/previews/wallpapers/04-the-broken-crossing.webp" width="100%" alt="A mounted knight stops at a gap in a stone bridge"><br>The Broken Crossing</a></td>
-    <td align="center" valign="top"><a href="backgrounds/05-gold-leaf.webp"><img src="assets/previews/wallpapers/05-gold-leaf.webp" width="100%" alt="Traces of gilding on a carved stone leaf"><br>Gold Leaf</a></td>
-  </tr>
-  <tr>
-    <td align="center" valign="top"><a href="backgrounds/06-the-open-hall.webp"><img src="assets/previews/wallpapers/06-the-open-hall.webp" width="100%" alt="A princess walks between the pillars of a roofless hall"><br>The Open Hall</a></td>
-    <td align="center" valign="top"><a href="backgrounds/07-the-silent-isle.webp"><img src="assets/previews/wallpapers/07-the-silent-isle.webp" width="100%" alt="A small pine-covered island emerges from the fog"><br>The Silent Isle</a></td>
-    <td align="center" valign="top"><a href="backgrounds/08-the-last-reflection.webp"><img src="assets/previews/wallpapers/08-the-last-reflection.webp" width="100%" alt="Ripples cross the reflection of the gate"><br>The Last Reflection</a></td>
-  </tr>
-</table>
+Run `omarchy theme bg next` to advance. Use `omarchy theme refresh` to reload without changing your wallpaper. Selecting the active theme again also advances the sequence. Omarchy remembers your choice when you switch away and return.
 
 <p align="center"><img src="assets/brand/divider.svg" width="224" alt=""></p>
 
@@ -141,7 +115,7 @@ The full installer configures compatible apps and profiles it finds on your syst
 
 ## Update
 
-Run `./install` again from the updated checkout. Reinstalling while Morrow is active refreshes the current wallpaper and preserves the original theme choice for removal.
+Run `./install` again from the updated checkout. Reinstalling while Morrow is active keeps your current wallpaper and preserves the original theme choice for removal. If the update removed the selected wallpaper from the collection, Omarchy picks the first available image.
 
 ## Switch back
 
@@ -161,7 +135,7 @@ The [compatibility report](COMPATIBILITY.md) covers Omarchy 4.6.3-1, Hyprland 0.
 
 ## Credits and license
 
-Aurelorn is a theme by [mrboxs](https://github.com/mrboxs) for [Omarchy](https://omarchy.org/). The [asset guide](assets/README.md) covers the High Gate logo, cursor artwork and how to render the mist intro.
+Morrow is a theme by [mrboxs](https://github.com/mrboxs) for [Omarchy](https://omarchy.org/). See the [asset guide](assets/README.md) for the wallpaper collection and inherited artwork.
 
 This repository does not specify a license for the code or artwork.
 

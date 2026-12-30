@@ -71,8 +71,15 @@ def current():
 
 
 def select(name):
-    # Re-selecting the same theme cycles its wallpaper. Refresh preserves it.
-    action = ["refresh"] if current() == name else ["set", name]
+    # Refresh preserves the selection, but would leave a dangling link if an
+    # update retired the selected still. Let Omarchy choose again only then.
+    refresh = current() == name
+    background = STATE / "current/background"
+    if refresh and name == "morrow" and background.is_symlink():
+        selected = background.readlink()
+        if selected.parent == STATE / "current/theme/backgrounds":
+            refresh = (THEME / "backgrounds" / selected.name).is_file()
+    action = ["refresh"] if refresh else ["set", name]
     # The installer verifies and activates the lock last. Reinstalling from
     # another theme must not also activate it through an existing hook.
     env = dict(os.environ, MORROW_INSTALLING="1") if name == "morrow" else None
