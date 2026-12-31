@@ -27,6 +27,10 @@ LINKS = {
     CONFIG / "hooks/theme-set.d" / HOOK: PRIVATE / HOOK,
     CONFIG / "hooks/post-boot.d" / HOOK: PRIVATE / HOOK,
 }
+# libhyprcursor searches ~/.local/share/icons even with a custom XDG_DATA_HOME.
+LOCAL_ICONS = HOME / ".local/share/icons"
+if ICONS.resolve() != LOCAL_ICONS.resolve():
+    LINKS[LOCAL_ICONS / CURSOR.name] = CURSOR
 MARKER = ".morrow-generated"
 
 
@@ -58,7 +62,7 @@ def check_paths(screensaver_only=False, removing=False):
         if path.is_symlink() and path.readlink() == target:
             continue
         if os.path.lexists(path):
-            sys.exit(f"Preserving existing launcher: {path}")
+            sys.exit(f"Preserving existing path: {path}")
 
 
 def stage(tmp, static):
@@ -104,7 +108,7 @@ def publish(src, dest):
 
 
 def refresh_screensaver():
-    """Update just the managed saver, keeping the existing hourglass and plugins."""
+    """Update just the managed saver, keeping the existing cursor theme and plugins."""
     if not (PRIVATE / "screensaver").is_dir():
         sys.exit("Install Morrow Desktop Identity before refreshing the screensaver.")
     with tempfile.TemporaryDirectory() as scratch:
@@ -123,7 +127,7 @@ def install(static):
         if not static and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
             option = output("hyprctl", "-j", "getoption", "animations:enabled")
             static = json.loads(option).get("bool") is False
-    print("Building Morrow with a", "static" if static else "rotating", "hourglass.")
+    print("Building Morrow with a", "static" if static else "pulsing", "Luna Wing cursor.")
     with tempfile.TemporaryDirectory() as scratch:
         tmp = Path(scratch)
         dirs = stage(tmp, static)
@@ -165,7 +169,7 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true", help="Check for conflicts without installing")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--remove", action="store_true", help="Restore the previous desktop integrations")
-    group.add_argument("--static", action="store_true", help="Use an upright, non-animated hourglass")
+    group.add_argument("--static", action="store_true", help="Keep the Busy cursor still")
     group.add_argument("--screensaver-only", action="store_true", help="Refresh the installed saver in place")
     args = parser.parse_args()
     check_paths(args.screensaver_only, args.remove)

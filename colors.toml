@@ -43,3 +43,14 @@ bright_cyan = "#A3E6EE"
 # Additional Aether shades outside the ANSI slots
 orange = "#F3A77D"
 brown = "#C49A83"
+
+# Borrowed Light · Papercraft
+icon_main = "#8D58FF"
+icon_main_end = "#FFE2A7"
+icon_mark = "#FFE2A7"
+icon_paper = "#3C2659"
+icon_body = "#382853"
+icon_edge = "#997CC4"
+icon_ink = "#EDE6F2"
+icon_shadow = "#120E22"
+icon_contrast = "#F6EBFE"

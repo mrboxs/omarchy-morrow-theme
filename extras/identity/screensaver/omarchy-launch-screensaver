@@ -8,7 +8,7 @@ dir=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 
 # Keep the full native CLI, including custom input, effects and headless tests.
 if [[ ! -r $state/current/theme.name || $(<"$state/current/theme.name") != morrow ||
-      ! -s $art || ! -r $dir/shell.qml || ! -r $dir/Gate.qml ||
+      ! -s $art || ! -r $dir/shell.qml || ! -r $dir/LunaWing.qml || ! -r $dir/LunaWing.js ||
       ! -x /usr/bin/quickshell || $# -gt 1 ||
       ( $# -eq 1 && $1 != force && $1 != --force ) ]]; then
   exec /usr/bin/omarchy-launch-screensaver "$@"
@@ -19,16 +19,12 @@ if (( $# == 0 )); then
   [[ $(omarchy-shell lock isLocked 2>/dev/null) != true ]] || exit 0
 fi
 
-MORROW_GATE=$(<"$art")
-MORROW_MOTION=0
-if [[ -r $HOME/.config/omarchy/morrow/motion/motion.lua && -r $dir/Fireflies.qml ]]; then
-  MORROW_MOTION=1
-fi
+MORROW_REDUCED_MOTION=0
 if [[ $(gsettings get org.gnome.desktop.interface enable-animations 2>/dev/null) == false ]] ||
    hyprctl -j getoption animations:enabled 2>/dev/null | jq -e '.bool == false' &>/dev/null; then
   MORROW_REDUCED_MOTION=1
 fi
-export MORROW_GATE MORROW_REDUCED_MOTION MORROW_MOTION
+export MORROW_REDUCED_MOTION
 
 # Both idle and lock dismiss the saver by matching the native path in its
 # command line. Keep that identifier on the single foreground overlay process.

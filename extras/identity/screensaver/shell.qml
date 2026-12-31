@@ -2,8 +2,18 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Io
 
 ShellRoot {
+  // A theme switch can arrive over IPC without any pointer or key event.
+  FileView {
+    path: Quickshell.env("HOME") + "/.local/state/omarchy/current/theme.name"
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: if (text().trim() !== "morrow") Qt.quit()
+    onLoadFailed: Qt.quit()
+  }
+
   Variants {
     model: Quickshell.screens
     PanelWindow {
@@ -14,18 +24,10 @@ ShellRoot {
       WlrLayershell.namespace: "org.omarchy.screensaver"
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-      color: "#101918"
+      color: "#141121"
 
-      Loader {
+      LunaWing {
         anchors.fill: parent
-        active: Quickshell.env("MORROW_MOTION") === "1" && !gate.reducedMotion && !gate.compact
-        sourceComponent: Fireflies { gateWidth: gate.width }
-      }
-
-      Gate {
-        id: gate
-        anchors.centerIn: parent
-        artwork: Quickshell.env("MORROW_GATE")
         reducedMotion: Quickshell.env("MORROW_REDUCED_MOTION") === "1"
       }
 

@@ -8,39 +8,41 @@ The [full installer](../README.md#install) coordinates theme changes and rollbac
 | --- | --- |
 | Keep | The component builders, native lock service, reversible overlays and regression tests. Preserve the AURELORN syntax colors and font weights in Neovim, VS Code and the One Dark variant. |
 | Adapt | Morrow owns its theme directory, hooks, journals, backup names, terminal data, cursor theme and plugin IDs. The identity hook borrows a recognized Aurelorn screensaver link only while Morrow is active. |
-| Replace later | The inherited branding, application styling, gallery and release documentation remain reference material. |
+| Replace later | The inherited application styling, gallery and release documentation remain reference material. |
 | Retire | The Aurelorn wallpaper set and intro, shared installer targets, shared plugin IDs and the assumption that only the native lock can be restored. |
 
 The [early hook](49-morrow-leave) releases Morrow's settings before Aurelorn's hooks run. The [late hook](lock/99-morrow-lock) selects the lock after the dock and workspaces settle. The lock transition goes through the native service so only one provider owns authentication at a time. The previous plugin and its settings are recorded in `~/.local/state/omarchy/morrow-lock.json` during activation.
 
 Run `python3 -B extras/test_theme.py -v` to check the base theme. The tests use the packaged Omarchy renderer, wallpaper commands and Hyprland configuration checker. The shell IPC and icon refresh commands are stubbed. The installer refreshes a valid selection and lets Omarchy choose again if a bundled wallpaper has been removed.
 
-Run `python3 -B extras/test_setup.py -v` from the repository root. The coexistence tests extract Morrow's initial import from local Git history (`e6e4044`) and use temporary profiles, packaged Omarchy templates and simulated desktop commands. A shallow archive without the import skips those cases.
+Run `python3 -B extras/test_setup.py -v` from the repository root. The coexistence tests extract Morrow's initial import from local Git history (`e6e4044`) and use temporary profiles, packaged Omarchy templates and simulated desktop commands. The upgrade test starts from the last base-theme revision (`ff4fab2`) and verifies that the new symbol leaves the native lock service intact. These cases skip when the required commit is missing.
 
 | Guide | What you can set up and restore |
 | --- | --- |
 | [Desktop identity](identity/README.md) | Cursors, screensaver, app launcher and Roman numeral workspace labels |
 | [Terminal and developer experience](terminal/README.md) | Starship, Neovim, Lazygit, btop, tmux, FZF and Herdr |
-| [Cinematic motion](motion/README.md) | Window animations, transparency, blur and fireflies on the screensaver |
+| [Cinematic motion](motion/README.md) | Window animations, transparency, blur and reduced motion |
 | [Application ecosystem](applications/README.md) | Spotify, Discord, Zen, Chromium, Obsidian, GTK and Qt |
 | [Assets](../assets/README.md) | The Full Story wallpapers and inherited artwork |
 
 ## Fastfetch
 
-Fastfetch uses green icons and labels for hardware, gold for system details and time, and teal for the desktop, terminal and font. The Terminal row shows the name and version Fastfetch detects in the current session.
+**The Winged Oath** pairs the North Star with luna moth wings. Gold icons mark the live Hardware, Software and Time rows. A full illustration fits at 110 columns, a smaller one at 72–109 columns and the wordmark alone below 72. The renderer wraps long values, numbers multiple GPUs and skips empty fields.
+
+Omarchy’s **About** window uses **The Third Turn** and *The day we left unwritten.* through the same profile. The renderer recognizes the `omarchy-launch-about --render` caller on Linux without changing your personal branding files.
 
 Install Fastfetch and Python 3.11 or later. Use a Nerd Font for the icons. The commands below set up the [profile](fastfetch/config.jsonc), [data reader](fastfetch/render.py) and [theme hook](55-morrow-fastfetch).
 
 ```bash
 profile="$HOME/.config/omarchy/morrow/fastfetch"
 install -d "$profile"
-install -m644 colors.toml about.txt extras/fastfetch/config.jsonc extras/fastfetch/render.py "$profile/"
+install -m644 colors.toml about.txt extras/fastfetch/artwork.json extras/fastfetch/config.jsonc extras/fastfetch/render.py "$profile/"
 omarchy hook install theme-set extras/55-morrow-fastfetch
 bash "$HOME/.config/omarchy/hooks/theme-set.d/55-morrow-fastfetch" morrow
 fastfetch
 ```
 
-If special glyphs do not display correctly, try `MORROW_ASCII=1 fastfetch`. The hook saves your previous profile at `~/.config/fastfetch/.pre-morrow.jsonc`. To uninstall, switch to another theme so the hook can restore that profile. Then remove only the `55-morrow-fastfetch` hook you installed above.
+Use `MORROW_ASCII=1 fastfetch` for plain glyphs or `NO_COLOR=1 fastfetch` to turn off colors. The hook saves your previous profile at `~/.config/fastfetch/.pre-morrow.jsonc`. To uninstall, switch to another theme so the hook can restore that profile. Then remove only the `55-morrow-fastfetch` hook you installed above.
 
 ## Lock screen
 

@@ -1,16 +1,16 @@
 # Morrow · Desktop identity
 
-[Integrations](../README.md) · [28 cursor designs](../../assets/cursors/Aurelorn-Cursors.svg) · [Cursor hotspots](../../assets/cursors/hotspots.json) · [Palette](../../colors.toml)
+[Integrations](../README.md) · [28 cursor designs](../../assets/cursors/Morrow-Cursors.svg) · [Cursor hotspots](../../assets/cursors/hotspots.json) · [Palette](../../colors.toml)
 
 ## Try it on your desktop
 
 | Component | What to check |
 | --- | --- |
 | Apps | Press **Super + Alt + Space**. Type `ter`, move through the results with the arrow keys, then press **Esc** to clear the search and **Esc** again to close Apps. **Super + Space** still opens the main menu. |
-| High Gate screensaver | Run `~/.local/bin/omarchy-launch-screensaver force`. A glint travels from the lower left to the upper right over 3 seconds, then pauses for 9 seconds. Move the mouse to exit. |
-| Cursors | Hover over a link to see Pointer. Drag an object that uses Grabbing to see a closed fist. For `progress`, a small hourglass appears beside the arrow. For `wait`, a large hourglass holds still for 2,080 ms, then turns 180° over 520 ms. |
+| Luna Wing | Run `~/.local/bin/omarchy-launch-screensaver force`. The wings beat three times and two waves of light travel outward every 12 seconds. Press a key, click, scroll or move the pointer to exit. |
+| Cursors | Hover over a link for Pointer. Drag an object to see the cuff on Grab and Grabbing. Busy (`wait`) pulses across the moth’s wings. Progress (`progress`) shows a small hourglass next to the arrow. |
 | Zoom | When an app requests `zoom-in` or `zoom-out`, the gold magnifying glass shows a **+** or **−**. The hotspot sits at the center of the sign. The aliases `zoom_in` and `zoom_out` use the same designs. |
-| Papercraft | Open Apps and compare Files with an app outside the icon set. Files keeps its Papercraft colors. Morrow tints the other app’s own icon in forest and gold, keeping its shape, shading and transparency. |
+| Papercraft | Open Apps and compare Files with an app outside the icon set. Files uses the Borrowed Light violet-to-gold gradient. The other icon keeps its shape, shading and transparency under a matching tint. |
 | Shibumi V1 | In numeric mode, **Super + 8** selects VIII and **Super + 0** selects X. A gold line marks the active workspace. Three red dots flag a workspace that needs attention. Workspaces above 10 keep their decimal labels. If the bar runs out of room, all labels switch back to decimal numbers. |
 
 ## Install
@@ -26,23 +26,25 @@ python3 -B extras/identity/install.py
 If Morrow is active, the changes take effect immediately. Otherwise, choose Morrow from the theme menu. The `60-morrow-identity` hook runs on theme changes and at the start of each session. The installer leaves your wallpaper, idle settings, and **Stay Awake** status unchanged.
 
 - **Apps and bar** use the local `morrow.dock` and `morrow.workspaces` plugins in `~/.config/omarchy/plugins/`. The installer builds them from the installed versions of Omarchy and Shibumi. Apps uses Omarchy’s application list and search. Dock pins and visibility follow `shell.json`. The original workspace service handles clicks, scrolling, and per-monitor numbering.
-- **XCursor and Hyprcursor** install to `$XDG_DATA_HOME/icons/Morrow` or `~/.local/share/icons/Morrow`. All 28 designs use 24, 32, and 48 px images and matching hotspots from the [cursor assets](../../assets/cursors/). The transparent `blank` cursor is separate. The installer keeps the current cursor size. Reopen apps that cache cursors if you still see the previous theme.
+- **XCursor and Hyprcursor** install to `$XDG_DATA_HOME/icons/Morrow` or `~/.local/share/icons/Morrow`. All 28 designs use 24, 32, and 48 px images and matching hotspots from the [cursor assets](../../assets/cursors/). With a custom data directory, a compatibility link under `~/.local/share/icons` lets Hyprcursor find the same files. The transparent `blank` cursor is separate. The installer keeps the current cursor size. Reopen apps that cache cursors if you still see the previous theme.
 - **Screensaver** uses `~/.local/bin/omarchy-launch-screensaver`. Check that `bash -lc 'command -v omarchy-launch-screensaver'` finds this file first. The separate `omarchy launch screensaver` command uses Omarchy’s built-in effect. Omarchy still controls screen locking. In the reference session, the screensaver starts after 150 seconds of inactivity and the screen locks after 300 seconds. **Stay Awake** suspends both timers.
-- **Reduced motion** follows GSettings and Hyprland. The screensaver checks these preferences at launch. The installer checks them when building the cursors. Run `python3 -B extras/identity/install.py --static` to keep the hourglass still.
-- **Fireflies** are available through [Cinematic motion](../motion/README.md). Its installer updates the existing screensaver without rebuilding the cursors or plugins. To refresh only the screensaver, run `python3 -B extras/identity/install.py --screensaver-only`.
+- **Reduced motion** follows GSettings and Hyprland. The screensaver checks both at launch and holds frame 14 if either disables animations. Very small panels display a static wordmark. The installer checks the same preferences when building the cursors. Run `python3 -B extras/identity/install.py --static` to keep Busy still.
+- **Refresh** just the [Luna Wing scene](screensaver/LunaWing.qml) with `python3 -B extras/identity/install.py --screensaver-only`. Omarchy controls idle timing. The scene exits when another theme takes over.
 
 ## App icon tint
 
 With Papercraft selected, Apps and the dock tint icons that Omarchy leaves in their original colors. Newly installed apps follow the same rule as soon as they appear. The effect also follows icons as you drag them. It leaves files on disk, icons inside applications and other shell surfaces unchanged.
 
-The installer uses Qt’s shader compiler (`qt6-shadertools`) when available to map the original colors to the Aurelorn palette. Without it, Qt Quick applies a simpler gold tint. The Qt Quick software backend displays the original images. Selecting a different icon set or switching away from Aurelorn disables the effect.
+[Borrowed Light](../../colors.toml) supplies the nine Papercraft colors. The [tint](apps/IconTint.qml) maps other icons to five shades of violet and gold. The installer compiles the [shader](apps/icon-tint.frag) with Qt’s `qsb` when available and ships a precompiled copy for systems without Qt developer tools. The Qt Quick software backend displays original images. Selecting another icon set or switching away from Morrow disables the effect.
 
 ## Cursor mappings
 
-Both formats share the [same cursor names](cursors/build.py). Some apps use Qt names. Others request cursor shapes directly through Wayland.
+Both formats share the [28 designs and 136 aliases](../../assets/cursors/cursor-map.json). Some apps use Qt names. Others request cursor shapes directly through Wayland.
 
 | Action | Recognized names | Design |
 | --- | --- | --- |
+| Wait | `wait`, `watch`, `clock` | Busy, 16 frames at 100 ms each. Its historical hotspot slot is `Hourglass`. |
+| Work in the background | `progress`, `busy`, `left_ptr_watch` | Progress, with a fixed hourglass badge |
 | Resize diagonally ↗↙ | `nesw-resize`, `size_bdiag`, `fd_double_arrow` | Resize NE |
 | Resize diagonally ↖↘ | `nwse-resize`, `size_fdiag`, `bd_double_arrow` | Resize NW |
 | Resize horizontally or vertically | `h_double_arrow`, `v_double_arrow` | Resize H or Resize V |
@@ -72,5 +74,7 @@ The base theme, Papercraft palette, and ASCII artwork remain available. Select a
 
 ```sh
 python3 -B extras/identity/test_identity.py -v
+python3 -B extras/fastfetch/test_render.py -v
+QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -platform offscreen -input extras/identity/test_luna_wing.qml
 python3 -B -m unittest discover -s extras/identity/workspaces -v
 ```
