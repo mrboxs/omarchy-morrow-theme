@@ -2,7 +2,7 @@
 
 *The day we left unwritten.*
 
-> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers), [desktop identity](extras/identity/README.md) and Luna Lace for [desktop motion](extras/motion/README.md), [development tools](extras/terminal/README.md) and [applications](extras/applications/README.md). The desktop gallery and theme picker screenshot still show Aurelorn.
+> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers), [desktop identity](extras/identity/README.md) and Luna Lace for [desktop motion](extras/motion/README.md), [development tools](extras/terminal/README.md) and [applications](extras/applications/README.md).
 
 <p align="center">
   <img src="assets/brand/morrow-storybook.png" width="100%" alt="Morrow · The Third Turn framed by Luna Lace">
@@ -21,13 +21,13 @@ Morrow is a dark theme for [Omarchy](https://omarchy.org/). Nine 4K wallpapers t
 
 ## Desktop showcase
 
-These Aurelorn reference screenshots use sample data. Select any image to open it at full size.
+The first screenshot shows Morrow with *A Single Shadow*, as it appears in the Omarchy theme picker. The other seven show Aurelorn for reference. Select any image to open it at full size.
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <a href="preview.png"><img src="assets/previews/thumbs/preview.webp" width="100%" alt="Fastfetch and btop above Neovim, with the Dusk Gate visible beside the windows"></a><br>
-      <strong>The workspace</strong><br><sub>Fastfetch · btop · Neovim</sub>
+      <a href="preview.png"><img src="assets/previews/thumbs/preview.webp" width="100%" alt="Fastfetch above Neovim on the left, with the knight and fairy dancing above btop on the right"></a><br>
+      <strong>Morrow workspace</strong><br><sub>Fastfetch · Neovim · btop</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="assets/previews/development.webp"><img src="assets/previews/thumbs/development.webp" width="100%" alt="TypeScript in VS Code beside a Foot terminal and the commit history in Lazygit"></a><br>

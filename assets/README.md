@@ -21,16 +21,16 @@ The [desktop](previews/palette.svg) and [mobile](previews/palette-mobile.svg) pr
 
 ## Desktop previews
 
-The Aurelorn reference gallery loads [832 × 468 thumbnails](previews/thumbs/). Each one links to the full-size PNG or lossless WebP. The lock screen measures 1366 × 768 and the other seven screenshots measure 1920 × 1080.
+The Omarchy theme picker uses [Morrow’s workspace screenshot](../preview.png). The [desktop showcase](../README.md#desktop-showcase) links its [832 × 468 thumbnail](previews/thumbs/preview.webp) to that same 1920 × 1080 PNG. The seven Aurelorn reference screenshots use lossless WebP.
 
 | View | Full-size screenshots |
 | --- | --- |
-| Workspaces | [Fastfetch, btop and Neovim](../preview.png) · [VS Code, Foot and Lazygit](previews/development.webp) |
+| Workspaces | [Fastfetch, Neovim and btop](../preview.png) · [VS Code, Foot and Lazygit](previews/development.webp) |
 | Applications | [Obsidian and Zen](previews/manuscript.webp) · [Spotify and Discord](previews/entertainment.webp) |
 | Shell | [Omarchy menu](previews/desktop.webp) · [Apps launcher](previews/apps.webp) |
 | High Gate | [Screensaver](previews/screensaver.webp) · [Lock screen](previews/lock.webp) |
 
-The screenshots use sample data. When updating the gallery, replace personal details and remove metadata before generating thumbnails from the public images.
+Use sample data and remove personal details and metadata from each full-size image before generating its [832 × 468 thumbnail](previews/thumbs/). The lock screen measures 1366 × 768. All other screenshots measure 1920 × 1080.
 
 ## Cursors
 
