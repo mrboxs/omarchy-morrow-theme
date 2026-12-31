@@ -59,6 +59,41 @@ class Desktop(unittest.TestCase):
         self.leave()
         self.assertEqual(self.config, before)
 
+    def test_menu_button_follows_its_slot_and_settings(self):
+        for button in ["omarchy.menu", {"id": "omarchy.menu", "option": "keep"}]:
+            with self.subTest(button=button):
+                self.saved = {}
+                layout = {"left": [deepcopy(button), {"id": "omarchy.workspaces"}], "right": []}
+                self.config = {"bar": {"layout": layout}, "plugins": []}
+                self.enter()
+                linked = layout["left"][0]
+                self.assertEqual(linked, "morrow.menu" if isinstance(button, str)
+                                 else {"id": "morrow.menu", "option": "keep"})
+                self.assertEqual(layout["left"][1], {"id": "omarchy.workspaces"})
+                layout["right"].append(layout["left"].pop(0))
+                if isinstance(linked, dict):
+                    linked["option"] = "edited"
+                self.leave()
+                self.assertEqual(layout["left"], [{"id": "omarchy.workspaces"}])
+                self.assertEqual(layout["right"], ["omarchy.menu"] if isinstance(button, str)
+                                 else [{"id": "omarchy.menu", "option": "edited"}])
+
+    def test_no_menu_button_inserted_or_recreated(self):
+        for bar in [{"layout": {"left": ["omarchy.workspaces"]}},
+                    {"id": "custom.bar", "layout": {"left": ["omarchy.menu"]}}]:
+            self.saved = {}
+            self.config = {"bar": deepcopy(bar)}
+            self.enter()
+            self.assertEqual(self.config["bar"], bar)
+            self.leave()
+            self.assertEqual(self.config, {"bar": bar})
+        self.saved = {}
+        self.config = {"bar": {"layout": {"left": ["omarchy.menu"]}}}
+        self.enter()
+        self.config["bar"]["layout"]["left"].clear()
+        self.leave()
+        self.assertEqual(self.config["bar"]["layout"]["left"], [])
+
     def test_custom_provider_and_user_changes_survive(self):
         self.config["disabledPlugins"] = ["omarchy.notifications"]
         self.config["plugins"].append({"id": "personal.notifications"})
@@ -157,6 +192,8 @@ class Views(unittest.TestCase):
         # grid, Qt font metrics and Omarchy Style together without a session.
         grid = build.View(root / "Apps/AppGrid.qml")
         grid.section("  OverlayWindow {", "    Rectangle {", """  readonly property alias popup: card
+  readonly property alias cells: grid
+  readonly property alias metrics: labelMetrics
   Item {
     id: panel
     anchors.fill: parent
@@ -172,6 +209,8 @@ ShellRoot {
   AppGrid {
     id: grid
     filterText: "Scale test"
+    apps: Array.from({length: 137}, (_, i) => ({id: i}))
+    selectedIndex: 71
     LunaOsd {
       id: osd
       property int percent: 75
@@ -206,6 +245,11 @@ ShellRoot {
         samples[size] = {
           card: [grid.cardWidth, grid.cardHeight], grid: [grid.columns, grid.visibleRows],
           center: [grid.popup.x + grid.popup.width / 2, grid.popup.y + grid.popup.height / 2],
+          clearance: Math.max(Style.bar.sizeHorizontal + 4,
+                              Math.round(36 * Style.fontScale) + 2 * Style.spacing.md + Style.spacing.xs),
+          cells: [grid.cellWidth, grid.cellHeight], area: [grid.cells.width, grid.cells.height],
+          padding: grid.cellPadding, font: grid.metrics.font.pixelSize,
+          page: grid.cells.model.map(entry => entry.id),
           aligned: [0, 25, 38, 50, 75, 100].every(starAtEndpoint),
           label: grid.labelHeight, icon: grid.iconSize, query: querySize(grid), osd: osd.scale,
           free: grid.cellHeight - grid.labelHeight - grid.iconSize - grid.cellPadding - grid.labelGap
@@ -227,21 +271,42 @@ ShellRoot {
         for screen in screens:
             samples = screen["samples"]
             self.assertEqual(samples["12"], samples["reset"])
-            self.assertEqual(samples["12"]["card"], [646, 570])
+            self.assertGreater(samples["12"]["card"][0], 646)
+            self.assertGreater(samples["12"]["card"][1], 570)
+            self.assertGreater(samples["12"]["icon"], 54)
+            self.assertEqual(samples["9"]["card"][0], 676)
+            self.assertEqual(samples["9"]["cells"], [92, 95])
+            self.assertEqual(samples["9"]["icon"], 42)
+            self.assertEqual(samples["20"]["cells"][0], 195)
+            for size, shape in {9: [7, 4], 10: [7, 4], 11: [6, 4], 12: [6, 4],
+                                14: [6, 3], 16: [5, 3], 20: [5, 3]}.items():
+                self.assertEqual(samples[str(size)]["grid"], shape, size)
             self.assertLess(samples["9"]["label"], samples["12"]["label"])
             self.assertLess(samples["12"]["label"], samples["20"]["label"])
             for size in range(9, 21):
                 with self.subTest(size=size, height=screen["h"]):
                     sample = samples[str(size)]
-                    self.assertEqual(sample["grid"], [5, 3])
+                    columns, rows = sample["grid"]
+                    self.assertEqual(sample["font"], size)
+                    self.assertGreaterEqual(rows, 3)
+                    capacity = columns * rows
+                    start = 71 // capacity * capacity
+                    self.assertEqual(sample["page"], list(range(start, min(start + capacity, 137))))
+                    self.assertEqual(sample["area"], [columns * sample["cells"][0], rows * sample["cells"][1]])
                     self.assertEqual(sample["card"][0] % 2, 0)
                     self.assertEqual(sample["center"][0], screen["w"] / 2)
                     self.assertAlmostEqual(sample["center"][1], screen["h"] / 2, delta=0.5)
                     self.assertTrue(sample["aligned"])
                     self.assertLess(sample["card"][0], screen["w"])
-                    self.assertLess(sample["card"][1], screen["h"])
-                    self.assertGreaterEqual(sample["free"], 0)
-                    self.assertGreater(sample["icon"], 0)
+                    self.assertLessEqual(sample["card"][1] + 2 * sample["clearance"], screen["h"])
+                    self.assertGreaterEqual(sample["free"], sample["padding"])
+                    self.assertGreaterEqual(sample["padding"], 4)
+                    self.assertGreaterEqual(sample["icon"], 40)
+                    self.assertLess(sample["icon"], sample["cells"][0])
+                    if size > 9:
+                        previous = samples[str(size - 1)]
+                        self.assertGreater(sample["cells"][0], previous["cells"][0])
+                        self.assertLessEqual(capacity, previous["grid"][0] * previous["grid"][1])
                     self.assertEqual(sample["query"], (15 * size + 6) // 12)
                     self.assertAlmostEqual(sample["osd"], size / 12)
 

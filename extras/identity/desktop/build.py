@@ -47,34 +47,32 @@ def library(target):
 
 
 def apps(target):
-    assets(target, "apps.png", "ArchLayout.qml", "MoonlitArch.qml", "Pages.qml")
+    assets(target, "apps.png", "ArchLayout.qml", "AppLayout.qml", "MoonlitArch.qml", "Pages.qml")
     library(target)
     grid = View(target / "AppGrid.qml")
-    # Reserve two measured lines for every name. The icons take the space
-    # left in each cell so the last row stays reachable at larger text sizes.
-    grid.change("  readonly property int maxColumns:", """  ArchLayout { id: arch; screenHeight: panel.height }
-  readonly property int footerHeight: Math.round(40 * arch.artScale)
-  readonly property bool compactCells: cellHeight < labelHeight + Style.space(70)
-  readonly property int labelGap: compactCells ? Style.space(2) : Style.spacing.md
-  readonly property int maxColumns:""")
-    for key, value in dict(maxColumns="5", visibleRows="3", columns="maxColumns",
-                           cellWidth="Math.max(1, Math.min(Style.space(117), Math.floor((cardWidth - inset * 2) / columns)))",
-                           cellHeight="Math.max(1, Math.floor((cardHeight - arch.crown - footerHeight - headerHeight - headerSpacing) / visibleRows))",
-                           iconSize="Math.max(1, Math.min(Style.space(54), cellHeight - labelHeight - cellPadding - labelGap))",
-                           cellPadding="Math.round((compactCells ? 5 : 10) * arch.artScale)",
-                           contentMargin="Style.space(28)", borderWidth="0",
-                           headerHeight="arch.searchHeight", headerSpacing="Math.round(13 * arch.artScale)",
-                           screenMargin="Style.space(16)",
-                           cardHeight="Math.min(panel.height - arch.top - arch.bottom, Style.space(570))",
-                           cardWidth="Math.min(panel.width - screenMargin * 2, arch.frameWidth(Style.space(646)))").items():
-        grid.prop(key, value)
+    grid.section("  readonly property int maxColumns:", "  readonly property int visibleRows:", """  AppLayout {
+    id: arch
+    screenWidth: panel.width
+    screenHeight: panel.height
+    characterWidth: labelMetrics.averageCharacterWidth
+    labelHeight: root.labelHeight
+  }
+  readonly property int footerHeight: arch.footerHeight
+  readonly property int labelGap: arch.labelGap
+""")
+    for key in ("columns", "visibleRows", "cellWidth", "cellHeight", "iconSize", "cellPadding",
+                "contentMargin", "headerSpacing", "cardHeight", "cardWidth"):
+        grid.prop(key, "arch." + key)
+    grid.prop("borderWidth", "0")
+    grid.prop("headerHeight", "arch.searchHeight")
     grid.change("    grid.positionViewAtIndex(root.selectedIndex, GridView.Contain)", """  }
 
   readonly property int perPage: columns * visibleRows
   readonly property int page: Math.floor(selectedIndex / perPage)
   readonly property int first: page * perPage
   function turn(delta) {
-    select(delta * perPage)""")
+    const target = first + delta * perPage
+    if (target >= 0 && target < apps.length) select(delta * perPage)""")
     grid.change("          } else if (event.key === Qt.Key_Up) {", """          } else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) {
             root.turn(event.key === Qt.Key_PageUp ? -1 : 1)
           } else if (event.key === Qt.Key_Up) {""")
@@ -92,15 +90,9 @@ def apps(target):
       }
 """)
     grid.change("            model: root.apps", """            model: root.apps.slice(root.first, root.first + root.perPage)
-            interactive: false
-            Text {
-              anchors.centerIn: parent
-              textFormat: Text.PlainText
-              text: "No matches"
-              visible: root.apps.length === 0
-              color: Commons.Color.menu.text
-              font.pixelSize: Style.fontPx(18 / 12)
-            }""")
+            interactive: false""")
+    grid.change('text: Commons.I18n.t("dock.noAppsMatch").arg(root.filterText)',
+                'text: "No matches"')
     grid.section("            // Mouse wheels", "            delegate: Item {", """            WheelHandler {
               acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
               target: null
@@ -141,13 +133,9 @@ def apps(target):
     grid.section("              // The focused app reveals", "              HoverHandler {", "")
     grid.change("anchors.top: icon.bottom\n                anchors.topMargin: Style.spacing.md",
                 "anchors.top: icon.bottom\n                anchors.topMargin: root.labelGap")
-    grid.change("(root.cellGutter + Style.spacing.md) * 2", "Style.space(root.compactCells ? 12 : 20)")
+    grid.change("(root.cellGutter + Style.spacing.md) * 2", "arch.labelInset * 2")
     grid.change("                maximumLineCount: 2", """                maximumLineCount: 2
                 font.bold: cell.selected""")
-    grid.change("    id: labelMetrics\n    font.family: Style.font.menuFamily\n    font.pixelSize: Style.font.body",
-                "    id: labelMetrics\n    font.family: Style.font.menuFamily\n    font.pixelSize: Style.font.title")
-    grid.change("                font.pixelSize: Style.font.body\n                horizontalAlignment: Text.AlignHCenter",
-                "                font.pixelSize: labelMetrics.font.pixelSize\n                horizontalAlignment: Text.AlignHCenter")
     grid.save()
 
 

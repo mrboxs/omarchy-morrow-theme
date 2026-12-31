@@ -181,6 +181,27 @@ class Hooks(unittest.TestCase):
         self.assertEqual(self.gtk, "custom")
         self.assertEqual(self.default.read_text(), "[Icon Theme]\nInherits=user\n")
 
+    def test_upgrade_active_menu_button_without_replacing_layout(self):
+        original = {"bar": {"layout": {"left": [{"id": "omarchy.menu"}, {"id": "omarchy.workspaces"}]}},
+                    "plugins": []}
+        self.shell.write_text(json.dumps(original))
+        activate.sync()
+        # The previous release enabled the clone but left the native widget in the bar.
+        current = json.loads(self.shell.read_text())
+        current["plugins"].append({"id": "morrow.menu"})
+        current["disabledPlugins"].append("omarchy.menu")
+        current["cloneSourceRestores"].append("morrow.menu")
+        self.shell.write_text(json.dumps(current))
+        saved = json.loads(activate.SAVED.read_text())
+        saved["panels"] = ["menu"]
+        activate.SAVED.write_text(json.dumps(saved))
+        activate.sync()
+        activate.sync()
+        current["bar"]["layout"]["left"][0]["id"] = "morrow.menu"
+        self.assertEqual(json.loads(self.shell.read_text()), current)
+        activate.sync(remove=True)
+        self.assertEqual(json.loads(self.shell.read_text()), original)
+
     def test_bar_added_after_activation_stays_untouched(self):
         activate.sync()
         config = json.loads(self.shell.read_text())

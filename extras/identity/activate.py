@@ -135,13 +135,17 @@ def sync(request=None, remove=False):
     # An upgrade can add shell views without changing the original dock or cursor settings.
     resuming = active and bool(saved)
     add_panels = active and "panels" not in saved and (CONFIG / "plugins/morrow.menu/manifest.json").is_file()
-    if resuming and not add_panels:
-        cursors(saved, True)
-        return
-
+    # Older installations enabled the menu clone without switching its bar widget.
+    link_button = active and "menu" in saved.get("panels", []) and "menuButton" not in saved
     source = shell_source()
     raw = source.read_bytes()
     config = json.loads(raw)
+    if link_button:
+        desktop.link_menu_button(config, saved)
+    if resuming and not add_panels and not (link_button and saved.get("menuButton")):
+        cursors(saved, True)
+        return
+
     if active and not resuming:
         previous = cursor_theme()
         size = os.environ.get("HYPRCURSOR_SIZE") or output("gsettings", "get", SCHEMA, "cursor-size")

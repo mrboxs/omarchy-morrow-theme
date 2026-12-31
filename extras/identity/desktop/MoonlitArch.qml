@@ -22,6 +22,10 @@ Item {
       id: half
       required property int index
       readonly property int middle: arch.apps ? 323 : 191
+      // On the wider app grid, stretch only the plain section between
+      // the corner flourish and the gold star on each side of the moon.
+      readonly property int outer: arch.apps ? 84 : 48
+      readonly property int inner: middle + (arch.apps ? 181 : 84)
       x: index * width
       width: arch.width / 2
       height: arch.height
@@ -33,8 +37,8 @@ Item {
         height: half.height
         border {
           top: 143; bottom: 54
-          left: half.index ? half.middle + 84 : 48
-          right: half.index ? 48 : half.middle + 84
+          left: half.index ? half.inner : half.outer
+          right: half.index ? half.outer : half.inner
         }
       }
     }
