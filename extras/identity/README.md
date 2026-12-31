@@ -11,13 +11,15 @@
 | Cursors | Hover over a link for Pointer. Drag an object to see the cuff on Grab and Grabbing. Busy (`wait`) pulses across the moth’s wings. Progress (`progress`) shows a small hourglass next to the arrow. |
 | Zoom | When an app requests `zoom-in` or `zoom-out`, the gold magnifying glass shows a **+** or **−**. The hotspot sits at the center of the sign. The aliases `zoom_in` and `zoom_out` use the same designs. |
 | Papercraft | Open Apps and compare Files with an app outside the icon set. Files uses the Borrowed Light violet-to-gold gradient. The other icon keeps its shape, shading and transparency under a matching tint. |
-| Shibumi V1 | In numeric mode, **Super + 8** selects VIII and **Super + 0** selects X. A gold line marks the active workspace. Three red dots flag a workspace that needs attention. Workspaces above 10 keep their decimal labels. If the bar runs out of room, all labels switch back to decimal numbers. |
+| Moonlit Arch | The menu and launcher open in the center of the screen and dim the desktop behind them. The launcher fits 7 × 4 apps at 9 px, 6 × 4 at 12 px, 6 × 3 at 14 px and 5 × 3 at 20 px. It reserves two lines per name and fits fewer apps on smaller screens. Use **Page Up**, **Page Down**, arrow keys, **Enter** and **Esc**. |
+| Text Size | Change **Text Size** in Omarchy from 9 to 20 px. The menu, launcher, notifications, OSD and lock screen follow the setting. The launcher adjusts the number of apps per page and keeps the selected app in view. Reset to **12 px** for the default size. |
+| Luna Lace | Check the notification artwork and action buttons. Change the volume and watch the star follow the end of the slider fill. Muting keeps the star in place and the volume visible. |
 
 ## Install
 
 Install the base theme as `morrow` with [colors.toml](../../colors.toml) and [screensaver.txt](../../screensaver.txt) from this version. Select Papercraft in Omarchy to use the icon palette. The THPM Branding integration can also read the ASCII artwork from `screensaver.txt`.
 
-Run the installer from the root of the full repository in an active Omarchy session. The reference setup uses Omarchy 4.6.3-1, Hyprland, Quickshell, Python 3.11 or later, Pillow (`python-pillow`), GSettings, and jq. For Roman numerals, enable the numeric workspace widget in Shibumi V1. The installer skips the widget if Shibumi is absent.
+Run the installer from the root of the full repository in an active Omarchy session. The reference setup uses Omarchy 4.6.3-1, Hyprland, Quickshell, Python 3.11 or later, Pillow (`python-pillow`), GSettings and jq.
 
 ```sh
 python3 -B extras/identity/install.py
@@ -25,7 +27,8 @@ python3 -B extras/identity/install.py
 
 If Morrow is active, the changes take effect immediately. Otherwise, choose Morrow from the theme menu. The `60-morrow-identity` hook runs on theme changes and at the start of each session. The installer leaves your wallpaper, idle settings, and **Stay Awake** status unchanged.
 
-- **Apps and bar** use the local `morrow.dock` and `morrow.workspaces` plugins in `~/.config/omarchy/plugins/`. The installer builds them from the installed versions of Omarchy and Shibumi. Apps uses Omarchy’s application list and search. Dock pins and visibility follow `shell.json`. The original workspace service handles clicks, scrolling, and per-monitor numbering.
+- **Shell views** live in `~/.config/omarchy/plugins/`. The builder adapts the installed menu, dock, notifications and OSD in a staging directory. It keeps native app launching, notification actions and delivery rules. Disabled providers and existing clones keep their settings. The bundled artwork needs no external study directory.
+- **Bar and dock.** On the built-in bar, the existing Omarchy button opens Morrow’s menu. Switching themes restores the native button in its current position. If you removed the button, it stays off the bar. The dock keeps its existing pins and visibility.
 - **XCursor and Hyprcursor** install to `$XDG_DATA_HOME/icons/Morrow` or `~/.local/share/icons/Morrow`. All 28 designs use 24, 32, and 48 px images and matching hotspots from the [cursor assets](../../assets/cursors/). With a custom data directory, a compatibility link under `~/.local/share/icons` lets Hyprcursor find the same files. The transparent `blank` cursor is separate. The installer keeps the current cursor size. Reopen apps that cache cursors if you still see the previous theme.
 - **Screensaver** uses `~/.local/bin/omarchy-launch-screensaver`. Check that `bash -lc 'command -v omarchy-launch-screensaver'` finds this file first. The separate `omarchy launch screensaver` command uses Omarchy’s built-in effect. Omarchy still controls screen locking. In the reference session, the screensaver starts after 150 seconds of inactivity and the screen locks after 300 seconds. **Stay Awake** suspends both timers.
 - **Reduced motion** follows GSettings and Hyprland. The screensaver checks both at launch and holds frame 14 if either disables animations. Very small panels display a static wordmark. The installer checks the same preferences when building the cursors. Run `python3 -B extras/identity/install.py --static` to keep Busy still.
@@ -56,13 +59,13 @@ On Wayland, Qt 6.12 maps `UpArrowCursor` to `n-resize`. You’ll also see a sing
 
 ## Update or remove
 
-If you add Shibumi V1 after installing Desktop Identity, rerun the installer while Morrow is active. It enables Roman numerals on a supported numeric workspace widget and keeps the original dock and cursor settings for restoration.
+Use the [full installer](../../README.md#update) when upgrading from a release that changed your bar. It also retires the old theme hook.
 
 On a fresh profile without `~/.config/omarchy/shell.json`, the installer starts from Omarchy’s packaged defaults. When you switch away, it removes the generated file only if the restored settings still match those defaults. Your subsequent edits stay in place.
 
-Run the installer again after updating Omarchy, Shibumi, or the design assets. If the shell still shows the previous QML version, run `omarchy restart shell` while the screen is unlocked. The installer stops if it encounters an unfamiliar plugin structure, personal files at the install location, or local edits to installed files.
+Run the installer again after updating Omarchy or the design assets. Omarchy keeps the notification service running during plugin updates. If the installer reports updated notifications, run `omarchy restart shell` once while the screen is unlocked. Subsequent **Text Size** changes take effect live. The installer stops if it encounters an unfamiliar plugin structure, personal files at the install location, or local edits to installed files.
 
-When you switch away from Morrow, the hook restores the dock, widget, and cursor settings saved in `~/.local/state/omarchy/morrow-identity.json`. The hook restores the previous screensaver link if the launcher still belongs to Morrow. To remove the local plugins, hook, launcher, and generated cursors, run this command from the repository root.
+When you switch away from Morrow, the hook restores the provider, dock and cursor settings saved in `~/.local/state/omarchy/morrow-identity.json`. The hook restores the previous screensaver link if the launcher still belongs to Morrow. To remove the local plugins, hook, launcher, and generated cursors, run this command from the repository root.
 
 ```sh
 python3 -B extras/identity/install.py --remove
@@ -74,7 +77,7 @@ The base theme, Papercraft palette, and ASCII artwork remain available. Select a
 
 ```sh
 python3 -B extras/identity/test_identity.py -v
+python3 -B extras/identity/test_desktop.py -v
 python3 -B extras/fastfetch/test_render.py -v
 QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -platform offscreen -input extras/identity/test_luna_wing.qml
-python3 -B -m unittest discover -s extras/identity/workspaces -v
 ```

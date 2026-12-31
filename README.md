@@ -46,8 +46,8 @@ These Aurelorn reference screenshots use sample data. Select any image to open i
   </tr>
   <tr>
     <td align="center" valign="top">
-      <a href="assets/previews/desktop.webp"><img src="assets/previews/thumbs/desktop.webp" width="100%" alt="The Omarchy menu over the lake, with Roman numeral workspaces in the top bar"></a><br>
-      <strong>The desktop</strong><br><sub>Menu · Shibumi V1</sub>
+      <a href="assets/previews/desktop.webp"><img src="assets/previews/thumbs/desktop.webp" width="100%" alt="The Omarchy menu over the lake in the Aurelorn reference desktop"></a><br>
+      <strong>The desktop</strong><br><sub>Omarchy menu</sub>
     </td>
     <td align="center" valign="top">
       <a href="assets/previews/apps.webp"><img src="assets/previews/thumbs/apps.webp" width="100%" alt="The Apps launcher with forest green and antique gold icons"></a><br>
@@ -96,9 +96,9 @@ The full [installer](install) requires an unlocked Omarchy session, Hyprland Lua
 
 ## Integrations
 
-The full installer configures compatible apps and profiles it finds on your system. Install third-party apps, client mods and Shibumi separately if you want to use them.
+The full installer configures compatible apps and profiles it finds on your system. Your existing bar keeps its widgets, layout and workspace labels.
 
-- **Menu and Apps.** Press <kbd>Super</kbd> + <kbd>Space</kbd> for the menu or <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd> for Apps. Select [Papercraft](extras/identity/README.md#app-icon-tint) for icon tinting. Roman numerals need Shibumi V1’s numeric workspace widget.
+- **Menu and Apps.** Press <kbd>Super</kbd> + <kbd>Space</kbd> for the menu or <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd> for Apps. Select [Papercraft](extras/identity/README.md#app-icon-tint) for icon tinting.
 - **Terminal.** Run [`fastfetch`](extras/README.md#fastfetch) at 110 columns or wider for the full **Winged Oath** illustration. Open Omarchy’s **About** window to see **The Third Turn**.
 - **Music and chat.** Spotify needs Spicetify with the Omarchy theme. Discord styling needs Vesktop with QuickCSS and `vencord.theme.css` enabled. Check the [application requirements](extras/applications/README.md#application-requirements-and-limitations) for these clients, Zen and Obsidian.
 
@@ -106,8 +106,8 @@ The full installer configures compatible apps and profiles it finds on your syst
 
 | Guide | What it adds |
 | --- | --- |
-| [Shell](extras/README.md) | Fastfetch, the lock screen symbol, Shibumi V1 accents and notification icons |
-| [Desktop identity](extras/identity/README.md) | Cursors, screensaver, launcher, dock and workspace labels |
+| [Shell](extras/README.md) | Fastfetch, Moon Dial and The Third Turn |
+| [Desktop identity](extras/identity/README.md) | Moonlit Arch, Luna Lace notifications and OSD, controls, dock, cursors and screensaver |
 | [Terminal and editor](extras/terminal/README.md) | Moonwatch for Starship, Neovim, Lazygit, tmux, FZF and Herdr |
 | [Motion](extras/motion/README.md) | Window transitions, terminal opacity and reduced motion |
 | [Applications](extras/applications/README.md) | Spotify, Vesktop, Zen, Chromium, Obsidian, GTK and Qt |
@@ -115,6 +115,8 @@ The full installer configures compatible apps and profiles it finds on your syst
 ## Update
 
 Run `./install` again from the updated checkout. Reinstalling while Morrow is active keeps your current wallpaper and preserves the original theme choice for removal. If the update removed the selected wallpaper from the collection, Omarchy picks the first available image.
+
+Upgrading from a version with Morrow bar widgets restores the previous bar settings and removes the old Morrow widgets and accent hook. Keep the installation journals in place until the upgrade finishes.
 
 ## Switch back
 

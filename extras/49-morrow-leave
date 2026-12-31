@@ -12,7 +12,6 @@ profile="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/config.jsonc"
 release() {
   [[ ! -f $hooks/$1 ]] || bash "$hooks/$1" "$name"
 }
-[[ ! -s $state/morrow-shibumi ]] || release 50-morrow-shibumi
 [[ $(readlink "$profile" || :) != "$HOME/.config/omarchy/morrow/fastfetch/config.jsonc" ]] || release 55-morrow-fastfetch
 [[ ! -f $state/morrow-identity.json ]] || release 60-morrow-identity
 [[ ! -f $terminal/active && ! -f $state/morrow-terminal-herdr.json ]] || release 65-morrow-terminal

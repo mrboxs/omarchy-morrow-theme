@@ -32,8 +32,16 @@ def current():
     return active[0]
 
 
+class MissingLock(RuntimeError):
+    """Shell is reachable but no lock service registered its IPC target."""
+
+
 def require_unlocked(*, recovery=False):
-    state = json.loads(subprocess.check_output(["omarchy-shell", "lock", "status"]))
+    status = subprocess.run(["omarchy-shell", "lock", "status"], capture_output=True, text=True)
+    if status.returncode == 1 and status.stderr.strip() == "Target not found.":
+        raise MissingLock("Omarchy Shell has no lock service.")
+    status.check_returncode()
+    state = json.loads(status.stdout)
     if any(state.get(key) is not False for key in
            ("locked", "sessionLocked", "requested", "pending", "authenticating")):
         raise RuntimeError("Use an unlocked Omarchy session.")
@@ -43,16 +51,36 @@ def require_unlocked(*, recovery=False):
 
 def enable(plugin, *, recovery=False):
     require_unlocked(recovery=recovery)
+    if plugin != NATIVE and current() != NATIVE:
+        raise RuntimeError("Activate Omarchy Lock before switching to another clone.")
+    try:
+        select_and_verify(plugin)
+    except MissingLock:
+        # Only undo the switch we just made. A missing IPC endpoint alone
+        # says nothing about the compositor. Omarchy reports 0 for locked,
+        # 1 for unlocked and 2 for undetermined. Never switch on uncertainty.
+        if (plugin == NATIVE or current() != plugin
+                or subprocess.run(["omarchy-hyprland-session-locked"]).returncode != 1):
+            raise
+        select_and_verify(NATIVE)
+        raise RuntimeError(f"{plugin} did not load. Restored Omarchy Lock.") from None
+
+
+def select_and_verify(plugin):
     # Enabling the built-in source removes its active clone in the same
     # shell.json mutation. Enabling another clone directly would keep both.
     result = subprocess.run(["omarchy", "plugin", "enable", plugin], check=False)
-    for _ in range(30):
+    deadline = time.monotonic() + 3
+    for remaining in range(29, -1, -1):
         try:
             # IPC can time out even after the new service has taken over.
             if current() == plugin:
                 require_unlocked()
                 return
             result.check_returncode()
+        except MissingLock:
+            if not remaining or time.monotonic() >= deadline:
+                raise
         except (RuntimeError, ValueError, subprocess.CalledProcessError):
             if result.returncode:
                 raise

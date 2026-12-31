@@ -1,31 +1,32 @@
+# Morrow / B / Borrowed Light
+
 [controls]
-normal-color        = "#E0DBCB"
-normal-fill-alpha   = 0.04
-normal-border       = "#527773"
+normal-color = "#EDE6F2"
+normal-fill-alpha = 0.04
+normal-border = "#77688F"
 normal-border-width = 1
 normal-border-alpha = 1.0
 
-hover-cursor-color        = "#E0DBCB"
-hover-cursor-fill-alpha   = 0.08
-hover-cursor-border       = "#C5A167"
+hover-cursor-color = "#BF9BFF"
+hover-cursor-fill-alpha = 0.13
+hover-cursor-border = "#BF9BFF"
 hover-cursor-border-width = 1
 hover-cursor-border-alpha = 1.0
 
-# Text selection stays visible inside a focused field.
-focus-color        = "#101918"
-focus-fill-alpha   = 1.0
-focus-border       = "#C5A167"
+focus-color = "#1B162C"
+focus-fill-alpha = 1.00
+focus-border = "#BF9BFF"
 focus-border-width = 2
 focus-border-alpha = 1.0
 
-# Selected controls share one color for the glyph and its translucent fill.
-selected-color        = "#BECBBC"
-selected-fill-alpha   = 0.16
-selected-border       = "#527773"
+selected-color = "#FFE2A7"
+selected-fill-alpha = 0.14
+selected-border = "#E1B87A"
 selected-border-width = 1
 selected-border-alpha = 1.0
 
-pressed-color        = "#2D4842"
-pressed-fill-alpha   = 1.0
-selection-color      = "#2D4842"
-selection-fill-alpha = 1.0
+pressed-color = "#4D3A62"
+pressed-fill-alpha = 1.00
+
+selection-color = "#5D4384"
+selection-fill-alpha = 1.00

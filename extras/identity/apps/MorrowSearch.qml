@@ -1,94 +1,56 @@
 import QtQuick
 import qs.Commons
-import qs.Commons as Commons
 
-// The parent AppGrid keeps the keyboard, filtering, and drag handling.
-Item {
+Rectangle {
   id: search
-
   required property string query
-  required property int gap
-  readonly property color gold: Commons.Color.accent
-  readonly property int markSize: Math.max(6, Style.space(8))
-
-  Item {
-    id: lens
-    width: Style.space(16)
-    height: width
-    anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
+  property string placeholder: "Search apps…"
+  property bool back: false
+  color: "#141121"
+  border.color: "#584C6D"
+  radius: Style.space(5)
+  Rectangle {
+    visible: !search.back
+    x: Style.space(12)
+    y: Math.round((parent.height - 15 * scale) / 2)
+    transformOrigin: Item.TopLeft
+    scale: Style.fontScale
+    width: 12; height: 12
+    radius: 6
+    color: "transparent"
+    border.color: "#DBC1FF"
+    border.width: 1.5
     Rectangle {
-      width: Math.round(parent.width * 0.75)
-      height: width
-      radius: width / 2
-      border.width: 1
-      border.color: search.gold
-      color: "transparent"
-    }
-    Rectangle {
-      width: parent.width * 0.42
-      height: 1
-      x: parent.width * 0.62
-      y: x
+      x: 10; y: 9
+      width: 7; height: 1.5
       transformOrigin: Item.Left
       rotation: 45
-      color: search.gold
+      color: "#DBC1FF"
     }
   }
-
   Text {
-    anchors.left: lens.right
-    anchors.right: escapeHint.left
-    anchors.margins: Style.spacing.md
-    anchors.verticalCenter: parent.verticalCenter
+    anchors { left: parent.left; leftMargin: Style.space(39); right: hint.left; rightMargin: Style.space(6); verticalCenter: parent.verticalCenter }
     textFormat: Text.PlainText
-    text: search.query || Commons.I18n.t("dock.searchApps")
-    color: Commons.Color.menu.text
-    opacity: search.query ? 1 : 0.75
-    font.family: Style.font.menuFamily
-    font.pixelSize: Style.font.heading
-    elide: Text.ElideRight
+    text: search.query || search.placeholder
+    color: search.query ? "#EDE6F2" : "#C0B4D1"
+    font.family: "Liberation Sans"
+    font.pixelSize: Style.fontPx(15 / 12)
+    elide: Text.ElideLeft
   }
-
-  Text {
-    id: escapeHint
-    anchors.right: parent.right
-    anchors.verticalCenter: parent.verticalCenter
-    textFormat: Text.PlainText
-    text: "Esc"
-    font.family: Style.font.family
-    font.pixelSize: Style.font.body
-    color: Commons.Color.muted
-  }
-
-  // Use the existing gap so no rows or hit targets move.
-  Item {
-    y: parent.height + Math.floor(search.gap / 3)
-    width: parent.width
-    height: 1
-    Rectangle {
-      anchors.left: parent.left
-      anchors.right: diamond.left
-      anchors.rightMargin: search.markSize
-      height: 1
-      color: search.gold
-    }
-    Rectangle {
-      id: diamond
+  Rectangle {
+    id: hint
+    width: Style.space(37); height: Style.space(21)
+    anchors { right: parent.right; rightMargin: Style.space(10); verticalCenter: parent.verticalCenter }
+    radius: Style.space(4)
+    color: "#2C253D"
+    border.color: "#594E6E"
+    Text {
       anchors.centerIn: parent
-      width: search.markSize
-      height: width
-      rotation: 45
-      color: "transparent"
-      border.width: 1
-      border.color: search.gold
-    }
-    Rectangle {
-      anchors.left: diamond.right
-      anchors.leftMargin: search.markSize
-      anchors.right: parent.right
-      height: 1
-      color: search.gold
+      textFormat: Text.PlainText
+      text: "Esc"
+      font.family: "monospace"
+      font.pixelSize: Style.font.body
+      color: "#C0B4D1"
     }
   }
 }

@@ -67,8 +67,6 @@ def build(target):
     shutil.copytree(source, target)
     build_tint(target)
     (target / "DockWindow.qml").write_text(window)
-    for filename in ("AppLibrary.qml", "AppSearch.js"):
-        shutil.copyfile(source.parents[1] / "services" / filename, target / filename)
     shutil.copyfile(HERE / "DockSettings.qml", target / "DockSettings.qml")
     (target / "Dock.qml").write_text(before + """  readonly property AppLibrary appLibrary: AppLibrary { shell: root.shell }
   readonly property Papercraft papercraft: Papercraft { library: root.appLibrary }
@@ -86,14 +84,13 @@ def build(target):
     shutil.copyfile(HERE / "MorrowSearch.qml", target / "MorrowSearch.qml")
     (target / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (target / "AppGrid.qml").write_text(head + """        MorrowSearch {
-          x: root.cellGutter
-          width: parent.width - root.cellGutter * 2
+          x: -4
+          width: parent.width + 8
           height: root.headerHeight
           query: root.filterText
-          gap: root.headerSpacing
         }
 """ + end + tail)
-
+    subprocess.run([sys.executable, HERE.parent / "desktop/build.py", "apps", target], check=True)
 
 if __name__ == "__main__":
     build(Path(sys.argv[1]))

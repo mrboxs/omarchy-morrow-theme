@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "e6e40441e78faf0b9255c5c8f7e82209fc7ad241"  # Morrow's initial import
 BASE_THEME = "ff4fab23c8b9c1a1c2fadaba2b5ada98e46f9465"
+PREVIOUS_DESKTOP = "0fa13105b78cb3e59464b34b940e56ea26435691"
 
 # Model the theme switch, including the hooks Omarchy calls before returning
 # when OMARCHY_THEME_WAIT=1. Never contact a user's IPC socket or running apps.
@@ -65,13 +66,21 @@ case "${0##*/} $*" in
     fi ;;
   "omarchy-shell lock status")
     pam=true
+    if [[ -e $HOME/missing-lock ]] && jq -e 'any(.plugins[]?; .id == "morrow.lock")' "$shell" >/dev/null; then
+      echo "Target not found." >&2
+      exit 1
+    fi
     if [[ -e $HOME/broken-pam ]] && jq -e 'any(.plugins[]?; .id == "morrow.lock")' "$shell" >/dev/null; then pam=false; fi
     if [[ -e $HOME/broken-previous ]] && jq -e 'any(.plugins[]?; .id == "personal.lock")' "$shell" >/dev/null; then pam=false; fi
     echo "{\"passwordPam\":$pam,\"locked\":${LOCKED:-false},\"sessionLocked\":false,\"requested\":false,\"pending\":false,\"authenticating\":false}" ;;
+  "omarchy-hyprland-session-locked ") exit "${COMPOSITOR_LOCK_STATUS:-1}" ;;
   "omarchy-shell shibumi-suite setBarAppearance accent "*)
+    [[ ! -e $HOME/keep-bar ]] || { touch "$HOME/bar-changed"; exit 1; }
     edit --arg value "$4" '(.plugins[] | select(.id=="hancore.shibumi.state")).shibumi.presentation.accent = $value'
     echo ok ;;
-  "omarchy bar background "*) edit --arg value "$3" '.bar.background = $value' ;;
+  "omarchy bar background "*)
+    [[ ! -e $HOME/keep-bar ]] || { touch "$HOME/bar-changed"; exit 1; }
+    edit --arg value "$3" '.bar.background = $value' ;;
   "foot -C -c "*|"omarchy-restart-btop "|"herdr config check"|"omarchy-restart-herdr ") ;;
   "omarchy-shell shell rescanPlugins"|"hyprctl configerrors"|"omarchy-theme-set-foot ") ;;
   "hyprctl reload"|"hyprctl setcursor "*) echo ok ;;
@@ -114,7 +123,7 @@ class Setup(unittest.TestCase):
             (self.home / "bin" / name).symlink_to("/usr/bin/" + name)
         for name in ("omarchy", "omarchy-shell", "omarchy-theme-set-foot", "gsettings",
                      "hyprctl", "Hyprland", "tmux", "foot", "omarchy-restart-btop",
-                     "omarchy-restart-herdr", "herdr"):
+                     "omarchy-restart-herdr", "herdr", "omarchy-hyprland-session-locked"):
             self.put("bin/" + name, "#!/bin/bash\n" + DESKTOP).chmod(0o700)
         self.put(".config/hypr/hyprland.lua", 'require("hypr.looknfeel")')
         self.look = self.put(".config/hypr/looknfeel.lua", "-- keep\n")
@@ -152,6 +161,13 @@ class Setup(unittest.TestCase):
                           (p["id"] == "omarchy.lock" or p.get("clonedFrom") == "omarchy.lock")], [expected])
         status = json.loads(subprocess.check_output(["omarchy-shell", "lock", "status"], env=self.env))
         self.assertIs(status["passwordPam"], True)
+
+    def lock_runtime(self):
+        plugin = self.omarchy / "plugins/morrow.lock"
+        service = json.loads((plugin / "manifest.json").read_bytes())["entryPoints"]["service"]
+        self.assertRegex(service, r"^qml-[a-f0-9]{64}/MorrowLock\.qml$")
+        self.assertTrue((plugin / service).is_file())
+        return (plugin / service).parent
 
     def snapshot(self):
         # Include dotfiles, hooks, receipts, plugin code, private data and symlink
@@ -205,14 +221,38 @@ class Setup(unittest.TestCase):
         self.call_script("install")
         self.assertFalse((lock / "aurelorn-symbol-gold.svg").exists())
         self.assertEqual((lock / "morrow-symbol.svg").read_bytes(), (ROOT / "assets/brand/morrow-symbol.svg").read_bytes())
-        self.assertEqual((lock / "Service.qml").read_bytes(), original)
+        self.assertEqual((self.lock_runtime() / "Service.qml").read_bytes(), original)
         self.assert_provider("morrow.lock")
         self.assertTrue((self.profile.resolve().parent / "artwork.json").is_file())
         self.call_script("uninstall")
         self.restored()
 
+    def test_upgrade_from_identity_preserves_provider_and_service(self):
+        self.extract_import("19fb32433144815e3ae20d67cc8a88d66f8ee344")
+        original = self.bar_profile()
+        self.call_script(self.home / "source/install")
+        lock = self.omarchy / "plugins/morrow.lock"
+        saved = self.state / "morrow-lock.json"
+        previous = saved.read_bytes()
+        service = (lock / "Service.qml").read_bytes()
+        self.call_script("install")
+        self.assert_bar_unchanged(original)
+        self.assert_provider("morrow.lock")
+        self.assertEqual(saved.read_bytes(), previous)
+        runtime = self.lock_runtime()
+        self.assertEqual((runtime / "Service.qml").read_bytes(), service)
+        self.assertTrue((runtime / "dial/third-turn.mp4").is_file())
+        ui = (runtime / "LockView.qml").read_text()
+        self.assertIn("echoMode: TextInput.Password", ui)
+        self.assertIn("passwordMaskDelay: 0", ui)
+        for name in ("menu", "osd", "notifications"):
+            self.assertTrue((self.omarchy / f"plugins/morrow.{name}/manifest.json").is_file())
+        self.call_script("uninstall")
+        self.restored()
+
     def test_failed_identity_upgrade_restores_base_theme(self):
         self.extract_import(BASE_THEME)
+        self.bar_profile()
         self.call_script(self.home / "source/install")
         self.switch("nord")
         fault = self.put("refuse-lock", "")
@@ -224,8 +264,42 @@ class Setup(unittest.TestCase):
         self.call_script("uninstall", installed=True)
         self.restored()
 
-    def aurelorn(self):
-        self.extract_import(BASE)
+    def test_retry_after_flat_lock_failed_to_load(self):
+        self.extract_import("19fb32433144815e3ae20d67cc8a88d66f8ee344")
+        for name in ("49-morrow-leave", "50-morrow-shibumi"):
+            hook = (self.home / "source/extras" / name).read_text()
+            self.put(".config/omarchy/hooks/theme-set.d/" + name, hook)
+        old_script = (self.home / "source/extras/lock/provider.py").read_text()
+        script = self.put(".config/omarchy/morrow/lock.py", old_script)
+        self.put(".local/state/omarchy/morrow-lock.json", '{"previous":"omarchy.lock"}')
+        lock = self.omarchy / "plugins/morrow.lock"
+        lock.parent.mkdir()
+        subprocess.run([ROOT / "extras/lock/install", "--build", lock], check=True, env=self.env)
+        # Recreate the failed flat install before the user re-enabled Omarchy Lock.
+        runtime = self.lock_runtime()
+        for path in list(runtime.iterdir()):
+            path.rename(lock / path.name)
+        runtime.rmdir()
+        manifest = lock / "manifest.json"
+        manifest.write_text(manifest.read_text().replace(runtime.name + "/", ""))
+        edited = lock / "LockView.qml"
+        view = edited.read_bytes()
+        edited.write_bytes(view + b"// personal\n")
+        before = self.snapshot()
+        self.assertIn("Preserving", self.call_script("install", success=False))
+        self.assert_snapshot(before)
+        edited.write_bytes(view)
+        self.call_script("install")
+        self.assertFalse((self.omarchy / "hooks/theme-set.d/50-morrow-shibumi").exists())
+        self.assertEqual(self.lock_runtime(), runtime)
+        self.assertEqual(script.read_bytes(), (ROOT / "extras/lock/provider.py").read_bytes())
+        self.assert_provider("morrow.lock")
+        self.call_script("uninstall")
+        self.restored()
+
+    def bar_profile(self):
+        self.put(".config/omarchy/plugins/hancore.shibumi.bar/manifest.json",
+                 '{"id":"hancore.shibumi.bar"}')
         plugin = ".config/omarchy/plugins/hancore.shibumi.workspaces/"
         self.put(plugin + "manifest.json", json.dumps({
             "id": "hancore.shibumi.workspaces", "schemaVersion": 1, "version": "1",
@@ -243,13 +317,125 @@ id: numberMarker
             Rectangle {}
           }
 """)
-        self.shell.write_text(json.dumps({
+        config = {
             "plugins": [{"id": "hancore.shibumi.state", "shibumi": {
                 "presentation": {"shellStyle": "shibumi", "accent": "color05"},
-                "workspace": {"style": "numbers"}, "order": {"left": ["G1", "G2"]}}}],
+                "workspace": {"style": "numbers", "mode": "active"},
+                "order": {"left": ["G1", "G2", "G6"], "center": ["G8"],
+                          "right": ["G9", "G10", "G11", "G14", "G12", "G13", "G15"]},
+                "widgets": {"G12": {"enabledV1": False, "enabledV2": True}}}}],
             "bar": {"id": "hancore.shibumi.bar", "background": "glassy",
-                    "layout": {"left": [{"id": "hancore.shibumi.workspaces"}]}},
-            "dock": {"pinned": ["personal"]}}))
+                    "layout": {"left": [{"id": "hancore.shibumi.workspaces"}],
+                               "center": [], "right": [], "tray": []}},
+            "dock": {"pinned": ["personal"]}}
+        self.shell.write_text(json.dumps(config))
+        return config
+
+    def assert_bar_unchanged(self, original):
+        current = json.loads(self.shell.read_bytes())
+        self.assertEqual(current["bar"], original["bar"])
+        self.assertEqual(current["plugins"][0], original["plugins"][0])
+        self.assertEqual(current["dock"], original["dock"])
+        self.assertFalse((self.home / "bar-changed").exists())
+        self.assertFalse((self.omarchy / "hooks/theme-set.d/50-morrow-shibumi").exists())
+        self.assertFalse(list(self.state.glob("*morrow-shibumi*")))
+        self.assertFalse((self.omarchy / "morrow/identity/workspaces").exists())
+        if (self.state / "morrow-install.json").exists():
+            receipt = json.loads((self.state / "morrow-install.json").read_bytes())
+            self.assertNotIn("50-morrow-shibumi", receipt["files"])
+        if (self.state / "morrow-identity.json").exists():
+            saved = json.loads((self.state / "morrow-identity.json").read_bytes())
+            self.assertFalse({"watch", "workspaces"}.intersection(saved))
+
+    def test_fresh_install_ignores_third_party_bar(self):
+        original = self.bar_profile()
+        self.put("keep-bar", "")
+        self.put(".config/omarchy/plugins/hancore.shibumi.workspaces/BarWidget.qml", "different version")
+        personal = self.put(".config/omarchy/plugins/morrow.player/notes", "mine")
+        self.call_script("install")
+        self.assertEqual({p.name for p in (self.omarchy / "plugins").glob("morrow.*")},
+                         {"morrow.player", "morrow.dock", "morrow.menu", "morrow.notifications",
+                          "morrow.osd", "morrow.lock"})
+        self.assert_bar_unchanged(original)
+        self.switch("nord")
+        self.assert_bar_unchanged(original)
+        self.switch("morrow")
+        self.assert_bar_unchanged(original)
+        self.call_script("uninstall")
+        self.assert_bar_unchanged(original)
+        self.assertEqual(personal.read_text(), "mine")
+
+    def test_upgrade_retires_active_bar(self):
+        self.extract_import(PREVIOUS_DESKTOP)
+        original = self.bar_profile()
+        self.call_script(self.home / "source/install")
+        before = json.loads(self.shell.read_bytes())
+        self.assertEqual(before["plugins"][0]["shibumi"]["order"]["center"], ["G:morrow.clock"])
+        self.assertEqual(before["bar"]["background"], "opaque")
+        saved = self.state / "morrow-identity.json"
+        previous = json.loads(saved.read_bytes())
+        previous.pop("watch")
+        previous.pop("workspaces")
+        cursor = self.put("cursor", "'Personal'\n")
+        self.put("keep-bar", "")
+        self.call_script("install")
+        self.assertEqual(json.loads(saved.read_bytes()), previous)
+        self.assertEqual(cursor.read_text(), "'Personal'\n")
+        self.assert_bar_unchanged(original)
+        self.assertEqual({p.name for p in (self.omarchy / "plugins").glob("morrow.*")},
+                         {"morrow.dock", "morrow.menu", "morrow.notifications", "morrow.osd", "morrow.lock"})
+        self.assert_provider("morrow.lock")
+        self.call_script("uninstall", installed=True)
+        self.assert_bar_unchanged(original)
+        self.restored()
+
+    def test_upgrade_inactive_bar_does_not_reactivate_old_widgets(self):
+        self.extract_import(PREVIOUS_DESKTOP)
+        original = self.bar_profile()
+        self.call_script(self.home / "source/install")
+        self.switch("nord")
+        self.put("keep-bar", "")
+        fault = self.put("refuse-lock", "")
+        before = self.snapshot()
+        self.assertIn("Restoring the previous theme", self.call_script("install", success=False))
+        self.assert_snapshot(before)
+        fault.unlink()
+        self.call_script("install")
+        self.assert_bar_unchanged(original)
+        self.call_script("uninstall")
+        self.assert_bar_unchanged(original)
+        self.restored()
+
+    def test_uninstall_old_bar_preserves_edits(self):
+        self.extract_import(PREVIOUS_DESKTOP)
+        original = self.bar_profile()
+        self.call_script(self.home / "source/install")
+        hook = self.omarchy / "hooks/theme-set.d/50-morrow-shibumi"
+        source = hook.read_bytes()
+        hook.write_bytes(source + b"# personal\n")
+        before = self.snapshot()
+        self.assertIn("Preserving", self.call_script("install", success=False))
+        self.assert_snapshot(before)
+        hook.write_bytes(source)
+        personal = self.put(".config/omarchy/plugins/morrow.audio/notes", "mine")
+        before = self.snapshot()
+        self.assertIn("Preserving", self.call_script("uninstall", success=False))
+        self.assert_snapshot(before)
+        personal.unlink()
+        current = json.loads(self.shell.read_bytes())
+        for config in (current, original):
+            config["plugins"][0]["shibumi"]["presentation"]["accent"] = "color09"
+            config["plugins"][0]["shibumi"]["workspace"]["mode"] = "8"
+            config["bar"]["background"] = "none"
+        self.shell.write_text(json.dumps(current))
+        self.call_script("uninstall")
+        self.assert_bar_unchanged(original)
+        self.assertFalse(list((self.omarchy / "plugins").glob("morrow.*")))
+        self.restored()
+
+    def aurelorn(self):
+        self.extract_import(BASE)
+        self.bar_profile()
         self.put(".config/herdr/config.toml", '[ui]\naccent = "blue"\n')
         self.put(".config/zen/profiles.ini", "[Profile0]\nPath=Default\nDefault=1\n")
         self.put(".config/zen/Default/prefs.js", "")
@@ -273,8 +459,13 @@ id: numberMarker
         shell = json.loads(self.shell.read_bytes())
         self.assertIn({"id": slug + ".dock"}, shell["plugins"])
         state = shell["plugins"][0]["shibumi"]
-        self.assertEqual(state["presentation"]["accent"], "color03")
-        self.assertEqual(state["order"]["left"], ["G1", f"G:{slug}.workspaces"])
+        if slug == "aurelorn":
+            self.assertEqual(state["presentation"]["accent"], "color03")
+            self.assertEqual(state["order"]["left"], ["G1", "G:aurelorn.workspaces", "G6"])
+        else:
+            self.assertEqual(state["presentation"]["accent"], "color05")
+            self.assertEqual(state["order"]["left"], ["G1", "G2", "G6"])
+            self.assertEqual(shell["bar"]["background"], "glassy")
         self.assertIn(slug + "-applications", (self.home / ".config/gtk-3.0/gtk.css").read_text())
         self.assertEqual(json.loads((self.home / "notes/.obsidian/appearance.json").read_bytes())
                          ["enabledCssSnippets"], ["personal", slug + "-manuscript"])
@@ -289,7 +480,7 @@ id: numberMarker
             self.assertEqual(json.loads((self.state / "morrow-install.json").read_bytes())["previous"], "aurelorn")
             for name in (".zshrc", ".tmux.conf"):
                 self.assertEqual((self.home / name).read_text().count(">>> Morrow terminal"), 1)
-            for event, count in (("theme-set.d", 7), ("post-boot.d", 5)):
+            for event, count in (("theme-set.d", 6), ("post-boot.d", 5)):
                 self.assertEqual(len(list((self.omarchy / "hooks" / event).glob("*morrow*"))), count)
             self.assertFalse((self.home / ".local/share/aurelorn/terminal/active").exists())
             after = self.snapshot()
@@ -297,7 +488,7 @@ id: numberMarker
                 if path.startswith(fixed) or path.endswith("aurelorn-install.json"):
                     self.assertEqual(after.get(path), saved, path)
             native = Path(self.env["OMARCHY_PATH"]) / "shell/plugins/lock/Service.qml"
-            self.assertEqual((self.omarchy / "plugins/morrow.lock/Service.qml").read_bytes(), native.read_bytes())
+            self.assertEqual((self.lock_runtime() / "Service.qml").read_bytes(), native.read_bytes())
         self.assertEqual((self.home / "plugin-log").read_text().count("enable morrow.lock"), 1)
         self.call_script("uninstall", installed=True)
         self.assert_active("aurelorn")
@@ -323,7 +514,7 @@ id: numberMarker
         shell = json.loads(self.shell.read_bytes())
         self.assertEqual(shell["bar"]["background"], "glassy")
         self.assertEqual(shell["plugins"][0]["shibumi"]["presentation"]["accent"], "color05")
-        self.assertEqual(shell["plugins"][0]["shibumi"]["order"]["left"], ["G1", "G2"])
+        self.assertEqual(shell["plugins"][0]["shibumi"]["order"]["left"], ["G1", "G2", "G6"])
         self.call_script("uninstall")
         self.assertEqual(self.name.read_text().strip(), "nord")
         self.assert_provider("aurelorn.lock")
@@ -362,13 +553,16 @@ id: numberMarker
 
     def test_aurelorn_recovers_when_lock_activation_fails(self):
         self.aurelorn()
-        for fault in ("refuse-lock", "broken-pam"):
+        for fault in ("refuse-lock", "broken-pam", "missing-lock"):
             with self.subTest(fault=fault):
                 flag = self.put(fault, "")
                 before = self.snapshot()
                 log = self.call_script("install", success=False)
                 self.assertIn("Application Ecosystem installed", log)
                 self.assertIn("Restoring the previous theme", log)
+                if fault == "missing-lock":
+                    self.assertIn("Restored Omarchy Lock", log)
+                    self.assertNotIn("Target not found", log)
                 self.assert_active("aurelorn")
                 self.assert_snapshot(before)
                 flag.unlink()
@@ -389,6 +583,25 @@ id: numberMarker
         self.assert_provider("personal.lock")
         self.assertEqual(json.loads(self.shell.read_bytes()), shell)
 
+    def test_missing_target_never_switches_on_locked_or_unknown_compositor(self):
+        self.put("missing-lock", "")
+        self.put(".config/omarchy/plugins/morrow.lock/manifest.json",
+                 '{"id":"morrow.lock","omarchy":{"clonedFrom":"omarchy.lock"}}')
+        initial = self.shell.read_bytes()
+        for status in ("0", "2"):
+            with self.subTest(status=status):
+                self.shell.write_bytes(initial)
+                log = self.put("plugin-log", "")
+                cmd = ["python3", "-B", "-c",
+                       "from lock import provider as p; p.time.sleep = lambda _: None; p.enable(p.PLUGIN)"]
+                result = subprocess.run(cmd, cwd=ROOT / "extras", capture_output=True, text=True,
+                                        env=self.env | {"COMPOSITOR_LOCK_STATUS": status})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("no lock service", result.stderr)
+                self.assertEqual(log.read_text(), "plugin enable morrow.lock\n")
+                self.assertIn("no lock service", self.call_script("install", success=False))
+                self.assertEqual(log.read_text(), "plugin enable morrow.lock\n")
+
     def test_unavailable_previous_lock_keeps_native_until_retry(self):
         self.put(".config/omarchy/plugins/personal.lock/manifest.json",
                  '{"id":"personal.lock","omarchy":{"clonedFrom":"omarchy.lock"}}')
@@ -399,7 +612,7 @@ id: numberMarker
         self.assert_provider("omarchy.lock")
         self.assertTrue((self.state / "morrow-install.json").exists())
         self.assertEqual(json.loads((self.state / "morrow-lock.json").read_bytes())["previous"], "personal.lock")
-        self.assertTrue((self.omarchy / "plugins/morrow.lock/Service.qml").is_file())
+        self.assertTrue((self.lock_runtime() / "Service.qml").is_file())
         fault.unlink()
         (self.home / "hook-errors").unlink()
         self.call_script("uninstall")
@@ -474,10 +687,20 @@ id: numberMarker
         self.call_script("install", installed=True)
         self.assertEqual(self.name.read_text().strip(), "morrow")
         self.assertEqual((self.home / ".zshrc").read_text().count(">>> Morrow terminal"), 1)
-        self.assertEqual(len(list((self.omarchy / "hooks/theme-set.d").glob("*morrow*"))), 7)
+        self.assertEqual(len(list((self.omarchy / "hooks/theme-set.d").glob("*morrow*"))), 6)
         self.assert_provider("morrow.lock")
         self.assertTrue((self.home / ".local/share/icons/Morrow/cursors/zoom-in").exists())
-        dock = self.omarchy / "plugins/morrow.dock"
+        plugins = self.omarchy / "plugins"
+        for name in ("dock", "menu", "osd"):
+            plugin = plugins / ("morrow." + name)
+            entries = json.loads((plugin / "manifest.json").read_bytes())["entryPoints"]
+            for entry in entries.values():
+                self.assertRegex(entry, r"^qml-[a-f0-9]{64}/[^/]+\.qml$")
+                self.assertTrue((plugin / entry).is_file())
+        # The running keepLoaded daemon can still request these after an upgrade.
+        for asset in ("Service.qml", "toast.png", "medal.png"):
+            self.assertTrue((plugins / "morrow.notifications" / asset).is_file())
+        dock, = (plugins / "morrow.dock").glob("qml-*")
         self.assertTrue((dock / "IconTint.qml").is_file())
         for view in ("AppGrid.qml", "DockWindow.qml"):
             self.assertEqual((dock / view).read_text().count("MorrowIcon {"), 2)
@@ -529,7 +752,7 @@ id: numberMarker
         self.env.pop("LOCKED")
         for path, extra in (
             (self.omarchy / "hooks/theme-set.d/55-morrow-fastfetch", "# personal\n"),
-            (self.omarchy / "plugins/morrow.lock/LockView.qml", "// personal\n"),
+            (self.lock_runtime() / "LockView.qml", "// personal\n"),
             (self.home / ".config/gtk-3.0/gtk.css", "/* personal */\n"),
         ):
             with self.subTest(path=path):
@@ -560,9 +783,8 @@ id: numberMarker
 
     def test_existing_base_and_manual_hooks(self):
         self.name.write_text("morrow\n")
-        for name in ("50-morrow-shibumi", "55-morrow-fastfetch"):
-            old_hook = (ROOT / "extras" / name).read_text().replace("$1 == --remove || ", "")
-            self.put(".config/omarchy/hooks/theme-set.d/" + name, old_hook)
+        old_hook = (ROOT / "extras/55-morrow-fastfetch").read_text().replace("$1 == --remove || ", "")
+        self.put(".config/omarchy/hooks/theme-set.d/55-morrow-fastfetch", old_hook)
         # Manual Fastfetch setup has already installed the profile.
         dest = self.omarchy / "morrow/fastfetch/config.jsonc"
         dest.parent.mkdir(parents=True)

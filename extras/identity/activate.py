@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from workspaces import settings
+from desktop import settings as desktop
 
 HOME = Path.home()
 CONFIG = HOME / ".config/omarchy"
@@ -66,7 +66,7 @@ def shell_settings(config, saved, active):
             config["cloneSourceRestores"].remove(DOCK)
             if NATIVE in config.get("disabledPlugins", []):
                 config["disabledPlugins"].remove(NATIVE)
-        settings.deactivate(config, saved.get("workspaces"))
+        desktop.deactivate(config, saved)
         for key in saved.get("prune", []):
             if config.get(key) == []:
                 del config[key]
@@ -132,18 +132,20 @@ def sync(request=None, remove=False):
     saved = json.loads(SAVED.read_text()) if SAVED.exists() else {}
     if not active and not saved:
         return
-    # Shibumi can be installed after the first activation. Apply its new
-    # widget without capturing the Morrow dock and cursors as defaults.
+    # An upgrade can add shell views without changing the original dock or cursor settings.
     resuming = active and bool(saved)
-    add_widget = (active and saved.get("workspaces") is None
-                  and (CONFIG / "plugins/morrow.workspaces/manifest.json").is_file())
-    if resuming and not add_widget:
-        cursors(saved, True)
-        return
-
+    add_panels = active and "panels" not in saved and (CONFIG / "plugins/morrow.menu/manifest.json").is_file()
+    # Older installations enabled the menu clone without switching its bar widget.
+    link_button = active and "menu" in saved.get("panels", []) and "menuButton" not in saved
     source = shell_source()
     raw = source.read_bytes()
     config = json.loads(raw)
+    if link_button:
+        desktop.link_menu_button(config, saved)
+    if resuming and not add_panels and not (link_button and saved.get("menuButton")):
+        cursors(saved, True)
+        return
+
     if active and not resuming:
         previous = cursor_theme()
         size = os.environ.get("HYPRCURSOR_SIZE") or output("gsettings", "get", SCHEMA, "cursor-size")
@@ -157,11 +159,11 @@ def sync(request=None, remove=False):
             saved["createdShell"] = True
     if not resuming:
         shell_settings(config, saved, active)
-    if add_widget:
-        saved["workspaces"] = settings.activate(config)
+    if add_panels:
+        desktop.activate(config, CONFIG / "plugins", saved)
     if shell_source() != source or source.read_bytes() != raw:
         raise RuntimeError("Shell settings changed during setup. Run setup again.")
-    if active and (not resuming or saved.get("workspaces") is not None):
+    if active:
         write_json(SAVED, saved)
     if config != json.loads(raw) and (active or source == SHELL):
         if (not active and saved.get("createdShell") and not SHELL.is_symlink()
