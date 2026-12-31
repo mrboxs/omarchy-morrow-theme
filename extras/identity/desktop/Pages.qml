@@ -9,7 +9,8 @@ Row {
   spacing: 5
   anchors.horizontalCenter: parent.horizontalCenter
   anchors.bottom: parent.bottom
-  anchors.bottomMargin: 12
+  transformOrigin: Item.Bottom
+  anchors.bottomMargin: 12 * scale
   component Arrow: Text {
     required property int direction
     textFormat: Text.PlainText

@@ -1,12 +1,42 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
-BorderImage {
+Item {
   id: arch
   property bool apps: false
   property string title: ""
-  anchors.fill: parent
-  source: apps ? "apps.png" : "menu.png"
-  border { top: 143; bottom: 54; left: 48; right: 48 }
+  // BorderImage slice sizes are in source pixels. Keep the title and the
+  // artwork in the same coordinates, including on short launcher panels.
+  x: (parent.width - width) / 2
+  y: (parent.height - height) / 2
+  width: parent.width / scale
+  height: parent.height / scale
+
+  // Stretch the two sides independently. A single nine-slice would
+  // flatten the moon when a short screen needs a wider grid of labels.
+  Repeater {
+    model: 2
+    Item {
+      id: half
+      required property int index
+      readonly property int middle: arch.apps ? 323 : 191
+      x: index * width
+      width: arch.width / 2
+      height: arch.height
+      clip: true
+      BorderImage {
+        source: arch.apps ? "apps.png" : "menu.png"
+        x: half.index ? -half.middle : 0
+        width: half.width + half.middle
+        height: half.height
+        border {
+          top: 143; bottom: 54
+          left: half.index ? half.middle + 84 : 48
+          right: half.index ? 48 : half.middle + 84
+        }
+      }
+    }
+  }
   Text {
     y: 76; height: 42
     anchors.horizontalCenter: parent.horizontalCenter

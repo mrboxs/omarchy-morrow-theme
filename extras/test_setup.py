@@ -690,7 +690,17 @@ id: numberMarker
         self.assertEqual(len(list((self.omarchy / "hooks/theme-set.d").glob("*morrow*"))), 6)
         self.assert_provider("morrow.lock")
         self.assertTrue((self.home / ".local/share/icons/Morrow/cursors/zoom-in").exists())
-        dock = self.omarchy / "plugins/morrow.dock"
+        plugins = self.omarchy / "plugins"
+        for name in ("dock", "menu", "osd"):
+            plugin = plugins / ("morrow." + name)
+            entries = json.loads((plugin / "manifest.json").read_bytes())["entryPoints"]
+            for entry in entries.values():
+                self.assertRegex(entry, r"^qml-[a-f0-9]{64}/[^/]+\.qml$")
+                self.assertTrue((plugin / entry).is_file())
+        # The running keepLoaded daemon can still request these after an upgrade.
+        for asset in ("Service.qml", "toast.png", "medal.png"):
+            self.assertTrue((plugins / "morrow.notifications" / asset).is_file())
+        dock, = (plugins / "morrow.dock").glob("qml-*")
         self.assertTrue((dock / "IconTint.qml").is_file())
         for view in ("AppGrid.qml", "DockWindow.qml"):
             self.assertEqual((dock / view).read_text().count("MorrowIcon {"), 2)

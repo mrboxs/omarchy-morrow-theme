@@ -12,6 +12,7 @@
 | Zoom | When an app requests `zoom-in` or `zoom-out`, the gold magnifying glass shows a **+** or **−**. The hotspot sits at the center of the sign. The aliases `zoom_in` and `zoom_out` use the same designs. |
 | Papercraft | Open Apps and compare Files with an app outside the icon set. Files uses the Borrowed Light violet-to-gold gradient. The other icon keeps its shape, shading and transparency under a matching tint. |
 | Moonlit Arch | The launcher shows 15 apps per page. Use **Page Up**, **Page Down**, arrow keys, **Enter** and **Esc**. |
+| Text Size | Change **Text Size** in Omarchy from 9 to 20 px. The menu, launcher, notifications, OSD and lock screen follow the setting. Reset to **12 px** for the original layout. On shorter screens, the launcher leaves room for two lines per label by reducing the icons and spacing. |
 | Luna Lace | Check the notification artwork and action buttons. Change the volume and mute the output. The OSD keeps the previous volume visible. |
 
 ## Install
@@ -62,7 +63,7 @@ Use the [full installer](../../README.md#update) when upgrading from a release t
 
 On a fresh profile without `~/.config/omarchy/shell.json`, the installer starts from Omarchy’s packaged defaults. When you switch away, it removes the generated file only if the restored settings still match those defaults. Your subsequent edits stay in place.
 
-Run the installer again after updating Omarchy or the design assets. If the shell still shows the previous QML version, run `omarchy restart shell` while the screen is unlocked. The installer stops if it encounters an unfamiliar plugin structure, personal files at the install location, or local edits to installed files.
+Run the installer again after updating Omarchy or the design assets. Omarchy keeps the notification service running during plugin updates. If the installer reports updated notifications, run `omarchy restart shell` once while the screen is unlocked. Subsequent **Text Size** changes take effect live. The installer stops if it encounters an unfamiliar plugin structure, personal files at the install location, or local edits to installed files.
 
 When you switch away from Morrow, the hook restores the provider, dock and cursor settings saved in `~/.local/state/omarchy/morrow-identity.json`. The hook restores the previous screensaver link if the launcher still belongs to Morrow. To remove the local plugins, hook, launcher, and generated cursors, run this command from the repository root.
 

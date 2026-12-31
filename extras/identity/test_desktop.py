@@ -1,13 +1,18 @@
 """Check private views and theme boundaries in temporary profiles."""
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import tomllib
 import unittest
 
 from activate import shell_settings
+from apps import build as apps
 from desktop import build, settings
+from install import package_view
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -91,6 +96,20 @@ class Desktop(unittest.TestCase):
 
 
 class Views(unittest.TestCase):
+    def test_updated_import_changes_the_entry_url(self):
+        def entry(label_size):
+            root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+            (root / "manifest.json").write_text('{"entryPoints": {"service": "Dock.qml"}}')
+            (root / "Dock.qml").write_text("AppGrid {}")
+            (root / "AppGrid.qml").write_text(f"Text {{ font.pixelSize: {label_size} }}")
+            package_view(root)
+            path = json.loads((root / "manifest.json").read_text())["entryPoints"]["service"]
+            self.assertTrue((root / path).with_name("AppGrid.qml").is_file())
+            return path
+
+        self.assertEqual(entry("14"), entry("14"))
+        self.assertNotEqual(entry("14"), entry("Style.font.title"))
+
     def test_borrowed_light(self):
         controls = tomllib.loads((ROOT / "shell.controls.toml").read_text())["controls"]
         self.assertEqual((controls["hover-cursor-border-width"], controls["focus-border-width"]), (1, 2))
@@ -105,6 +124,87 @@ class Views(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 build.osd(Path(temp))
             self.assertEqual(file.read_text(), "changed")
+
+    @unittest.skipUnless(shutil.which("quickshell") and build.SHELL.is_dir(), "Needs Omarchy and Quickshell")
+    def test_live_text_size(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for module in ("Commons", "Ui"):
+            (root / module).symlink_to(build.SHELL / module)
+        apps.build(root / "Apps")
+        build.osd(build.clone("osd", root))
+        # Only the Wayland surface needs a stand-in. Exercise the generated
+        # grid, Qt font metrics and Omarchy Style together without a session.
+        grid = build.View(root / "Apps/AppGrid.qml")
+        grid.section("  OverlayWindow {", "    Rectangle {", """  Item {
+    id: panel
+    anchors.fill: parent
+""")
+        grid.save()
+        (root / "shell.qml").write_text("""import QtQuick
+import Quickshell
+import qs.Commons
+import "Apps"
+import "morrow.osd"
+ShellRoot {
+  AppGrid {
+    id: grid
+    filterText: "Scale test"
+    LunaOsd {
+      id: osd
+      osd: ({iconKey: "volume", message: "64%", value: 64, maxValue: 100, opened: false})
+    }
+  }
+  function querySize(item) {
+    if (item.text === grid.filterText) return item.font.pixelSize
+    for (const child of item.children) {
+      const size = querySize(child)
+      if (size) return size
+    }
+    return 0
+  }
+  Component.onCompleted: Qt.callLater(measure)
+  function measure() {
+    for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+      grid.width = w
+      grid.height = h
+      const samples = {}
+      for (const size of [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, "reset"]) {
+        Style.applyShellValues(size === "reset" ? {} : {"font.base-size": size})
+        samples[size] = {
+          card: [grid.cardWidth, grid.cardHeight], grid: [grid.columns, grid.visibleRows],
+          label: grid.labelHeight, icon: grid.iconSize, query: querySize(grid), osd: osd.scale,
+          free: grid.cellHeight - grid.labelHeight - grid.iconSize - grid.cellPadding - grid.labelGap
+        }
+      }
+      console.log("Layout", JSON.stringify({w, h, samples}))
+    }
+    Qt.quit()
+  }
+}
+""")
+        env = dict(HOME=str(root), XDG_RUNTIME_DIR=str(root), PATH=os.environ["PATH"],
+                   QT_QPA_PLATFORM="offscreen")
+        result = subprocess.run(["quickshell", "-n", "-p", root, "--no-color"], env=env,
+                                capture_output=True, text=True, timeout=10)
+        log = result.stdout + result.stderr
+        screens = [json.loads(line.split("qml: Layout ")[1]) for line in log.splitlines() if "qml: Layout " in line]
+        self.assertEqual(len(screens), 2, log)
+        for screen in screens:
+            samples = screen["samples"]
+            self.assertEqual(samples["12"], samples["reset"])
+            self.assertEqual(samples["12"]["card"], [646, 570])
+            self.assertLess(samples["9"]["label"], samples["12"]["label"])
+            self.assertLess(samples["12"]["label"], samples["20"]["label"])
+            for size in range(9, 21):
+                with self.subTest(size=size, height=screen["h"]):
+                    sample = samples[str(size)]
+                    self.assertEqual(sample["grid"], [5, 3])
+                    self.assertLess(sample["card"][0], screen["w"])
+                    self.assertLess(sample["card"][1], screen["h"])
+                    self.assertGreaterEqual(sample["free"], 0)
+                    self.assertGreater(sample["icon"], 0)
+                    self.assertEqual(sample["query"], (15 * size + 6) // 12)
+                    self.assertAlmostEqual(sample["osd"], size / 12)
 
     @unittest.skipUnless(build.SHELL.is_dir(), "Needs the packaged Omarchy Shell")
     def test_native_delivery_and_action_handling(self):

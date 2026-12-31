@@ -47,14 +47,26 @@ def library(target):
 
 
 def apps(target):
-    assets(target, "apps.png", "MoonlitArch.qml", "Pages.qml")
+    assets(target, "apps.png", "ArchLayout.qml", "MoonlitArch.qml", "Pages.qml")
     library(target)
     grid = View(target / "AppGrid.qml")
-    for key, value in dict(maxColumns="5", visibleRows="3", cellWidth="117", cellHeight="110",
-                           iconSize="54", cellPadding="10", contentMargin="28", borderWidth="0",
-                           headerHeight="39", headerSpacing="13", screenMargin="16",
-                           cardHeight="Math.min(panel.height - screenMargin * 2, 570)",
-                           cardWidth="Math.min(panel.width - screenMargin * 2, 646)").items():
+    # Reserve two measured lines for every name. The icons take the space
+    # left in each cell so the last row stays reachable at larger text sizes.
+    grid.change("  readonly property int maxColumns:", """  ArchLayout { id: arch; screenHeight: panel.height }
+  readonly property int footerHeight: Math.round(40 * arch.artScale)
+  readonly property bool compactCells: cellHeight < labelHeight + Style.space(70)
+  readonly property int labelGap: compactCells ? Style.space(2) : Style.spacing.md
+  readonly property int maxColumns:""")
+    for key, value in dict(maxColumns="5", visibleRows="3", columns="maxColumns",
+                           cellWidth="Math.max(1, Math.min(Style.space(117), Math.floor((cardWidth - inset * 2) / columns)))",
+                           cellHeight="Math.max(1, Math.floor((cardHeight - arch.crown - footerHeight - headerHeight - headerSpacing) / visibleRows))",
+                           iconSize="Math.max(1, Math.min(Style.space(54), cellHeight - labelHeight - cellPadding - labelGap))",
+                           cellPadding="Math.round((compactCells ? 5 : 10) * arch.artScale)",
+                           contentMargin="Style.space(28)", borderWidth="0",
+                           headerHeight="arch.searchHeight", headerSpacing="Math.round(13 * arch.artScale)",
+                           screenMargin="Style.space(16)",
+                           cardHeight="Math.min(panel.height - arch.top - arch.bottom, Style.space(570))",
+                           cardWidth="Math.min(panel.width - screenMargin * 2, Style.space(646))").items():
         grid.prop(key, value)
     grid.change("    grid.positionViewAtIndex(root.selectedIndex, GridView.Contain)", """  }
 
@@ -68,12 +80,13 @@ def apps(target):
           } else if (event.key === Qt.Key_Up) {""")
     grid.section("      anchors.centerIn: parent\n      radius: Style.cornerRadius",
                  "      opacity: root.dragging", """      x: Math.max(8, Math.round(parent.width * 0.286 - width / 2))
-      y: Math.max(8, Math.round((parent.height - height) / 2) + (parent.height <= 800 ? 28 : 4))
+      y: arch.position(height)
       color: "transparent"
-      topPadding: 148
-      bottomPadding: 40
-      MoonlitArch { apps: true; title: "Applications" }
+      topPadding: arch.crown
+      bottomPadding: root.footerHeight
+      MoonlitArch { scale: arch.artScale; apps: true; title: "Applications" }
       Pages {
+        scale: arch.artScale
         current: root.page
         count: Math.ceil(root.apps.length / root.perPage)
         onStep: delta => root.turn(delta)
@@ -88,7 +101,7 @@ def apps(target):
               text: "No matches"
               visible: root.apps.length === 0
               color: Commons.Color.menu.text
-              font.pixelSize: 18
+              font.pixelSize: Style.fontPx(18 / 12)
             }""")
     grid.section("            // Mouse wheels", "            delegate: Item {", """            WheelHandler {
               acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -109,9 +122,9 @@ def apps(target):
     grid.section("              // The selection marks", "              Text {\n                id: label", """              Rectangle {
                 anchors.centerIn: parent
                 z: -1
-                width: parent.width - 12
-                height: parent.height - 6
-                radius: 8
+                width: parent.width - Style.space(12)
+                height: parent.height - Style.space(6)
+                radius: Style.space(8)
                 visible: cell.selected
                 color: Commons.Color.menu.selectedBackground
                 border.color: "#B69572"
@@ -128,15 +141,20 @@ def apps(target):
 
 """)
     grid.section("              // The focused app reveals", "              HoverHandler {", "")
+    grid.change("anchors.top: icon.bottom\n                anchors.topMargin: Style.spacing.md",
+                "anchors.top: icon.bottom\n                anchors.topMargin: root.labelGap")
+    grid.change("(root.cellGutter + Style.spacing.md) * 2", "Style.space(root.compactCells ? 12 : 20)")
     grid.change("                maximumLineCount: 2", """                maximumLineCount: 2
                 font.bold: cell.selected""")
+    grid.change("    id: labelMetrics\n    font.family: Style.font.menuFamily\n    font.pixelSize: Style.font.body",
+                "    id: labelMetrics\n    font.family: Style.font.menuFamily\n    font.pixelSize: Style.font.title")
     grid.change("                font.pixelSize: Style.font.body\n                horizontalAlignment: Text.AlignHCenter",
-                "                font.pixelSize: 14\n                horizontalAlignment: Text.AlignHCenter")
+                "                font.pixelSize: labelMetrics.font.pixelSize\n                horizontalAlignment: Text.AlignHCenter")
     grid.save()
 
 
 def menu(target):
-    assets(target, "menu.png", "MoonlitArch.qml")
+    assets(target, "menu.png", "ArchLayout.qml", "MoonlitArch.qml")
     shutil.copy2(HERE.parent / "apps/MorrowSearch.qml", target)
     library(target)
     # Keep Omarchy's IME forwarding and dmenu behaviour. In regular search,
@@ -161,16 +179,29 @@ def menu(target):
           } else if (event.key === Qt.Key_Delete) {""")
     view.prop("appLibrary", "AppLibrary { shell: root.shell }")
     view.prop("fontFamily", '"Liberation Sans"')
-    for key, value in dict(contentMargin="25", headerHeight="39", contentSpacing="10",
-                           baseRowHeight="37", rowSpacing="4", cornerRadius="5").items():
+    view.change("  property int contentMargin:", """  ArchLayout { id: arch; screenHeight: panel.height }
+  readonly property int footerHeight: Math.round(31 * arch.artScale)
+  property int contentMargin:""")
+    for key, value in dict(contentMargin="Math.round(25 * arch.artScale)", headerHeight="arch.searchHeight",
+                           contentSpacing="Style.space(10)", baseRowHeight="Style.space(37)",
+                           rowSpacing="Style.space(4)", cornerRadius="Style.space(5)").items():
         view.prop(key, value)
-    view.change("Style.space(520) : Style.space(300)", "520 : 382")
+    view.change("Style.space(520) : Style.space(300)",
+                "Style.space(520) : Math.round(382 * arch.artScale)")
     view.change(": Math.min(contentMargin * 2 + headerHeight + contentSpacing + visibleRowsHeight,",
-                ": Math.min(148 + 31 + headerHeight + contentSpacing + visibleRowsHeight,")
-    view.change("- root.contentMargin * 2 - root.headerHeight",
-                "- (root.dmenuActive ? root.contentMargin * 2 : 179) - root.headerHeight")
-    view.change("Math.round((height - root.cardHeight) / 2))",
-                "Math.min(height - root.cardHeight - 8, Math.round((height - root.cardHeight) / 2) + (height <= 800 ? 28 : 4)))")
+                ": Math.min(arch.crown + footerHeight + headerHeight + contentSpacing + visibleRowsHeight,")
+    view.change("    var available = panel.height - top - Style.gapsOut - root.contentMargin * 2 - root.headerHeight - root.contentSpacing",
+                """    var available = panel.height - root.headerHeight - root.contentSpacing
+    if (root.dmenuActive) available -= top + Style.gapsOut + root.contentMargin * 2
+    else available -= Math.max(arch.top, top) + arch.bottom + arch.crown + root.footerHeight""")
+    view.change("    readonly property int centeredTop: Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))",
+                """    readonly property int centeredTop: root.dmenuActive
+        ? Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
+        : arch.position(root.cardHeight)
+    Connections {
+      target: Style
+      function onFontScaleChanged() { panel.cardTop = -1; panel.maxRowsHeight = -1 }
+    }""")
     view.change("      color: root.scrim", '      color: "transparent"')
     view.section("      anchors.horizontalCenter: parent.horizontalCenter\n      y: panel.effectiveCardTop",
                  "      MouseArea {", """      x: Math.max(8, Math.round(parent.width * 0.286 - width / 2))
@@ -178,9 +209,10 @@ def menu(target):
       color: root.dmenuActive ? root.background : "transparent"
       borderSpec: root.dmenuActive ? root.borderSpec : Border.none()
       padding: root.contentMargin
-      topPadding: root.dmenuActive ? padding : 148
-      bottomPadding: root.dmenuActive ? padding : 31
+      topPadding: root.dmenuActive ? padding : arch.crown
+      bottomPadding: root.dmenuActive ? padding : root.footerHeight
       MoonlitArch {
+        scale: arch.artScale
         visible: !root.dmenuActive
         title: root.activeMenu === "root" ? "Omarchy" : (root.item(root.activeMenu)?.label || "Omarchy")
       }
@@ -196,7 +228,7 @@ def menu(target):
           PanelActionButton {
             id: backButton""")
     view.change("anchors.leftMargin: backButton.visible ? Style.spacing.sm : 0",
-                "anchors.leftMargin: backButton.visible ? Style.spacing.sm : root.dmenuActive ? 0 : 39\n            anchors.rightMargin: root.dmenuActive ? 0 : 54")
+                "anchors.leftMargin: backButton.visible ? Style.spacing.sm : root.dmenuActive ? 0 : Style.space(39)\n            anchors.rightMargin: root.dmenuActive ? 0 : Style.space(54)")
     view.change(' : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…")',
                 ' : "Search menu…"')
     view.change("              borderSpec: row.hasCursor ? root.selectedBorderSpec : Border.none()", """              border.color: "#B69572"
@@ -235,7 +267,7 @@ def osd(target):
       osd: root
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
-      anchors.bottomMargin: 67
+      anchors.bottomMargin: Style.space(67)
     }
 
     BorderSurface {
@@ -250,50 +282,70 @@ def notifications(target):
     service.change("defaultBarSize), Style.gapsOut)", "defaultBarSize), Math.max(5, Style.gapsOut))")
     service.change("deckGap: Style.space(11)", "deckGap: gap")
     service.change("              baseWidth: service.notificationWidth",
-                   "              baseWidth: !sole && surface.screen.width <= 1440 ? 328 : 380")
+                   """              // Keep a stack to the right of the couple on A Single Shadow.
+              baseWidth: sole ? service.notificationWidth
+                  : Math.min(service.notificationWidth, Math.round(surface.screen.width * 0.24))""")
+    # A new font changes the width and the wrapped height together. Reporting
+    # each partial size synchronously can re-enter the deck's layout binding.
+    report = "if (surface.showingNotifications) service.noteSize(model.key, targetWidth, targetHeight)"
+    service.change("onTargetWidthChanged: " + report + "\n              onTargetHeightChanged: " + report,
+                   """Timer {
+                id: measureTimer
+                interval: 0
+                onTriggered: if (surface.showingNotifications)
+                    service.noteSize(toastCard.model.key, toastCard.targetWidth, toastCard.targetHeight)
+              }
+              onTargetWidthChanged: measureTimer.restart()
+              onTargetHeightChanged: measureTimer.restart()""")
     service.save()
     toast = View(target / "Toast.qml")
     toast.change("readonly property bool dynamicWidth: !hasBody && allDeeds.length === 0",
                  "readonly property bool dynamicWidth: false")
-    toast.change("hasBody ? Style.space(10) : Style.space(7)", "17")
+    toast.change("hasBody ? Style.space(10) : Style.space(7)", """Style.space(17)
+  // Narrow stacks reserve room for the text before enlarging the frame.
+  readonly property real frameScale: Math.min(Style.fontScale, baseWidth / 328)""")
     toast.section("    radius: Style.cornerRadius\n    color: Commons.Color.notifications.background",
                   "\n  }", """    color: "transparent"
-    leftPadding: 10
-    rightPadding: 10
-    topPadding: 4
+    leftPadding: Math.round(10 * card.frameScale)
+    rightPadding: leftPadding
+    topPadding: Style.space(4)
     BorderImage {
-      anchors.fill: parent
+      anchors.centerIn: parent
+      scale: card.frameScale
+      width: parent.width / scale
+      height: parent.height / scale
       source: "toast.png"
       border { left: 36; right: 36; top: 23; bottom: 26 }
     }""")
     toast.change("plate.borderTop + plate.borderBottom", "plate.contentTopInset + plate.contentBottomInset")
-    toast.change("readonly property real slot: Style.space(40)", "readonly property real slot: 40")
+    toast.change("readonly property real slot: Style.space(40)",
+                 "readonly property real slot: Math.round(40 * card.frameScale)")
     toast.change("        Rectangle {\n          anchors.fill: parent\n          visible: thumb.lettered", """        Image {
           anchors.centerIn: parent
-          width: 56; height: 56
+          width: Math.round(56 * card.frameScale); height: width
           source: "medal.png"
           visible: !thumb.compact && thumb.width > 0
         }
         Rectangle {
           anchors.centerIn: parent
-          width: 26; height: 26
+          width: Math.round(26 * card.frameScale); height: width
           color: "transparent"
           visible: thumb.lettered""")
     toast.change("          radius: Style.cornerRadius\n          color: Style.normalFillFor(Commons.Color.notifications.text, card.accentColor, Commons.Color.urgent)", "")
     toast.change("        Image {\n          id: picture\n          anchors.fill: parent", """        Image {
           id: picture
           anchors.centerIn: parent
-          width: 26; height: 26""")
+          width: Math.round(26 * card.frameScale); height: width""")
     toast.change("            color: Commons.Color.notifications.text\n            font.family: \"Liberation Sans\"\n            font.pixelSize: Style.font.title\n            font.bold: true", """            color: card.critical ? "#FFB1BF" : "#FFF0CF"
             font.family: "Liberation Serif"
             font.italic: true
-            font.pixelSize: 22""")
+            font.pixelSize: Style.fontPx(22 / 12)""")
     toast.change("          color: card.bodyColor", "          color: Commons.Color.notifications.text")
     toast.change("readonly property real segmentHeight: Style.spacing.controlHeight + Style.space(6)",
-                 "readonly property real segmentHeight: 31")
-    toast.change("                bottomMargin: plate.borderBottom }", "                bottomMargin: plate.borderBottom + 6 }")
+                 "readonly property real segmentHeight: Style.space(31)")
+    toast.change("                bottomMargin: plate.borderBottom }", "                bottomMargin: plate.borderBottom + Style.space(6) }")
     toast.change("leftMargin: plate.borderLeft; rightMargin: plate.borderRight\n                bottomMargin:",
-                 "leftMargin: 24; rightMargin: 24\n                bottomMargin:")
+                 "leftMargin: Math.round(24 * card.frameScale); rightMargin: Math.round(24 * card.frameScale)\n                bottomMargin:")
     toast.save()
 
 

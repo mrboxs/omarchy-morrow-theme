@@ -39,9 +39,12 @@ change("passwordDotFontSize: Math.round(Style.font.heading * 1.33)", "passwordDo
 change("passwordDotLetterSpacing: Math.round(Style.font.heading * 0.19)", "passwordDotLetterSpacing: 6")
 change("      anchors.centerIn: parent\n      color: Commons.Color.lock.background", """      anchors.horizontalCenter: parent.horizontalCenter
       y: Math.round(parent.height * 920 / 1080 - height / 2)
-      scale: Math.min(parent.width / 608, Math.max(0.78, dial.unit))
+      scale: Math.min(parent.width / 608, Math.max(0.78, dial.unit) * Style.fontScale)
       color: "#E3181326" """.rstrip())
 change("radius: Style.cornerRadius", "radius: height / 2")
+change("anchors.top: inputField.bottom\n      anchors.topMargin: 18",
+       """anchors.top: inputField.bottom
+      anchors.topMargin: Math.round(inputField.height * (inputField.scale - 1) / 2 + Style.space(18))""")
 change("      TextInput {", """      Image {
         anchors.left: parent.left
         anchors.leftMargin: 24

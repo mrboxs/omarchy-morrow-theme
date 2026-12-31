@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import qs.Commons
 
 // Hall and all clock coordinates share the same 1920 x 1080 stage.
 // Cropping only the sides keeps the moon on its axis at 16:10 as well.
@@ -28,6 +29,9 @@ Item {
     Item {
       x: 970
       y: 296
+      // Scale about the moon, leaving the painted hall and couple in place.
+      transformOrigin: Item.TopLeft
+      scale: Style.fontScale
       Repeater {
         model: 2
         Text {

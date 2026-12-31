@@ -68,9 +68,28 @@ def check_paths(screensaver_only=False, removing=False):
             sys.exit(f"Preserving existing path: {path}")
 
 
+def package_view(folder):
+    # Qt caches imported types by URL, even after a plugin rescan. Give a
+    # changed build fresh URLs for the entry points and their local imports.
+    manifest = folder / "manifest.json"
+    data = json.loads(manifest.read_bytes())
+    # Omarchy keeps the notification daemon alive across reloads. Its
+    # existing Toast instances still resolve artwork next to Service.qml.
+    if data.get("keepLoaded") and "service" in data["entryPoints"]:
+        return
+    runtime = folder / ("qml-" + digest(folder))
+    runtime.mkdir()
+    for path in list(folder.iterdir()):
+        if path not in (manifest, runtime):
+            path.rename(runtime / path.name)
+    for kind, entry in data["entryPoints"].items():
+        data["entryPoints"][kind] = f"{runtime.name}/{entry}"
+    manifest.write_text(json.dumps(data, indent=2) + "\n")
+
+
 def stage(tmp, static):
     # Build and validate the whole set before touching the running desktop.
-    dirs = [PRIVATE, CURSOR, DOCK]
+    dirs = [PRIVATE, CURSOR, DOCK, *PANELS]
     common = tmp / PRIVATE.name
     common.mkdir()
     for name in (HOOK, "activate.py", "default.theme"):
@@ -79,12 +98,11 @@ def stage(tmp, static):
     (common / "desktop").mkdir()
     shutil.copy2(SOURCE / "desktop/settings.py", common / "desktop")
     run(sys.executable, SOURCE / "desktop/build.py", "plugins", tmp)
-    for path in PANELS:
-        run("omarchy", "plugin", "validate", tmp / path.name)
-        dirs.append(path)
-    run(sys.executable, SOURCE / "cursors/build.py", tmp, *(["--static"] if static else []))
     run(sys.executable, SOURCE / "apps/build.py", tmp / DOCK.name)
-    run("omarchy", "plugin", "validate", tmp / DOCK.name)
+    for path in (DOCK, *PANELS):
+        package_view(tmp / path.name)
+        run("omarchy", "plugin", "validate", tmp / path.name)
+    run(sys.executable, SOURCE / "cursors/build.py", tmp, *(["--static"] if static else []))
     for path in dirs:
         source = tmp / path.name
         (source / MARKER).write_text(digest(source))
@@ -135,6 +153,10 @@ def install(static):
         tmp = Path(scratch)
         dirs = stage(tmp, static)
         check_paths()
+        notices = PLUGINS / "morrow.notifications" / MARKER
+        update_notices = (notices.is_file() and SAVED.is_file()
+                          and "notifications" in json.loads(SAVED.read_bytes()).get("panels", [])
+                          and notices.read_bytes() != (tmp / "morrow.notifications" / MARKER).read_bytes())
         # Use the verified predecessor's layout code before replacing it.
         if (PRIVATE / "workspaces/settings.py").is_file() and SAVED.exists():
             run(sys.executable, "-B", SOURCE / "legacy_bar.py", "--release-layout")
@@ -157,6 +179,8 @@ def install(static):
         sys.exit("Omarchy could not discover the new plugins.")
     run(sys.executable, "-B", PRIVATE / "activate.py")
     print("Desktop Identity installed. It follows the active Omarchy theme.")
+    if update_notices:
+        print("To load the updated notifications, run 'omarchy restart shell' once while unlocked.")
 
 
 def remove():

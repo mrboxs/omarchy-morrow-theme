@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Commons
 
 Item {
   id: card
@@ -13,6 +14,9 @@ Item {
     brightness: "Brightness", mute: "Muted", headphones: "Headphones", volume: "Volume" })[art]
   width: mic ? 228 : 362
   height: mic ? 70 : 78
+  // The label, level and star all share the coordinates of the artwork.
+  transformOrigin: Item.Bottom
+  scale: Math.min(Style.fontScale, Math.max(1, parent.width - 16) / width)
   Image { anchors.fill: parent; source: card.art + ".png" }
   Text {
     x: 78; y: card.mic ? 24 : 18
