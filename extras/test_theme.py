@@ -52,15 +52,37 @@ class BaseTheme(unittest.TestCase):
         self.assertEqual((len(rules), len(semantic)), (19, 26))
         self.assertTrue(standard["semanticHighlighting"])
         self.assertEqual(sum(len(r["scope"]) for r in rules), 46)
-        # Frozen from the approved syntax reference, independent of UI colors.
-        reference = json.dumps([rules, semantic], sort_keys=True).encode()
-        self.assertEqual(hashlib.sha256(reference).hexdigest(),
-                         "a20f75c5e2811a38681d05415ece3d8078222b78ed1dd4a9e70b8bac644aa58f")
+        self.assertEqual(sum(r["settings"].get("fontStyle") == "bold" for r in rules), 6)
+        self.assertEqual({k for k, v in semantic.items() if isinstance(v, dict) and v.get("bold")}, {
+            "function", "function.defaultLibrary", "method", "class", "interface", "enum", "type",
+            "typeParameter", "struct", "namespace", "macro", "operator", "keyword",
+        })
+
+        # Boxsmarchy's One Dark rules (dbaf4aa), with each RGB replaced by its
+        # palette role. Freeze scopes, order, roles and styles independently of HEX.
+        palette = tomllib.loads((ROOT / "colors.toml").read_text())
+        roles = ("red", "green", "yellow", "blue", "magenta", "cyan", "orange", "muted", "foreground")
+        normalized = json.dumps([rules, semantic], sort_keys=True)
+        for role in roles:
+            self.assertIn(palette[role], normalized, role)
+            normalized = normalized.replace(palette[role], role)
+        self.assertNotIn("#", normalized)
+        self.assertEqual(hashlib.sha256(normalized.encode()).hexdigest(),
+                         "f7b057ba926679a0dc134731f0d9c5c44419e52aee9ea5e0986f8953adc9cfc6")
+        ui = standard["colors"]
+        self.assertEqual(ui["editor.foreground"], palette["foreground"])
+        self.assertEqual(ui["editor.selectionForeground"], palette["light_foreground"])
+        for level, role in enumerate(("yellow", "magenta", "cyan"), 1):
+            self.assertEqual(ui[f"editorBracketHighlight.foreground{level}"], palette[role])
+        self.assertEqual(ui["editorBracketHighlight.unexpectedBracket.foreground"], palette["red"])
+        for surface in ("editor.background", "editor.lineHighlightBackground", "editor.selectionBackground"):
+            for role in roles:
+                self.assertGreaterEqual(contrast(palette[role], ui[surface]), 4.5, (surface, role))
+
         self.assertEqual(variant["name"], "Morrow Luna Lace · One Dark")
         self.assertEqual(variant["semanticTokenColors"], semantic)
         self.assertEqual(variant["colors"], standard["colors"])
-        self.assertEqual(standard["colors"]["editor.foreground"], "#E0DBCB")
-        self.assertEqual(standard["colors"]["tab.activeForeground"], "#FFE2A7")
+        self.assertEqual(ui["tab.activeForeground"], palette["accent"])
         extra = []
         for old, new in zip(rules, variant["tokenColors"], strict=True):
             self.assertEqual(old["settings"], new["settings"])

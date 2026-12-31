@@ -2,7 +2,7 @@
 
 *The day we left unwritten.*
 
-> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers), [desktop identity](extras/identity/README.md) and Luna Lace for [desktop motion](extras/motion/README.md), [development tools](extras/terminal/README.md) and [applications](extras/applications/README.md). The desktop gallery, theme picker screenshot and [compatibility report](COMPATIBILITY.md) still show the Aurelorn starting point.
+> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers), [desktop identity](extras/identity/README.md) and Luna Lace for [desktop motion](extras/motion/README.md), [development tools](extras/terminal/README.md) and [applications](extras/applications/README.md). The desktop gallery and theme picker screenshot still show Aurelorn.
 
 <p align="center">
   <img src="assets/brand/morrow-storybook.png" width="100%" alt="Morrow · The Third Turn framed by Luna Lace">
@@ -74,6 +74,8 @@ These Aurelorn reference screenshots use sample data. Select any image to open i
 
 Foot and Ghostty use `bright_foreground` for both the cursor and ANSI 15, so bright white renders gold. Ordinary text and ANSI 7 stay pearl. Terminal selections use dark text on lavender. Neovim uses `#2F1C57` for Visual mode and `#3D3352` for completion. VS Code uses `#33264B` for selected code.
 
+[Neovim](extras/terminal/README.md) and [VS Code](extras/README.md#vs-code) use One Dark’s token groups and font styles with Morrow’s palette. Functions are bold blue, keywords are bold amethyst and comments are italic.
+
 ## Custom cursors
 
 <img src="assets/cursors/Morrow-Cursors.svg" width="100%" alt="Morrow’s 28 cursors for pointing, selection, navigation, drag and drop, moving and resizing.">
@@ -134,7 +136,7 @@ If Morrow is active, the [uninstaller](uninstall) restores the previous theme or
 
 ## Compatibility
 
-The [compatibility report](COMPATIBILITY.md) covers Omarchy 4.6.3-1, Hyprland 0.57.2, display scaling, terminal contrast and performance. If setup reports a conflict, save your edits and follow the [recovery steps](COMPATIBILITY.md#switching-and-recovery) before retrying.
+The [compatibility report](COMPATIBILITY.md) covers installation, upgrades and removal on Omarchy 4.6.3-1 with Hyprland 0.57.2, including coexistence with Aurelorn. See the [application test results](COMPATIBILITY.md#applications) for limits on Spotify and Discord. If setup reports a conflict, save your edits and follow the [recovery steps](COMPATIBILITY.md#switching-and-recovery) before retrying.
 
 ## Credits and license
 

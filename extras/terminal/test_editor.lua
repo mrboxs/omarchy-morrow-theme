@@ -48,11 +48,16 @@ local function check(group, key)
   assert(actual.fg == tonumber(expected.foreground:sub(2), 16), group)
   assert(actual.bold == expected.bold and actual.italic == expected.italic, group)
 end
--- Independently exported from the 91 approved AURELORN highlights.
+-- One Dark roles rendered with Morrow's nine syntax colors.
+local palette = {}
+for _, key in ipairs({ "red", "green", "yellow", "blue", "magenta", "cyan", "orange", "muted", "fg" }) do
+  palette[colors[key]] = true
+end
 local groups, semantic = 0, 0
 for _, row in ipairs(fn.readfile(dir .. "/highlights.csv")) do
   local name, key, hex, bold, italic = row:match("^([^,]+),([^,]*),#(%x+),(%l+),(%l+)")
   if name then
+    assert(palette["#" .. hex], name .. " uses a color outside Morrow")
     local actual = hl(name)
     assert(actual.fg == tonumber(hex, 16), name)
     assert((actual.bold or false) == (bold == "true"), name)
@@ -67,7 +72,7 @@ end
 assert(groups == 91 and semantic == 26 and vim.tbl_count(tokens) == 26)
 for lang, text in pairs({
   lua = "local function windowColor(win) return win.active and 'a' or 'b' end",
-  tsx = "function windowColor(win: WindowState) { return win.active ? 'a' : <Halo><span/></Halo> }",
+  tsx = "function windowColor(win: WindowState) { return win.active ? 'a' : <Halo><span title='b'/></Halo> }",
   typescript = "function windowColor(win: WindowState): string { return win.active ? 'a' : 'b' }",
 }) do
   local tree = vim.treesitter.get_string_parser(text, lang):parse()[1]
@@ -77,7 +82,13 @@ for lang, text in pairs({
     captures[vim.treesitter.get_node_text(node, text)] = "@" .. query.captures[id]
   end
   if lang == "tsx" then
-    assert(hl(captures.Halo .. ".tsx").bold and not hl(captures.span .. ".tsx").bold)
+    for _, tag in ipairs({ "Halo", "span" }) do
+      local actual = hl(captures[tag] .. ".tsx")
+      assert(actual.bold and actual.fg == hl("Tag").fg, tag)
+    end
+    local attribute = hl(captures.title .. ".tsx")
+    assert(attribute.fg == hl("Constant").fg and not attribute.bold and not attribute.italic)
+    assert(hl(captures["<"] .. ".tsx").fg == hl("Delimiter").fg)
   end
   check(captures.windowColor, "function")
   check(captures.active, "property")
@@ -89,17 +100,18 @@ for lang, text in pairs({
     check(group .. "." .. lang, key)
   end
 end
-assert(hl("Normal").bg == nil and hl("Normal").fg == 0xE0DBCB)
-assert(hl("NormalNC").fg == 0xE0DBCB)
+assert(hl("Normal").bg == nil and hl("Normal").fg == 0xEDE6F2)
+assert(hl("NormalNC").fg == hl("Normal").fg)
 assert(hl("Cursor").bg == 0xFFE2A7 and hl("Cursor").fg == 0x1F1A2F)
 assert(hl("CursorLine").bg == 0x2C223E)
 assert(hl("Visual").bg == 0x2F1C57 and not hl("Visual").fg)
 assert(hl("VisualNOS").bg == 0x403454)
 assert(hl("PmenuMatchSel").bg == 0x3D3352 and hl("PmenuMatchSel").fg == 0xFFE2A7)
 assert(hl("BlinkCmpMenuSelection").bg == 0x3D3352 and hl("BlinkCmpLabelMatch").fg == 0xFFE2A7)
-assert(hl("@tag.delimiter.tsx").fg == 0x5E7C8E)
-assert(hl("@tag.builtin").fg == 0x72B4A8 and not hl("@tag.builtin").bold)
-assert(hl("@punctuation.bracket").fg == 0xE0DBCB)
+assert(hl("@tag.delimiter.tsx").fg == hl("Normal").fg)
+assert(hl("@tag.builtin").fg == 0xEF8D9F and hl("@tag.builtin").bold)
+assert(hl("@punctuation.bracket").fg == hl("Normal").fg)
+assert(hl("@lsp.type.builtinType").fg == 0xF3A77D and hl("@lsp.type.builtinType").bold)
 assert(hl("DiagnosticUnderlineError").underline and not hl("DiagnosticUnderlineError").fg)
 
 assert(hl("TabLineSel").fg == 0xFFE2A7 and hl("FloatBorder").fg == 0xBF9BFF)

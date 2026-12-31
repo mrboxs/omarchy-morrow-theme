@@ -1,96 +1,85 @@
-# Aurelorn compatibility
+# Morrow compatibility
 
-[Installation](README.md#install) · [Integrations](README.md#setup-guides) · [Uninstall](README.md#uninstall)
+[Install](README.md#install) · [Update](README.md#update) · [Switching and recovery](#switching-and-recovery) · [Run the checks](#run-the-checks)
 
-Tested on 28 December 2026 with Omarchy 4.6.3-1, Hyprland 0.57.2 and the Lua configuration. The complete installer used a local Git clone. The earlier base theme test used the public GitHub checkout at `30bd22a`.
+**Tested 31 December 2026 and 1 January 2027.** Removing Morrow [`3f9a899`](https://github.com/mrboxs/omarchy-morrow-theme/commit/3f9a89908c389ff74e9cbbeebae422b179b11c0b) restored the previous desktop in all three profiles. The Nord profile retained a copy of Morrow’s VS Code palette after removal. Signed-in Spotify and Discord sessions still need testing.
 
-## Installation and updates
+## Installation and removal
 
-### Complete installation
+All three profiles ran **Omarchy 4.6.3-1** with **Hyprland 0.57.2-12.1** (Lua), Omarchy Shell on Quickshell 0.3.2.r7.g2b4501a-15, Qt 6.12.1 and OWE 0.2.20-2. Each used a virtual 1366 × 768 output at 1× inside Sway. Bubblewrap isolated the home directory, XDG paths, processes, D-Bus, Wayland sockets and network. The installer used live desktop IPC.
 
-Starting with Gruvbox in an isolated Omarchy desktop, we ran [install](install) twice from a clean clone in the themes directory. Aurelorn selected **The Dusk Gate**, installed the hooks and enabled its lock plugin. The checkout stayed clean, the Zsh profile had a single startup block and the lock service reported `passwordPam`.
+On Nord, a clean clone supplied both `./install` and `./uninstall`. The two upgrade runs started with [`4d09449`](https://github.com/mrboxs/omarchy-morrow-theme/commit/4d0944909c97f189ec41bb6fb12dc057a4978ac4), ran `./install` twice from `3f9a899`, switched to the original theme and back, then ran `./uninstall` with Morrow active. All three runs used read-only copies without access to the design folder. Every install and removal command exited with status 0.
 
-[Uninstall](uninstall) restored Gruvbox and the native lock plugin. The shell settings matched the original JSON. The Zsh, tmux, Fastfetch, GTK 3 and Hyprland files matched their original bytes. No Aurelorn files, broken configuration links or Hyprland errors remained in the test profile. A second run from a separate source directory kept that checkout intact.
+| Starting profile | Wallpaper in Morrow | Registered plugins before → during → after | Restored after removal and Hyprland reload |
+| --- | --- | --- | --- |
+| Nord, clean install | *A Single Shadow* | 44 → 49 → 44 | *City View*, Nord settings and `omarchy.lock` |
+| Ethereal, upgrade | *The Third Turn* from the theme | 44 → 49 → 44 | *Meadow*, Ethereal settings and `omarchy.lock` |
+| Aurelorn, upgrade | A personal copy of *Give Her Wings* | 46 → 51 → 46 | *Gold Leaf*, Aurelorn settings and `aurelorn.lock` |
 
-Run `python3 -B extras/test_setup.py -v` on Omarchy to exercise the component installers in temporary home directories. The tests replace desktop IPC commands so they can also simulate a locked session, modified files and a failed lock activation.
+**Desktop state.** All 257 distributed files matched `3f9a899` by SHA-256. Morrow enabled its dock, menu, notifications, on-screen display and lock providers. The enabled plugin count stayed at 38. Removal cleared Morrow’s six theme-switch hooks and five post-boot hooks. The plugin registry, hooks and Shell settings matched each starting profile.
 
-### Omarchy's built-in theme commands
+**Wallpaper selection.** The two upgrade profiles used different images named `07-the-third-turn.webp`. In the Aurelorn profile, a second personal image sorted ahead of the selected one. The saved path, file hash and pixels below the bar confirmed the correct choice after upgrade, reinstall and switching back. Both personal images survived removal. In the Ethereal profile, the Shell displayed the correct still even when OWE reported `media_ready=false`.
 
-A fresh HTTPS install selected `aurelorn`, displayed **The Dusk Gate** first and registered the preview in Omarchy’s theme picker. The Git pack was 55.71 MiB. The checkout contained all nine 3840 × 2160 wallpapers and the intro, with no dependency on a separate design directory.
+**Personal changes.** Each upgrade profile received ten edits in stages before the upgrade, reinstall, switch and removal. All ten survived across eight files covering Zsh, tmux, GTK 3 and 4, Hyprland, Vesktop, an Obsidian snippet and a Markdown note. Permissions, the Zsh symlink and the 13 px window gap survived removal and reload.
 
-| Action | Observed behavior |
-| --- | --- |
-| Reinstall from the same URL | Omarchy replaced the checkout, including a test file inside it. Personal files in the separate wallpaper and template directories survived. A saved wallpaper selection took precedence. |
-| Update a previous checkout | `omarchy theme update` pulled the next revision. An unrelated palette edit and an untracked file survived. `omarchy theme refresh` applied the edited palette. |
-| Update with a conflicting file | Git stopped before overwriting the local file. Move or commit the conflicting work before retrying. |
+**Aurelorn coexistence.** Morrow’s initial import `e6e4044` matched the Git tree of [Aurelorn `3f63094`](https://github.com/mrboxs/omarchy-aurelorn-theme/commit/3f63094a7c5cb60f40bfe555c4a732e4c97a85f4). All 230 Aurelorn distribution files matched at all 11 checkpoints. Its cursor, Fastfetch profile, dock and lock returned both on switching to Aurelorn and on removing Morrow.
 
-`omarchy theme update` visits each installed theme with a Git directory. It skips symlinks and linked worktrees. Check the output for each theme. After updating Aurelorn, [rerun setup](README.md#update) to refresh the integrations.
+**What remained.** VS Code’s selected theme returned to Nord, but Omarchy’s shared `local.omarchy-theme` extension remained registered with the Morrow Luna Lace palette. The offline session could not fetch Nord from the Marketplace. Ethereal and Aurelorn recovered their original local palettes. Omarchy also retained wallpaper history and updated session data.
 
 ## Desktop and displays
 
-Hyprland and Omarchy Shell ran inside a separate Wayland session with a temporary home, private process namespace and isolated D-Bus. These were virtual outputs. The display checks covered the bar, menu, dock and High Gate screensaver. The two-output check covered background, bar, dock and screensaver placement on both screens.
+Earlier component checks used isolated Wayland sessions. The desktop checks for [`894ba47`](https://github.com/mrboxs/omarchy-morrow-theme/commit/894ba47a51aa2ce75a75af5d0b5d113f1a8ffff0) and [motion checks](extras/motion/README.md#desktop-checks) for `3f9a899` covered 1366 × 768 and 1920 × 1080 at 1×. The identity checks for [`19fb324`](https://github.com/mrboxs/omarchy-morrow-theme/commit/19fb32433144815e3ae20d67cc8a88d66f8ee344) used 1440 × 900.
 
-| Output | Scale | Logical size |
-| --- | --- | --- |
-| 1366 × 768 | 100% | 1366 × 768 |
-| 1920 × 1080 | 100% | 1920 × 1080 |
-| 2560 × 1440 | 100% and 125% | 2560 × 1440 and 2048 × 1152 |
-| 3840 × 2160 | 150% and 200% | 2560 × 1440 and 1920 × 1080 |
-| 3440 × 1440 | 100% | 3440 × 1440 |
-| 1920 × 1080 plus 2560 × 1440 | 100% plus 125% | 1920 × 1080 plus 2048 × 1152 |
-
-The active border used Antique Gold and the inactive border used Muted Teal. The menu and a notification with a custom icon rendered in the running shell. All nine wallpapers cycled back to the starting image. OWE played the four-second intro and returned to the still image.
-
-### Terminal contrast
-
-The lowest measured contrast for Warm Ivory was **9.58:1**. The test sampled the central area of an empty Foot window over every wallpaper at 1366 × 768 and 3840 × 2160. Each row gives the lowest ratio between the specified text color and the brightest sampled background pixel across nine scenes. The calculation uses relative luminance in sRGB and excludes antialiasing at glyph edges.
-
-| Foot background | Warm Ivory | Antique Gold | Comments | Burnt Copper |
-| --- | ---: | ---: | ---: | ---: |
-| 94% opacity, blur off | 11.55:1 | 6.60:1 | 4.93:1 | 4.47:1 |
-| 80% opacity, blur on | 9.58:1 | 5.48:1 | 4.09:1 | 3.71:1 |
-
-At 80% opacity the lowest contrast occurred over **Path of Roots** at 4K. Small comments and Burnt Copper text can be harder to read in bright areas. For small orange text, use `bright_orange` or choose an opaque window. The default palette is unchanged.
-
-## Integrations
-
-| Area | What was exercised |
+| Area | Observed behavior |
 | --- | --- |
-| [Desktop Identity](extras/identity/README.md) | Xcursor and Hyprcursor loaded 28 designs, 136 aliases and the blank cursor at 24, 32 and 48 px. All 1,131 frames matched across loaders, including hotspots and timing. All 182 Papercraft SVGs rendered. |
-| [Lock screen](extras/README.md#lock-screen) | The High Gate rendered at 1366 × 768. A disposable local account unlocked the nested session through Omarchy’s PAM configuration with animations on and off. The plugin’s authentication service matched the installed service byte for byte. Disabling the plugin restored the built-in lock. |
-| Apps and bar settings | The Apps search and pins ran in an offscreen shell. A fresh profile can use Omarchy’s packaged shell defaults. Installer tests check that a third-party bar keeps its own layout and workspace settings. |
-| [Cinematic Motion](extras/motion/README.md) | Seven animation rules loaded. Two Foot windows tiled and resized. Background opacity was 94% without blur and 80% with the tested blur settings. Hyprland reported 85% active, 90% inactive and 100% fullscreen opacity for both Folio and OmaWrite. Disabling animations suppressed intro resolution and produced three pixel-identical screensaver captures over seven seconds. Pointer movement and Escape each dismissed the saver. |
-| [Fastfetch](extras/README.md#fastfetch) and [terminal tools](extras/terminal/README.md) | Fastfetch ran at 29–120 columns, including ASCII and no-color modes. Starship, tmux, LazyGit, btop, Herdr and FZF ran in isolated terminals. FZF showed previews at 90 columns and hid them at 89. Herdr reloaded its theme in a live split session. |
-| Editors | Neovim 0.12.6 loaded Aether, Snacks and the Lua and TypeScript parsers. VS Code 1.151.1 rendered seven TypeScript token categories, including a blue function at weight 700 and italic comments. |
-| [Applications](extras/applications/README.md) | Native Zen 1.28b, Chromium 159, Obsidian 1.15.1, GTK 3/4 and Qt 6.12.1 ran with disposable profiles or widget probes. Zen Compact Mode showed one panel on hover. On a light desktop, the New Tab contrast improved from 1.27:1 to 8.36:1 and the floating address placeholder from 1.21:1 to 6.11:1. |
-| Spotify and Discord | Offline browser fixtures covered Spicetify and Vesktop CSS. Live accounts, media playback and client updates remain untested. |
+| [Palette](colors.toml) and [wallpapers](assets/README.md#wallpapers) | Hyprland showed a 2 px amethyst active border at the default width. Foot 1.28.0 and Ghostty 1.4.0 used gold for both the cursor and ANSI 15. All nine WebPs cycled in order and returned to *A Single Shadow*. |
+| [Desktop identity](extras/identity/README.md) | Virtual clicks verified cursor hotspots. The Luna Wing screensaver started on idle and closed on keyboard or pointer input. XCursor and Hyprcursor loaded 28 designs and 136 aliases at 24, 32 and 48 px. Fastfetch 2.72.0 ran at 48, 80 and 110 columns. Qt Quick’s software backend left the original app icons untinted. |
+| [Menu and launcher](extras/identity/README.md#try-it-on-your-desktop) | Moonlit Arch stayed centered across seven tested text sizes. The grid ranged from 7 × 4 at 9 px to 5 × 3 at 20 px. Search, keyboard navigation, notification actions and the muted volume indicator worked. The existing bar layout and optional Shibumi widgets survived theme changes. |
+| [Moon Dial](extras/README.md#lock-screen) | An earlier desktop test with a disposable account used real PAM. It rejected a wrong password and accepted the correct one. The 1.70 s unlock scene started after Omarchy reported `unlocked`. The three installation runs above checked the native `Service.qml` and `passwordPam=true` while unlocked. They did not enter a password. |
+| [Luna Lace motion](extras/motion/README.md#transparency) | In Transparent mode with dark blur, the Foot background changed from 80% to 86% opacity on upgrade. Without dark blur, the fallback was 94%. btop stayed solid. Opaque and Glassy removed the Morrow alpha settings. Tiling, fullscreen and reduced motion were also tested. |
+| [One Shadow](extras/motion/README.md#reference-measurements) | Only the first wallpaper has an intro. The silent 4 s H.264 file contains 96 frames at 24 fps. The final six decoded frames matched each other. Samples at 1366 × 768 and 1920 × 1080 showed no black flash or shift during the transition to the still. Disabled intros, reduced motion and a damaged test clip all led to the still image. |
 
-## Performance on Intel HD Graphics 5500
+All nine wallpapers and the intro were checked as **3840 × 2160 files**. Physical boot, 4K display output, fractional scaling, multiple monitors, fingerprint hardware and performance benchmarks remain outside these results.
 
-These short runs used an Intel Core i3-5005U and the i915 driver. Each row covers the indicated test interval. CPU is a percentage of one logical core. GPU is the sum of render-engine time for distinct i915 clients divided by elapsed time. Memory is the mean proportional set size (PSS) of the sampled processes.
+## Applications
 
-| Scenario | Sample | CPU | GPU render | Mean PSS |
-| --- | ---: | ---: | ---: | ---: |
-| 1366 × 768, idle desktop | 7.3 s | 0.1% | 0.0% | 250 MiB |
-| 1366 × 768, intro startup, playback and return to still | 10.3 s | 33.3% | 24.8% | 351 MiB |
-| 1366 × 768, 12 workspace switches with blur | 8.0 s | 12.3% | 12.0% | 337 MiB |
-| 1366 × 768, animated screensaver | 13.3 s | 23.8% | 4.5% | 352 MiB |
-| 1920 × 1080, idle Foot without blur | 7.3 s | 0.0% | 0.0% | 291 MiB |
-| 1920 × 1080, idle Foot with blur | 7.0 s | 0.1% | 0.0% | 289 MiB |
-| 1920 × 1080, 12 workspace switches without blur | 8.2 s | 8.9% | 10.4% | 288 MiB |
-| 1920 × 1080, 12 workspace switches with blur | 8.4 s | 10.8% | 16.1% | 289 MiB |
-| 1920 × 1080, animated screensaver | 13.1 s | 17.7% | 4.9% | 394 MiB |
-| 1920 × 1080, reduced-motion screensaver | 7.3 s | 0.4% | 0.1% | 390 MiB |
+**9 of 12 checks verified for `4d09449`.** The Morrow → Ethereal → Morrow test used temporary profiles, Omarchy’s headless theme command and real application hooks. Graphical clients were reopened on a 1366 × 768 Wayland desktop at 1×. Already-open windows may need a restart.
 
-Sampling included Hyprland, Quickshell, Foot and OWE processes when present, including the parked wallpaper renderer. The figures include the desktop itself. They exclude the parent compositor and other applications. Quickshell used the Qt Quick software backend. Hyprland rendered on Intel. Blur used size 4, two passes and brightness 0.75. The GeForce 920M, physical monitor connections, cold boot and fingerprint authentication were outside this run.
+| Application | Result and limits |
+| --- | --- |
+| [Terminal tools](extras/terminal/README.md) | Starship 1.27.0 switched prompt layouts at 76 columns. Lazygit 0.67.0, FZF 0.75.0 and Herdr 0.9.5 ran at 80 and 112 columns. tmux 3.8 kept session overrides. btop 1.4.8 kept the panel layout and refresh interval. The high-temperature test used a simulated sensor. |
+| [Neovim](extras/terminal/README.md#restore-settings-and-run-checks) and [VS Code](extras/README.md#vs-code) | The original checks covered 91 Neovim highlight groups, 26 semantic tokens and VS Code settings during theme changes. The separate palette check below covers the updated syntax colors. |
+| [Obsidian and Zen](extras/applications/README.md#application-requirements-and-limitations) | Obsidian 1.15.1 toggled the Morrow snippet without changing the 12 sample notes or personal CSS. Zen 1.28b kept Compact Mode and user CSS. Zen can retain the custom stylesheet preference after removal. |
+| [Chromium](chromium.theme) | Chromium 159 showed the `#1F1A2F` frame using a temporary policy directory. Maximized and fullscreen popup checks covered Chromium, with additional menu checks in Zen and T3 Code. In the three installer runs, `pkexec` blocked the browser policy writer even on the starting theme. Those runs could not verify browser colors. |
+| [GTK and Qt](extras/applications/README.md#verification) | Native GTK 3 and 4 widgets loaded the CSS after THPM. Qt 6.12.1 with qtengine and Fusion showed lavender selections with dark text. The hooks respected high contrast and private Qt schemes. |
+
+**Editor palette update, 1 January 2027.** After the installation runs above, Luna Lace adopted Morrow’s syntax colors with One Dark’s token roles and font styles. Neovim 0.12.6 with Aether passed the 91 group checks and matched all 26 VS Code semantic tokens. In VS Code 1.151.1, the [compatibility variant](extras/README.md#vs-code) with two personal italic rules matched the standard theme without overrides pixel for pixel in the sampled TypeScript and TSX code areas.
+
+### Checks still open
+
+| Check | Evidence so far | Still needed |
+| --- | --- | --- |
+| Spotify | Spicetify 2.46.7 applied CSS to a clean copy of Spotify 1.3.12.2781. | Inspect the player, queue and panel widths after login. |
+| Discord via Vesktop | The hook added and removed QuickCSS in a sample profile. [Offline tests](extras/applications/test_styles.py) covered mentions, replies and role colors. | Inspect the signed-in client. |
+| Full application switch | The other application checks used reopened clients or isolated tools. | Repeat Morrow → another theme → Morrow with both clients signed in. |
 
 ## Switching and recovery
 
-The test profile started on Tokyo Night, switched to Aurelorn, installed the extras, switched back to Tokyo Night and returned to Aurelorn. After restarting the isolated session and running the post-boot hooks, it switched back to Tokyo Night for removal. The six original files for Bash, tmux, Fastfetch, GTK 3, GTK 4 and Hyprland matched their original bytes. Shell settings matched the original JSON. No active Aurelorn hooks, broken configuration links or Aurelorn animation rules remained.
+- **Switch or remove.** [Switch themes](README.md#switch-back) to keep Morrow installed. Run [`./uninstall`](README.md#uninstall) while unlocked to remove it. If another theme is active, it stays selected. Keep the installed directory, `~/.local/state/omarchy/morrow-install.json` and the integration journals until cleanup finishes.
+- **Local edits.** If setup reports a conflict, save your changes outside the managed file or block. Review the reported path and restore the original managed content before retrying. Keep any recovery directory the installer prints. The uninstaller moves a modified checkout to `~/.local/state/omarchy/backups/morrow-local.*/theme`.
+- **Lock provider.** If a provider fails to load, follow the [lock recovery notes](extras/README.md#lock-screen). Automatic recovery requires Hyprland to confirm that the session is unlocked. Keep the previous provider installed until the switch succeeds.
+- **Configuration checks.** `Hyprland --verify-config` exited with SIGSEGV once during the clean install, once during the older Morrow install on Ethereal and once during Aurelorn setup. Each automatic retry succeeded. The running compositor reported no configuration errors at any of the 25 checkpoints.
 
-Use the [complete uninstall](README.md#uninstall) while the session is unlocked. Keep `~/.local/state/omarchy/aurelorn-install.json` and the integration journals until cleanup finishes. The uninstaller uses the saved theme name and checks ownership of the files it removes. If Omarchy has already deleted the installed directory, run `./uninstall` from another copy of the same revision with the installation record still in place.
+## Run the checks
 
-If setup stops on a conflict, save your changes outside the managed file or block, restore its original contents and retry. A failed operation keeps recovery files in the directory printed by the installer. Successful operations discard their temporary backups. Older manual backups, preserved local work, personal wallpapers and application data stay in place. Zen may retain a stylesheet preference in its own profile. See [application requirements](extras/applications/README.md#application-requirements-and-limitations).
+Run these from the repository root on Omarchy with local Git history available. The [theme tests](extras/test_theme.py) use packaged Omarchy commands with desktop IPC stubs. The [installer tests](extras/test_setup.py) run the component scripts in temporary homes with simulated desktop commands and PAM. Upgrade cases can skip when historical commits are missing.
 
-The nested compositor’s configuration checker occasionally exited on SIGSEGV before reporting a result. The motion installer retries this specific interruption once. A failed check stops the motion step before it writes the proposed configuration. The browser policy writer was redirected to the test profile. The host’s system policy and boot files were left untouched.
+```sh
+python3 -B extras/test_theme.py -v
+python3 -B -m unittest discover -s extras/motion -vb
+lua extras/motion/test_profile.lua
+python3 -B extras/test_setup.py -v
+```
+
+At `3f9a899`, 11 theme tests, 15 motion tests, 27 installer tests and the Lua profile checks passed. The installer suite includes failed upgrades, rollback, inactive removal and coexistence with Aurelorn. For a running desktop, see the [isolated session checks](extras/motion/README.md#desktop-checks).
 

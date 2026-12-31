@@ -6,7 +6,7 @@ The [full installer](../README.md#install) coordinates theme changes and rollbac
 
 | Decision | Scope |
 | --- | --- |
-| Keep | The component builders, native lock service, reversible overlays and regression tests. Preserve the AURELORN syntax colors and font weights in Neovim, VS Code and the One Dark variant. |
+| Keep | The component builders, native lock service, reversible overlays and regression tests. Neovim and VS Code share One Dark’s token roles and font styles with Morrow’s colors. |
 | Adapt | Morrow owns its theme directory, hooks, journals, backup names, terminal data, cursor theme and plugin IDs. The identity hook borrows a recognized Aurelorn screensaver link only while Morrow is active. |
 | Replace later | The inherited gallery and release documentation remain reference material. |
 | Retire | The Aurelorn wallpaper set and intro, shared installer targets, shared plugin IDs and the assumption that only the native lock can be restored. |
@@ -58,7 +58,9 @@ If a newly selected clone never registers its lock service, the installer checks
 
 ## VS Code
 
-Omarchy loads the [standard Luna Lace theme](../vscode-theme.json). Its 19 TextMate rules cover 46 selectors and its 26 semantic rules keep the AURELORN token colors and font styles. If your own One Dark rules override bold tokens, the [compatibility script](vscode-one-dark.py) can generate a variant with more specific selectors. The variant adds 34 selectors. It leaves your settings and extensions in place.
+Omarchy loads the [standard Luna Lace theme](../vscode-theme.json). Its 19 TextMate rules cover 46 selectors. Those rules and the 26 semantic tokens follow [Boxsmarchy’s One Dark scopes and font styles](https://github.com/mrboxs/omarchy-boxsmarchy-theme/blob/dbaf4aa6c7e477d72260ec153eeaee8175a69533/vscode-theme.json). All nine syntax colors come from [Morrow’s palette](../colors.toml).
+
+If your VS Code settings include `One Dark italic` and `One Dark italic reset`, they can turn bold keywords into italics and remove bold from operators. The [compatibility script](vscode-one-dark.py) adds 34 more specific selectors while keeping the same colors and font styles. It leaves your settings and extensions in place.
 
 ```sh
 output=$(mktemp -d)
