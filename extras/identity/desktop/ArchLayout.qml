@@ -15,8 +15,8 @@ QtObject {
   readonly property int searchHeight: Math.max(Math.round(39 * artScale),
                                                Style.font.heading + Style.space(11))
 
-  function position(cardHeight) {
-    const centered = Math.round((screenHeight - cardHeight) / 2) + (screenHeight <= 800 ? 28 : 4)
-    return Math.max(top, Math.min(screenHeight - bottom - cardHeight, centered))
+  // The two clipped halves of MoonlitArch must meet on a whole pixel.
+  function frameWidth(width) {
+    return 2 * Math.round(width / 2)
   }
 }

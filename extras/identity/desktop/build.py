@@ -66,7 +66,7 @@ def apps(target):
                            headerHeight="arch.searchHeight", headerSpacing="Math.round(13 * arch.artScale)",
                            screenMargin="Style.space(16)",
                            cardHeight="Math.min(panel.height - arch.top - arch.bottom, Style.space(570))",
-                           cardWidth="Math.min(panel.width - screenMargin * 2, Style.space(646))").items():
+                           cardWidth="Math.min(panel.width - screenMargin * 2, arch.frameWidth(Style.space(646)))").items():
         grid.prop(key, value)
     grid.change("    grid.positionViewAtIndex(root.selectedIndex, GridView.Contain)", """  }
 
@@ -78,10 +78,9 @@ def apps(target):
     grid.change("          } else if (event.key === Qt.Key_Up) {", """          } else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) {
             root.turn(event.key === Qt.Key_PageUp ? -1 : 1)
           } else if (event.key === Qt.Key_Up) {""")
-    grid.section("      anchors.centerIn: parent\n      radius: Style.cornerRadius",
-                 "      opacity: root.dragging", """      x: Math.max(8, Math.round(parent.width * 0.286 - width / 2))
-      y: arch.position(height)
-      color: "transparent"
+    # Keep the shell's full-screen scrim, drag fade and centered card.
+    grid.section("      radius: Style.cornerRadius\n      color: Commons.Color.menu.background",
+                 "      opacity: root.dragging", """      color: "transparent"
       topPadding: arch.crown
       bottomPadding: root.footerHeight
       MoonlitArch { scale: arch.artScale; apps: true; title: "Applications" }
@@ -92,7 +91,6 @@ def apps(target):
         onStep: delta => root.turn(delta)
       }
 """)
-    grid.change("      color: Commons.Color.menu.scrim", '      color: "transparent"')
     grid.change("            model: root.apps", """            model: root.apps.slice(root.first, root.first + root.perPage)
             interactive: false
             Text {
@@ -187,26 +185,20 @@ def menu(target):
                            rowSpacing="Style.space(4)", cornerRadius="Style.space(5)").items():
         view.prop(key, value)
     view.change("Style.space(520) : Style.space(300)",
-                "Style.space(520) : Math.round(382 * arch.artScale)")
+                "arch.frameWidth(Style.space(520)) : arch.frameWidth(382 * arch.artScale)")
     view.change(": Math.min(contentMargin * 2 + headerHeight + contentSpacing + visibleRowsHeight,",
                 ": Math.min(arch.crown + footerHeight + headerHeight + contentSpacing + visibleRowsHeight,")
     view.change("    var available = panel.height - top - Style.gapsOut - root.contentMargin * 2 - root.headerHeight - root.contentSpacing",
                 """    var available = panel.height - root.headerHeight - root.contentSpacing
     if (root.dmenuActive) available -= top + Style.gapsOut + root.contentMargin * 2
     else available -= Math.max(arch.top, top) + arch.bottom + arch.crown + root.footerHeight""")
-    view.change("    readonly property int centeredTop: Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))",
-                """    readonly property int centeredTop: root.dmenuActive
-        ? Math.max(Style.gapsOut, Math.round((height - root.cardHeight) / 2))
-        : arch.position(root.cardHeight)
+    view.change("    property int maxRowsHeight: -1", """    property int maxRowsHeight: -1
     Connections {
       target: Style
       function onFontScaleChanged() { panel.cardTop = -1; panel.maxRowsHeight = -1 }
     }""")
-    view.change("      color: root.scrim", '      color: "transparent"')
-    view.section("      anchors.horizontalCenter: parent.horizontalCenter\n      y: panel.effectiveCardTop",
-                 "      MouseArea {", """      x: Math.max(8, Math.round(parent.width * 0.286 - width / 2))
-      y: panel.effectiveCardTop
-      color: root.dmenuActive ? root.background : "transparent"
+    view.section("      color: root.background\n      borderSpec: root.borderSpec",
+                 "      MouseArea {", """      color: root.dmenuActive ? root.background : "transparent"
       borderSpec: root.dmenuActive ? root.borderSpec : Border.none()
       padding: root.contentMargin
       topPadding: root.dmenuActive ? padding : arch.crown

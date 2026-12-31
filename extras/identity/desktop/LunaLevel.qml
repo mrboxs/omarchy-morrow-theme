@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import qs.Commons
 
 Item {
@@ -19,11 +20,13 @@ Item {
     height: track.ticks ? 7 : 4
     radius: 3
     anchors.verticalCenter: parent.verticalCenter
+    anchors.alignWhenCentered: false
     color: "#554863"
     border.width: track.ticks ? 1 : 0
     border.color: "#110E1C"
   }
   Rectangle {
+    id: fill
     anchors.verticalCenter: parent.verticalCenter
     width: parent.width * track.displayed
     height: 4
@@ -44,14 +47,18 @@ Item {
       color: "#EDE6F2"
     }
   }
-  Text {
-    x: track.width * track.displayed - width / 2
-    anchors.verticalCenter: parent.verticalCenter
-    textFormat: Text.PlainText
-    text: "✦"
-    font.pixelSize: track.ticks ? 18 : 16
-    color: track.muted ? "#FFB1BF" : "#FFE2A7"
-    style: Text.Outline
-    styleColor: "#392B47"
+  // Center the star on the animated fill endpoint, independent of font metrics.
+  Shape {
+    x: fill.width - width / 2
+    anchors.verticalCenter: fill.verticalCenter
+    width: 16; height: 16
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      fillColor: track.muted ? "#FFB1BF" : "#FFE2A7"
+      strokeColor: "#392B47"
+      strokeWidth: 1
+      joinStyle: ShapePath.RoundJoin
+      PathSvg { path: "M8 1 Q9.5 6.5 15 8 Q9.5 9.5 8 15 Q6.5 9.5 1 8 Q6.5 6.5 8 1 Z" }
+    }
   }
 }

@@ -125,6 +125,27 @@ class Views(unittest.TestCase):
                 build.osd(Path(temp))
             self.assertEqual(file.read_text(), "changed")
 
+    @unittest.skipUnless(build.SHELL.is_dir(), "Needs the packaged Omarchy Shell")
+    def test_centered_popups_keep_the_shell_scrim(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        menu = build.clone("menu", root)
+        build.menu(menu)
+        apps.build(root / "Apps")
+        # The overlay covers the desktop. Only the decorated card is transparent.
+        for path, scrim in [(menu / "Menu.qml", "root.scrim"),
+                            (root / "Apps/AppGrid.qml", "Commons.Color.menu.scrim")]:
+            overlay = path.read_text().split("  OverlayWindow {", 1)[1]
+            backdrop, card = overlay.split("    BorderSurface {\n      id: card", 1)
+            self.assertIn(f"anchors.fill: parent\n      color: {scrim}", backdrop)
+            if path.name == "Menu.qml":
+                self.assertIn("anchors.horizontalCenter: parent.horizontalCenter\n      y: panel.effectiveCardTop", card)
+                self.assertIn("Math.round((height - root.cardHeight) / 2)", backdrop)
+            else:
+                self.assertIn("anchors.centerIn: parent", card.split("MoonlitArch {", 1)[0])
+                self.assertIn("opacity: root.dragging ? 0 : 1", backdrop)
+        theme = tomllib.loads((ROOT / "shell.menu.toml").read_text())["menu"]
+        self.assertEqual(theme["scrim-alpha"], 0.5)
+
     @unittest.skipUnless(shutil.which("quickshell") and build.SHELL.is_dir(), "Needs Omarchy and Quickshell")
     def test_live_text_size(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -135,12 +156,14 @@ class Views(unittest.TestCase):
         # Only the Wayland surface needs a stand-in. Exercise the generated
         # grid, Qt font metrics and Omarchy Style together without a session.
         grid = build.View(root / "Apps/AppGrid.qml")
-        grid.section("  OverlayWindow {", "    Rectangle {", """  Item {
+        grid.section("  OverlayWindow {", "    Rectangle {", """  readonly property alias popup: card
+  Item {
     id: panel
     anchors.fill: parent
 """)
         grid.save()
         (root / "shell.qml").write_text("""import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import qs.Commons
 import "Apps"
@@ -151,8 +174,18 @@ ShellRoot {
     filterText: "Scale test"
     LunaOsd {
       id: osd
-      osd: ({iconKey: "volume", message: "64%", value: 64, maxValue: 100, opened: false})
+      property int percent: 75
+      osd: ({iconKey: "volume", message: percent + "%", value: percent, maxValue: 100, opened: false})
     }
+  }
+  function starAtEndpoint(percent) {
+    osd.percent = percent
+    const track = osd.children.find(child => child instanceof LunaLevel)
+    const star = track.children.find(child => child instanceof Shape)
+    const bounds = star.boundingRect
+    const center = star.mapToItem(grid, bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+    const end = track.mapToItem(grid, track.width * percent / 100, track.height / 2)
+    return bounds.width > 0 && Math.hypot(center.x - end.x, center.y - end.y) < 0.01
   }
   function querySize(item) {
     if (item.text === grid.filterText) return item.font.pixelSize
@@ -172,6 +205,8 @@ ShellRoot {
         Style.applyShellValues(size === "reset" ? {} : {"font.base-size": size})
         samples[size] = {
           card: [grid.cardWidth, grid.cardHeight], grid: [grid.columns, grid.visibleRows],
+          center: [grid.popup.x + grid.popup.width / 2, grid.popup.y + grid.popup.height / 2],
+          aligned: [0, 25, 38, 50, 75, 100].every(starAtEndpoint),
           label: grid.labelHeight, icon: grid.iconSize, query: querySize(grid), osd: osd.scale,
           free: grid.cellHeight - grid.labelHeight - grid.iconSize - grid.cellPadding - grid.labelGap
         }
@@ -199,6 +234,10 @@ ShellRoot {
                 with self.subTest(size=size, height=screen["h"]):
                     sample = samples[str(size)]
                     self.assertEqual(sample["grid"], [5, 3])
+                    self.assertEqual(sample["card"][0] % 2, 0)
+                    self.assertEqual(sample["center"][0], screen["w"] / 2)
+                    self.assertAlmostEqual(sample["center"][1], screen["h"] / 2, delta=0.5)
+                    self.assertTrue(sample["aligned"])
                     self.assertLess(sample["card"][0], screen["w"])
                     self.assertLess(sample["card"][1], screen["h"])
                     self.assertGreaterEqual(sample["free"], 0)

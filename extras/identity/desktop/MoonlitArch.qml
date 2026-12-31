@@ -7,10 +7,12 @@ Item {
   property string title: ""
   // BorderImage slice sizes are in source pixels. Keep the title and the
   // artwork in the same coordinates, including on short launcher panels.
+  // Both frames have four transparent rows above the tip of the arch.
+  readonly property int topInset: 4
   x: (parent.width - width) / 2
-  y: (parent.height - height) / 2
+  y: (parent.height - height - topInset * scale) / 2
   width: parent.width / scale
-  height: parent.height / scale
+  height: parent.height / scale + topInset
 
   // Stretch the two sides independently. A single nine-slice would
   // flatten the moon when a short screen needs a wider grid of labels.

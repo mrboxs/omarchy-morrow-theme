@@ -11,9 +11,9 @@
 | Cursors | Hover over a link for Pointer. Drag an object to see the cuff on Grab and Grabbing. Busy (`wait`) pulses across the moth’s wings. Progress (`progress`) shows a small hourglass next to the arrow. |
 | Zoom | When an app requests `zoom-in` or `zoom-out`, the gold magnifying glass shows a **+** or **−**. The hotspot sits at the center of the sign. The aliases `zoom_in` and `zoom_out` use the same designs. |
 | Papercraft | Open Apps and compare Files with an app outside the icon set. Files uses the Borrowed Light violet-to-gold gradient. The other icon keeps its shape, shading and transparency under a matching tint. |
-| Moonlit Arch | The launcher shows 15 apps per page. Use **Page Up**, **Page Down**, arrow keys, **Enter** and **Esc**. |
+| Moonlit Arch | The menu and launcher open in the center of the screen and dim the desktop behind them. The launcher shows 15 apps per page. Use **Page Up**, **Page Down**, arrow keys, **Enter** and **Esc**. |
 | Text Size | Change **Text Size** in Omarchy from 9 to 20 px. The menu, launcher, notifications, OSD and lock screen follow the setting. Reset to **12 px** for the original layout. On shorter screens, the launcher leaves room for two lines per label by reducing the icons and spacing. |
-| Luna Lace | Check the notification artwork and action buttons. Change the volume and mute the output. The OSD keeps the previous volume visible. |
+| Luna Lace | Check the notification artwork and action buttons. Change the volume and watch the star follow the end of the slider fill. Muting keeps the star in place and the volume visible. |
 
 ## Install
 
