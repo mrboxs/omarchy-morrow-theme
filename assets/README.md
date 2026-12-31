@@ -17,7 +17,7 @@ The longer arc follows the knight. The shorter one ends before the fairy complet
 
 ## Color palette
 
-[colors.toml](../colors.toml) defines the Morrow palette. The two palette illustrations under `previews/` still show Aurelorn.
+The [desktop](previews/palette.svg) and [mobile](previews/palette-mobile.svg) previews show Morrow’s three base colors and six pairs of standard and bright colors from [colors.toml](../colors.toml).
 
 ## Desktop previews
 

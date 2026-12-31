@@ -70,6 +70,11 @@ These Aurelorn reference screenshots use sample data. Select any image to open i
 
 ## Color palette
 
+<picture>
+  <source media="(max-width: 760px)" srcset="assets/previews/palette-mobile.svg">
+  <img src="assets/previews/palette.svg" width="100%" alt="Morrow’s 15 colors, with hex values for Wing Gold, Ink Purple, Pearl and six pairs of standard and bright terminal colors.">
+</picture>
+
 [Morrow’s palette](colors.toml) pairs pearl text with ink purple. The active window has an amethyst border using Omarchy’s default 2 px width. The inactive border returns to translucent gray. A gold cursor and gold menu text mark the current choice.
 
 Foot and Ghostty use `bright_foreground` for both the cursor and ANSI 15, so bright white renders gold. Ordinary text and ANSI 7 stay pearl. Terminal selections use dark text on lavender. Neovim uses `#2F1C57` for Visual mode and `#3D3352` for completion. VS Code uses `#33264B` for selected code.
@@ -78,7 +83,10 @@ Foot and Ghostty use `bright_foreground` for both the cursor and ANSI 15, so bri
 
 ## Custom cursors
 
-<img src="assets/cursors/Morrow-Cursors.svg" width="100%" alt="Morrow’s 28 cursors for pointing, selection, navigation, drag and drop, moving and resizing.">
+<picture>
+  <source media="(max-width: 760px)" srcset="assets/previews/cursors-mobile.svg">
+  <img src="assets/cursors/Morrow-Cursors.svg" width="100%" alt="Morrow’s 28 cursors for pointing, selection, navigation, drag and drop, moving and resizing.">
+</picture>
 
 The [full install](#install) adds 28 designs at 24, 32 and 48 px for XCursor and Hyprcursor. A gold pulse crosses the wings of **Busy** while you wait. **Progress** keeps a small hourglass beside the arrow when you can still interact with the app. See the [cursor mappings](extras/identity/README.md#cursor-mappings).
 
