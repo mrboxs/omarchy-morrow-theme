@@ -1,8 +1,8 @@
 [notifications]
-background       = "#101918"
+background       = "#1F1A2F"
 background-alpha = 1.0
-text             = "#E0DBCB"
-border           = "#527773"
+text             = "#EDE6F2"
+border           = "#BF9BFF"
 border-alpha     = 1.0
 border-width     = 1
-countdown        = "#C5A167"
+countdown        = "#FFE2A7"

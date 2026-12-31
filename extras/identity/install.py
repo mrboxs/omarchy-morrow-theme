@@ -11,6 +11,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from desktop.modules import CLONES, GROUPS
 from activate import AURELORN_SAVER, LAUNCHER, SAVED, SAVER, SCHEMA, output
 
 SOURCE = Path(__file__).resolve().parent
@@ -21,6 +22,8 @@ PLUGINS = CONFIG / "plugins"
 ICONS = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "icons"
 DOCK = PLUGINS / "morrow.dock"
 WIDGET = PLUGINS / "morrow.workspaces"
+PANELS = [PLUGINS / ("morrow." + name) for name in CLONES]
+BAR = [PLUGINS / ("morrow." + name) for name in GROUPS.values()]
 CURSOR = ICONS / "Morrow"
 HOOK = "60-morrow-identity"
 LINKS = {
@@ -49,7 +52,7 @@ def digest(path):
 
 
 def check_paths(screensaver_only=False, removing=False):
-    for path in ((PRIVATE,) if screensaver_only else (DOCK, WIDGET, CURSOR, PRIVATE)):
+    for path in ((PRIVATE,) if screensaver_only else (DOCK, WIDGET, *PANELS, *BAR, CURSOR, PRIVATE)):
         if path.is_symlink() or (path.exists() and
                 (not (path / MARKER).is_file() or (path / MARKER).read_text() != digest(path))):
             sys.exit(f"Preserving existing or locally modified directory: {path}")
@@ -75,6 +78,14 @@ def stage(tmp, static):
     shutil.copytree(SOURCE / "screensaver", common / "screensaver")
     (common / "workspaces").mkdir()
     shutil.copy2(SOURCE / "workspaces/settings.py", common / "workspaces")
+    (common / "desktop").mkdir()
+    for file in ("settings.py", "modules.py"):
+        shutil.copy2(SOURCE / "desktop" / file, common / "desktop")
+    run(sys.executable, SOURCE / "desktop/build.py", "plugins", tmp)
+    for path in PANELS + BAR:
+        if (tmp / path.name).is_dir():
+            run("omarchy", "plugin", "validate", tmp / path.name)
+            dirs.append(path)
     run(sys.executable, SOURCE / "cursors/build.py", tmp, *(["--static"] if static else []))
     run(sys.executable, SOURCE / "apps/build.py", tmp / DOCK.name)
     run("omarchy", "plugin", "validate", tmp / DOCK.name)
@@ -157,7 +168,7 @@ def remove():
     for path in LINKS:
         if path.is_symlink():
             path.unlink()
-    for path in (WIDGET, DOCK, CURSOR, PRIVATE):
+    for path in (WIDGET, DOCK, *PANELS, *BAR, CURSOR, PRIVATE):
         if path.exists():
             shutil.rmtree(path)
     run("omarchy-shell", "shell", "rescanPlugins")

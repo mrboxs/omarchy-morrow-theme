@@ -57,10 +57,14 @@ def activate(config):
 def deactivate(config, saved):
     if not saved:
         return
+    restore_group(config, GROUP, "G2", saved)
+
+
+def restore_group(config, group, key, saved):
     layout = config.get("bar", {}).get("layout", {})
     for entries in layout.values():
         if isinstance(entries, list):
-            entries[:] = [entry for entry in entries if _id(entry) != WIDGET]
+            entries[:] = [entry for entry in entries if _id(entry) != group[2:]]
 
     state = _state(config)
     order, widgets = state.get("order", {}), state.get("widgets", {})
@@ -68,32 +72,32 @@ def deactivate(config, saved):
     # A V2 gap is an empty string. V3 uses a dense array instead.
     for side in SECTIONS:
         slots = state.get("v2Layout", {}).get(side, [])
-        if GROUP in slots:
-            slots[slots.index(GROUP)] = ""
+        if group in slots:
+            slots[slots.index(group)] = ""
         slots = state.get("v3Layout", {}).get(side, [])
-        if GROUP in slots:
-            slots.remove(GROUP)
+        if group in slots:
+            slots.remove(group)
     # Keep the user's ordering if they moved the widget in the meantime.
-    placed = any("G2" in order.get(side, []) for side in SECTIONS)
+    placed = any(key in order.get(side, []) for side in SECTIONS)
     for side in SECTIONS:
         for i, value in enumerate(order.get(side, [])):
-            if value == GROUP:
-                order[side][i] = "" if placed else "G2"
+            if value == group:
+                order[side][i] = "" if placed else key
                 placed = True
-    widgets.pop(GROUP, None)
+    widgets.pop(group, None)
     if not placed:
-        return  # User removed the module and left G2 parked.
-    if "G2" in order.get("parked", []):
-        order["parked"].remove("G2")
-        if not order["parked"] and not saved["hadParked"]:
+        return  # User removed the module and left its original group parked.
+    if key in order.get("parked", []):
+        order["parked"].remove(key)
+        if not order["parked"] and not saved.get("hadParked", True):
             del order["parked"]
-    slot = widgets.get("G2", {})
+    slot = widgets.get(key, {})
     if slot.get("enabledV1") is False:
         if saved["enabled"] is None:
             del slot["enabledV1"]
         else:
             slot["enabledV1"] = saved["enabled"]
     if not slot and not saved["hadSlot"]:
-        widgets.pop("G2", None)
-    if not widgets and not saved["hadWidgets"]:
+        widgets.pop(key, None)
+    if not widgets and not saved.get("hadWidgets", True):
         state.pop("widgets", None)

@@ -36,6 +36,9 @@ def build(source, output):
             'geometryStyle === "numbers" ? numberWidth')
     replace('Behavior on implicitWidth {',
             'Behavior on implicitWidth {\n            enabled: cell.geometryStyle !== "numbers"')
+    if "readonly property int workspaceGap:" in widget:
+        replace("workspaceGap: renderStyle", 'workspaceGap: renderStyle === "numbers" ? 0 : renderStyle')
+        replace("workspacePadding: tokens", 'workspacePadding: renderStyle === "numbers" ? 4 : tokens')
     start = widget.index('            Rectangle {', widget.index('id: numberMarker'))
     end = widget.index('\n          }\n', start)
     replace(widget[start:end], """            MorrowMarker {

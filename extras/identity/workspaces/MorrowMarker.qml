@@ -7,18 +7,19 @@ Item {
   required property var cellItem
   required property MorrowLabels labels
   readonly property bool selected: cellItem.focused
-  readonly property color ivory: "#E0DBCB"
-  readonly property color sage: "#96ADA0"
+  readonly property color ivory: "#EDE6F2"
+  readonly property color lavender: "#C0B4D1"
   readonly property bool attention: !selected
     && (cellItem.workspaceInfo.urgent === true || !!labels.alerts[cellItem.modelData])
   readonly property color ink: selected ? labels.gold : attention ? labels.alert
-    : cellItem.tintColor(cellItem.occupied ? ivory : sage)
+    : cellItem.tintColor(cellItem.occupied ? ivory : lavender)
 
   Rectangle {
     anchors.fill: parent
     visible: marker.selected
     color: marker.labels.gold
-    opacity: 0.30
+    opacity: 0.15
+    radius: 4
   }
 
   Presentation.IconText {
@@ -37,7 +38,8 @@ Item {
   Rectangle {
     visible: marker.selected
     anchors.bottom: parent.bottom
-    width: parent.width
+    anchors.horizontalCenter: parent.horizontalCenter
+    width: parent.width - 8
     height: 2
     color: marker.labels.gold
   }

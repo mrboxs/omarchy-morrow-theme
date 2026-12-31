@@ -15,7 +15,7 @@ The [early hook](49-morrow-leave) releases Morrow's settings before Aurelorn's h
 
 Run `python3 -B extras/test_theme.py -v` to check the base theme. The tests use the packaged Omarchy renderer, wallpaper commands and Hyprland configuration checker. The shell IPC and icon refresh commands are stubbed. The installer refreshes a valid selection and lets Omarchy choose again if a bundled wallpaper has been removed.
 
-Run `python3 -B extras/test_setup.py -v` from the repository root. The coexistence tests extract Morrow's initial import from local Git history (`e6e4044`) and use temporary profiles, packaged Omarchy templates and simulated desktop commands. The upgrade test starts from the last base-theme revision (`ff4fab2`) and verifies that the new symbol leaves the native lock service intact. These cases skip when the required commit is missing.
+Run `python3 -B extras/test_setup.py -v` from the repository root. The coexistence tests extract Morrow's initial import from local Git history (`e6e4044`) and use temporary profiles, packaged Omarchy templates and simulated desktop commands. Upgrade tests start from the base theme (`ff4fab2`) and the desktop identity release (`19fb324`). They check the saved provider and the native lock service. These cases skip when the required commit is missing.
 
 | Guide | What you can set up and restore |
 | --- | --- |
@@ -46,11 +46,19 @@ Use `MORROW_ASCII=1 fastfetch` for plain glyphs or `NO_COLOR=1 fastfetch` to tur
 
 ## Lock screen
 
-The [builder](lock/install) copies the installed Omarchy lock, adds a decorative image to its view and verifies that `Service.qml` is identical. To check a candidate without enabling it, use `extras/lock/install --build "$(mktemp -d)/morrow.lock"`. The full installer manages switching and restoration. Keep the previous lock plugin installed until you leave Morrow.
+The [builder](lock/install) creates `morrow.lock` from the installed Omarchy lock. Moon Dial draws the live time around the moon. Omarchy still owns the masked input, error handling, PAM, fingerprint support and session lock. The build compares the two copies of `Service.qml` byte for byte.
+
+[The Third Turn](lock/MorrowLock.qml) waits for Omarchy’s `unlocked` event before playing the bundled silent scene. The overlay ignores pointer and keyboard input and fades into the live desktop. The scene lasts 1.70 seconds with Qt Multimedia and H.264 playback. The Shell’s reduced motion mode uses a 150 ms fade. A separate timer removes the overlay even when playback fails.
+
+An upgrade replaces an unchanged managed clone through the native provider while the session is unlocked. Leave personal changes in place until you have reviewed any installer conflict. To check a candidate without enabling it, use `extras/lock/install --build "$(mktemp -d)/morrow.lock"`. The full installer manages switching and restoration. Keep the previous lock plugin installed until you leave Morrow.
+
+Qt can retain the previous plugin's file list after removal. The builder puts each revision's service, view and imports in a directory named for their contents. This lets a running Shell load Moon Dial even if it loaded an earlier Morrow release in the same session.
+
+If a newly selected clone never registers its lock service, the installer checks that Hyprland still reports an unlocked session before restoring Omarchy Lock. It then verifies password authentication. A locked or unknown session stops recovery. An interrupted installation can be retried from this checkout once the native service is working. Keep the backup directory and the lock journal intact.
 
 ## Shibumi V1
 
-If you already use the Shibumi V1 bar, this [hook](50-morrow-shibumi) sets the accent to bright gold and changes a glassy background to opaque while Morrow is active.
+The [desktop identity package](identity/README.md) provides Night Watch and its panels. If you already use the Shibumi V1 bar, this [hook](50-morrow-shibumi) sets the accent to bright gold and changes a glassy background to opaque while Morrow is active.
 
 ```sh
 omarchy hook install theme-set extras/50-morrow-shibumi

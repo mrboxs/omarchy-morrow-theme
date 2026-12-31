@@ -1,18 +1,15 @@
 [lock]
-background       = "#101918"
+background       = "#181326"
 background-alpha = 1.0
-text             = "#E0DBCB"
-placeholder      = "#96ADA0"
-text-error       = "#D4776D"
-border           = "#C5A167"
-border-active    = "#C5A167"
-border-error     = "#D4776D"
+text             = "#EDE6F2"
+placeholder      = "#EDE6F2"
+text-error       = "#FFB1BF"
+border           = "#FFE2A7"
+border-active    = "#FFE2A7"
+border-error     = "#EF8D9F"
 border-alpha     = 1.0
-border-width     = 3
-border-active-width = 3
-border-error-width  = 3
-selection        = "#2D4842"
+border-width = 2
+border-active-width = 2
+border-error-width = 2
+selection        = "#5D4384"
 selection-alpha  = 1.0
-
-# Read only by the optional Morrow view. Stock Omarchy ignores this flag.
-morrow-symbol = true

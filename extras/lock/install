@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build from this machine's Omarchy version. The only QML change is an Image.
+# Build from this machine's Omarchy version. Keep the PAM and session-lock service byte-identical.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 base="${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/lock"
@@ -7,20 +7,13 @@ build() {
   local dest="$1"
   cp -aL "$base/." "$dest/"
   jq -e 'select(.id == "omarchy.lock" and .entryPoints.service == "Service.qml")
-    | .omarchy.clonedFrom = .id | .id = "morrow.lock" | .name = "Morrow Lock"' \
+    | .omarchy.clonedFrom = .id | .id = "morrow.lock" | .name = "Morrow Lock" | .entryPoints.service = "MorrowLock.qml"' \
     "$base/manifest.json" > "$dest/manifest.json"
-  python3 - "$dest/LockView.qml" "$here/mark.qml" <<'PY'
-from pathlib import Path
-import sys
-view, mark = map(Path, sys.argv[1:])
-text = view.read_text()
-anchor = "    BorderSurface {\n      id: inputField\n"
-if text.count(anchor) != 1 or "import qs.Commons as Commons" not in text:
-    sys.exit("The installed LockView has changed. Check the layout before updating.")
-view.write_text(text.replace(anchor, mark.read_text() + anchor))
-PY
+  python3 "$here/view.py" "$dest/LockView.qml"
+  cp -a "$here/dial" "$here/MorrowLock.qml" "$dest/"
   cp "$here/../../assets/brand/morrow-symbol.svg" "$dest/"
   cmp "$base/Service.qml" "$dest/Service.qml"
+  python3 -B "$here/build.py" "$dest"
   omarchy plugin validate "$dest"
 }
 

@@ -106,8 +106,8 @@ The full installer configures compatible apps and profiles it finds on your syst
 
 | Guide | What it adds |
 | --- | --- |
-| [Shell](extras/README.md) | Fastfetch, the lock screen symbol, Shibumi V1 accents and notification icons |
-| [Desktop identity](extras/identity/README.md) | Cursors, screensaver, launcher, dock and workspace labels |
+| [Shell](extras/README.md) | Fastfetch, Moon Dial, The Third Turn and Shibumi V1 accents |
+| [Desktop identity](extras/identity/README.md) | Night Watch, Moonlit Arch, Luna Lace, Moonrise, controls, dock, cursors and screensaver |
 | [Terminal and editor](extras/terminal/README.md) | Moonwatch for Starship, Neovim, Lazygit, tmux, FZF and Herdr |
 | [Motion](extras/motion/README.md) | Window transitions, terminal opacity and reduced motion |
 | [Applications](extras/applications/README.md) | Spotify, Vesktop, Zen, Chromium, Obsidian, GTK and Qt |

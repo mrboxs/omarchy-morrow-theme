@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 from workspaces import settings
+from desktop import settings as desktop
 
 HOME = Path.home()
 CONFIG = HOME / ".config/omarchy"
@@ -66,6 +67,7 @@ def shell_settings(config, saved, active):
             config["cloneSourceRestores"].remove(DOCK)
             if NATIVE in config.get("disabledPlugins", []):
                 config["disabledPlugins"].remove(NATIVE)
+        desktop.deactivate(config, saved)
         settings.deactivate(config, saved.get("workspaces"))
         for key in saved.get("prune", []):
             if config.get(key) == []:
@@ -137,7 +139,10 @@ def sync(request=None, remove=False):
     resuming = active and bool(saved)
     add_widget = (active and saved.get("workspaces") is None
                   and (CONFIG / "plugins/morrow.workspaces/manifest.json").is_file())
-    if resuming and not add_widget:
+    add_panels = active and "panels" not in saved and (CONFIG / "plugins/morrow.menu/manifest.json").is_file()
+    add_watch = (active and "watch" not in saved and saved.get("workspaces")
+                 and (CONFIG / "plugins/morrow.clock/manifest.json").is_file())
+    if resuming and not add_widget and not add_panels and not add_watch:
         cursors(saved, True)
         return
 
@@ -159,9 +164,11 @@ def sync(request=None, remove=False):
         shell_settings(config, saved, active)
     if add_widget:
         saved["workspaces"] = settings.activate(config)
+    if add_panels or add_watch or (add_widget and saved.get("workspaces")):
+        desktop.activate(config, CONFIG / "plugins", saved)
     if shell_source() != source or source.read_bytes() != raw:
         raise RuntimeError("Shell settings changed during setup. Run setup again.")
-    if active and (not resuming or saved.get("workspaces") is not None):
+    if active:
         write_json(SAVED, saved)
     if config != json.loads(raw) and (active or source == SHELL):
         if (not active and saved.get("createdShell") and not SHELL.is_symlink()

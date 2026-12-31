@@ -12,6 +12,7 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from lock import provider
+from lock.build import fingerprint, runtime_name
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTRAS = ROOT / "extras"
@@ -27,6 +28,10 @@ CACHE = Path(os.getenv("XDG_CACHE_HOME") or HOME / ".cache") / "omarchy"
 PROFILE = CONFIG / "morrow/fastfetch"
 HOOKS = CONFIG / "hooks/theme-set.d"
 LOCK = provider.TARGET
+LOCK_SCRIPT = CONFIG / "morrow/lock.py"
+# Exact hook shipped with the flat lock clone. An interrupted first install
+# may have published both before it could write a receipt.
+FLAT_LOCK_SCRIPT = "ad642d8972f55f9058b560b1d8811148bb1ab812f81bab2243335cb004b7cf50"
 SHELL = CONFIG / "shell.json"
 PACKAGES = {
     "identity": CONFIG / "morrow/identity",
@@ -44,7 +49,7 @@ FILES = {
     PROFILE / "render.py": EXTRAS / "fastfetch/render.py",
     SHIBUMI: EXTRAS / SHIBUMI.name,
     FASTFETCH: EXTRAS / FASTFETCH.name,
-    CONFIG / "morrow/lock.py": EXTRAS / "lock/provider.py",
+    LOCK_SCRIPT: EXTRAS / "lock/provider.py",
     **{directory / script.name: script
        for directory in (HOOKS, CONFIG / "hooks/post-boot.d")
        for script in (EXTRAS / "49-morrow-leave", EXTRAS / "lock/99-morrow-lock")},
@@ -109,48 +114,53 @@ def package(name, *options):
     run(sys.executable, "-B", EXTRAS / name / "install.py", *options)
 
 
-def fingerprint(folder):
-    digest = hashlib.sha256()
-    for path in sorted(folder.rglob("*")):
-        digest.update(os.fsencode(path.relative_to(folder)) + b"\0")
-        if path.is_symlink():
-            digest.update(b"link:" + os.fsencode(path.readlink()))
-        elif path.is_file():
-            with path.open("rb") as stream:
-                digest.update(hashlib.file_digest(stream, "sha256").digest())
-    return digest.hexdigest()
-
-
-OLD_MARK = "aurelorn-symbol-gold.svg"
-NEW_MARK = "morrow-symbol.svg"
+def owned_lock(receipt):
+    return LOCK.is_dir() and receipt.get("lock") == fingerprint(LOCK)
 
 
 @contextmanager
-def update_mark(receipt):
-    # The stage 02 clone embeds the old filename. Change only that reference
-    # and the asset, and put both back if the installation fails.
-    old = LOCK / OLD_MARK
-    if not old.is_file() or receipt.get("lock") != fingerprint(LOCK):
+def update_lock(receipt):
+    # Only replace a previously recorded, unedited clone. Temporarily use
+    # Omarchy's provider so no service files change underneath an active lock.
+    if not owned_lock(receipt):
         yield
         return
-    provider.require_unlocked()
-    view = LOCK / "LockView.qml"
     with tempfile.TemporaryDirectory(dir=LOCK.parent, prefix=".morrow-") as tmp:
-        saved = Path(tmp)
-        shutil.copy2(view, saved / view.name)
-        (saved / "new.qml").write_text(view.read_text().replace(OLD_MARK, NEW_MARK))
-        shutil.copy2(ROOT / "assets/brand" / NEW_MARK, saved / NEW_MARK)
-        (saved / NEW_MARK).rename(LOCK / NEW_MARK)
+        old, candidate = Path(tmp) / "previous", Path(tmp) / LOCK.name
+        run(EXTRAS / "lock/install", "--build", candidate)
+        if fingerprint(candidate) == receipt["lock"]:
+            yield
+            return
+        active = provider.current() == provider.PLUGIN
         try:
-            (saved / "new.qml").replace(view)
-            old.rename(saved / OLD_MARK)
+            if active:
+                provider.enable(provider.NATIVE)
+            provider.require_unlocked()
+            if not owned_lock(receipt) or provider.current() == provider.PLUGIN:
+                raise RuntimeError("Lock provider changed during upgrade.")
+            LOCK.rename(old)
+            candidate.rename(LOCK)
+            run("omarchy-shell", "shell", "rescanPlugins")
+            if active:
+                provider.enable(provider.PLUGIN)
             yield
         except BaseException:
-            if (saved / OLD_MARK).exists():
-                (saved / OLD_MARK).rename(old)
-            (saved / view.name).replace(view)
-            (LOCK / NEW_MARK).unlink()
+            if old.exists():
+                if provider.current() == provider.PLUGIN:
+                    provider.enable(provider.NATIVE)
+                provider.require_unlocked()
+                if LOCK.exists():
+                    LOCK.rename(candidate)
+                old.rename(LOCK)
+                run("omarchy-shell", "shell", "rescanPlugins")
+            if active and provider.current() == provider.NATIVE:
+                provider.enable(provider.PLUGIN)
             raise
+
+
+def lock_service(folder):
+    entry = json.loads((folder / "manifest.json").read_bytes())["entryPoints"]["service"]
+    return (folder / entry).with_name("Service.qml").read_bytes()
 
 
 def check_lock(receipt, removing):
@@ -165,12 +175,14 @@ def check_lock(receipt, removing):
     with tempfile.TemporaryDirectory() as tmp:
         candidate = Path(tmp) / "morrow.lock"
         run(EXTRAS / "lock/install", "--build", candidate)
-        if (LOCK / OLD_MARK).is_file() and receipt.get("lock") == fingerprint(LOCK):
-            # Check the previous clone against this machine's native service.
-            (candidate / NEW_MARK).unlink()
-            shutil.copy2(LOCK / OLD_MARK, candidate)
-            view = candidate / "LockView.qml"
-            view.write_text(view.read_text().replace(NEW_MARK, OLD_MARK))
+        if not receipt and not removing and LOCK.is_dir() and provider.SAVED.is_file():
+            # The directory name covers every file in the original flat build.
+            # Only this exact, unmodified predecessor can be taken over.
+            old = fingerprint(LOCK)
+            if (candidate / runtime_name(old)).is_dir():
+                receipt["lock"] = old
+        if owned_lock(receipt) and lock_service(candidate) == lock_service(LOCK):
+            return
         if LOCK.exists() and fingerprint(candidate) != fingerprint(LOCK):
             raise RuntimeError(f"Preserving a different lock plugin in {LOCK}")
 
@@ -205,6 +217,9 @@ def check_files(receipt, removing):
         if path.is_file() and not path.is_symlink():
             if digest(path) in (digest(source), receipt.get("files", {}).get(path.name)):
                 continue
+            if (path == LOCK_SCRIPT and not receipt and not removing and provider.SAVED.is_file()
+                    and LOCK.is_dir() and digest(path) == FLAT_LOCK_SCRIPT):
+                continue
             # Hooks from the earlier manual instructions had no removal flag.
             if path.parent == HOOKS and path.read_bytes() == source.read_bytes().replace(
                     b"$1 == --remove || ", b""):
@@ -237,7 +252,12 @@ def update_identity():
     # A failed upgrade must not leave a new renderer without its artwork or
     # mix generations of the saver, dock and cursors. Stage next to each target
     # so restoration is a rename even with XDG data on a different filesystem.
-    generated = (PACKAGES["identity"], CONFIG / "plugins/morrow.dock", DATA / "icons/Morrow")
+    from identity.desktop.modules import CLONES, GROUPS
+    plugins = [CONFIG / "plugins" / ("morrow." + name)
+               for name in ("dock", "workspaces", *CLONES, *GROUPS.values())]
+    private = PACKAGES["identity"]
+    was_active = (STATE / "morrow-identity.json").is_file()
+    generated = (private, *plugins, DATA / "icons/Morrow")
     alias = HOME / ".local/share/icons/Morrow"
     new_alias = not os.path.lexists(alias) and alias != generated[-1]
     with ExitStack() as stack:
@@ -256,6 +276,11 @@ def update_identity():
         except BaseException:
             if saved:
                 package("identity", "--check", "--remove")
+            if private in saved:
+                run(sys.executable, "-B", private / "activate.py", "--remove")
+                for path in plugins:
+                    if path not in saved and (path / ".morrow-generated").is_file():
+                        shutil.rmtree(path)
             for path, old in saved.items():
                 if path in FILES:
                     if path.is_file() and not path.is_symlink() and digest(path) == digest(FILES[path]):
@@ -264,6 +289,10 @@ def update_identity():
                     if path.exists():
                         path.rename(old.with_name("failed"))
                     old.rename(path)
+            if private in saved:
+                run("omarchy-shell", "shell", "rescanPlugins")
+                if was_active:
+                    run(sys.executable, "-B", private / "activate.py")
             if new_alias and alias.is_symlink() and alias.readlink() == generated[-1]:
                 alias.unlink()
             raise
@@ -442,7 +471,7 @@ def install(receipt, backup):
     added = []
     had_lock = LOCK.exists()
     try:
-        with prepare_theme(receipt), update_mark(receipt), update_identity():
+        with prepare_theme(receipt), update_lock(receipt), update_identity():
             select("morrow")
             install_files()
             for name, location in PACKAGES.items():

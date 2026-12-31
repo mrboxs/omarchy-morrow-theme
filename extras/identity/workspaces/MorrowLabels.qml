@@ -9,11 +9,11 @@ QtObject {
   required property var widget
 
   readonly property var numerals: ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
-  readonly property color gold: widget.paletteColor("color03", "#DDBD70")
-  readonly property color alert: "#F19887"
+  readonly property color gold: "#FFE2A7"
+  readonly property color alert: "#FF9FAD"
   readonly property FontMetrics metrics: FontMetrics {
-    font.family: labels.widget.bar ? labels.widget.bar.fontFamily : Commons.Style.font.family
-    font.pixelSize: Math.max(Commons.Style.font.subtitle, labels.widget.tokens.labelSize)
+    font.family: "Liberation Sans"
+    font.pixelSize: 14
     font.weight: Font.Bold
   }
 
@@ -24,7 +24,7 @@ QtObject {
   }
 
   function cellWidth(id, roman) {
-    return Math.max(Commons.Style.space(22), Math.ceil(metrics.advanceWidth(caption(id, roman))) + 8)
+    return Math.max(roman ? (panel?.screen?.width >= 1600 ? 29 : 26) : 22, Math.ceil(metrics.advanceWidth(caption(id, roman))) + 8)
   }
 
   function rowWidth(roman) {
@@ -43,7 +43,7 @@ QtObject {
 
   function fit() {
     if (!labels || !widget || widget.renderStyle !== "numbers") return
-    if (!probe?.capacity || !probe.candidates?.length) {
+    if (widget.displayedWorkspaceIds.length <= 5 || !probe?.capacity || !probe.candidates?.length) {
       useRoman = !panel?.width || romanWidth <= panel.width
       return
     }
