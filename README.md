@@ -2,7 +2,7 @@
 
 *The day we left unwritten.*
 
-> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers) and [desktop identity](extras/identity/README.md). The desktop gallery, theme picker screenshot and [compatibility report](COMPATIBILITY.md) still show the Aurelorn starting point.
+> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers), [desktop identity](extras/identity/README.md) and Luna Lace for [development tools](extras/terminal/README.md) and [applications](extras/applications/README.md). The desktop gallery, theme picker screenshot and [compatibility report](COMPATIBILITY.md) still show the Aurelorn starting point.
 
 <p align="center">
   <img src="assets/brand/morrow-storybook.png" width="100%" alt="Morrow · The Third Turn framed by Luna Lace">
@@ -72,7 +72,7 @@ These Aurelorn reference screenshots use sample data. Select any image to open i
 
 [Morrow’s palette](colors.toml) pairs pearl text with ink purple. The active window has an amethyst border using Omarchy’s default 2 px width. The inactive border returns to translucent gray. A gold cursor and gold menu text mark the current choice.
 
-Foot and Ghostty use `bright_foreground` for both the cursor and ANSI 15, so bright white renders gold. Ordinary text and ANSI 7 stay pearl. Terminal selections use dark text on lavender. Code selections use a darker purple, `#3D3352`.
+Foot and Ghostty use `bright_foreground` for both the cursor and ANSI 15, so bright white renders gold. Ordinary text and ANSI 7 stay pearl. Terminal selections use dark text on lavender. Neovim uses `#2F1C57` for Visual mode and `#3D3352` for completion. VS Code uses `#33264B` for selected code.
 
 ## Custom cursors
 
@@ -108,7 +108,7 @@ The full installer configures compatible apps and profiles it finds on your syst
 | --- | --- |
 | [Shell](extras/README.md) | Fastfetch, Moon Dial and The Third Turn |
 | [Desktop identity](extras/identity/README.md) | Moonlit Arch, Luna Lace notifications and OSD, controls, dock, cursors and screensaver |
-| [Terminal and editor](extras/terminal/README.md) | Moonwatch for Starship, Neovim, Lazygit, tmux, FZF and Herdr |
+| [Terminal and editor](extras/terminal/README.md) | Luna Lace for Starship, Neovim, VS Code, btop, Lazygit, tmux, FZF and Herdr |
 | [Motion](extras/motion/README.md) | Window transitions, terminal opacity and reduced motion |
 | [Applications](extras/applications/README.md) | Spotify, Vesktop, Zen, Chromium, Obsidian, GTK and Qt |
 

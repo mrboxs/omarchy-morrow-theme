@@ -19,6 +19,7 @@ selectors = {
 
 source = Path(__file__).resolve().parents[1] / "vscode-theme.json"
 theme = json.loads(source.read_text())
+theme["name"] += " · One Dark"
 for base, scopes in selectors.items():
     group, = (rule for rule in theme["tokenColors"] if base in rule["scope"])
     group["scope"].extend(f"{root} {scope}" for scope in scopes for root in ("source", "text"))

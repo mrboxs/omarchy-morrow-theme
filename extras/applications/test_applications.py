@@ -118,12 +118,107 @@ class Integrations(unittest.TestCase):
     def test_unrelated_edits_survive(self):
         self.install()
         self.spot.write_text(self.spot.read_text() + "\n/* later */")
-        self.q.write_text(self.q.read_text().replace("45,72,66", "7,8,9", 1))
+        self.q.write_text(self.q.read_text().replace("191,155,255", "7,8,9", 1))
         self.look.write_text(json.dumps(json.loads(self.look.read_text()) | {"fontSize": 16}))
         self.install("--remove")
         self.assertEqual(self.spot.read_text(), CANARY + "\n/* later */")
         self.assertIn("7,8,9", self.q.read_text())
         self.assertEqual(json.loads(self.look.read_text())["fontSize"], 16)
+
+    def test_luna_lace_switch(self):
+        note = self.vault.parent / "Chapter.md"
+        note.write_bytes(b"# My chapter\r\n---\r\n")
+        color = self.spot.with_name("color.ini")
+        color.write_text("[Base]\ntext = EDE6F2\n")
+        gtk = self.config / "gtk-3.0/gtk.css"
+        gtk.write_text('@import url("thpm-theme.css");\n')
+        prefs = self.zen / "prefs.js"
+        compact = 'user_pref("zen.view.compact.hide-tabbar", true);\n'
+        prefs.write_text(compact)
+        style = self.zen / "chrome/userChrome.css"
+        self.install()
+        for path in (self.chat, self.spot, style, gtk):
+            with path.open("a") as stream:
+                stream.write("\n/* local addition */")
+        data = json.loads(self.look.read_text())
+        data["enabledCssSnippets"].append("personal")
+        data["showRibbon"] = False
+        self.look.write_text(json.dumps(data))
+        for name in ("other", "morrow", "other", "morrow"):
+            self.switch(name)
+            active = name == "morrow"
+            for path in (self.chat, self.spot, style, gtk):
+                self.assertIn("/* local addition */", path.read_text())
+                self.assertEqual(path.read_text().count("morrow-applications begin"), int(active))
+            if active:
+                css = gtk.read_text()
+                self.assertLess(css.index("thpm-theme.css"), css.index("native/gtk-3.css"))
+                self.assertIn("--morrow-player: #2B223F", self.spot.read_text())
+            saved = json.loads(self.look.read_text())
+            self.assertEqual(saved["enabledCssSnippets"],
+                             ["previous", "personal"] + (["morrow-manuscript"] if active else []))
+            self.assertFalse(saved["showRibbon"])
+            self.assertEqual(note.read_bytes(), b"# My chapter\r\n---\r\n")
+            self.assertEqual(color.read_text(), "[Base]\ntext = EDE6F2\n")
+            self.assertEqual(prefs.read_text(), compact)
+        self.install("--remove")
+        self.assertEqual(style.read_text(), self.original[style] + "\n/* local addition */")
+
+    def test_native_preferences_and_refresh(self):
+        config = self.config / "qtengine/config.json"
+        private = '{"theme":{"colorScheme":"~/private.colors","style":"Fusion"}}'
+        config.write_text(private)
+        self.install()
+        self.assertEqual(config.read_text(), private)
+        self.assertEqual(self.q.read_text(), PALETTE)
+        config.write_text('{"theme":{"colorScheme":"~/.local/state/omarchy/current/theme/qtengine.colors"}}')
+        self.command("bash", self.hook)
+        edit = self.q.read_text().replace("191,155,255", "7,8,9", 1)
+        self.q.write_text(edit)
+        self.command("bash", self.hook)
+        self.assertEqual(self.q.read_text(), edit)
+        self.command("bash", self.hook, GTK_THEME="HighContrast")
+        self.assertEqual(self.q.read_text(), PALETTE.replace("197,161,103", "7,8,9", 1))
+        self.assertEqual((self.config / "gtk-4.0/gtk.css").read_text(), CANARY + "\n")
+
+    def test_disabled_styles_are_respected(self):
+        user = self.zen / "user.js"
+        user.write_text(f'user_pref("{PREF}", false);')
+        self.install()
+        self.assertEqual(user.read_text(), f'user_pref("{PREF}", false);')
+        self.assertFalse((self.zen / "chrome/morrow-applications.css").exists())
+        self.look.write_text(self.original[self.look])
+        self.command("bash", self.hook)
+        self.assertEqual(self.look.read_text(), self.original[self.look])
+
+    def test_legacy_palette_and_new_generation(self):
+        original = "[General]\nName=Name\n" + PALETTE
+        legacy = original.replace("BackgroundNormal=197,161,103", "BackgroundNormal=45,72,66")
+        self.q.write_text(legacy.replace("ForegroundNormal=16,25,24", "ForegroundNormal=244,235,214"))
+        generation = self.current / "theme.generation"
+        generation.write_text("1")
+        self.journal.write_text(json.dumps({str(self.q): {"qt": original}}))
+        self.install()
+        self.assertIn("Name=Morrow Luna Lace", self.q.read_text())
+        self.install("--remove")
+        self.assertEqual(self.q.read_text(), original)
+        self.install()
+        generation.write_text("2")
+        updated = self.q.read_text().replace("Name=Morrow Luna Lace", "Name=Another scheme")
+        self.q.write_text(updated)
+        self.install("--remove")
+        self.assertEqual(self.q.read_text(), updated)
+
+    def test_failed_spotify_refresh_does_not_strand_other_apps(self):
+        self.install()
+        self.switch("other", FAIL="1")
+        self.assertEqual(self.spot.read_text(), CANARY)
+        self.assertEqual(self.chat.read_text(), CANARY)
+        self.assertFalse((self.vault / "snippets/morrow-manuscript.css").exists())
+        self.assertTrue(json.loads(self.journal.read_text())[str(self.spot)]["retry"])
+        self.command("bash", self.hook)
+        self.assertNotIn(str(self.spot), json.loads(self.journal.read_text()))
+        self.assertEqual((self.home / "log").read_text(), "-n refresh\n" * 3)
 
     def test_existing_preferences(self):
         (self.zen / "prefs.js").write_text(f'user_pref("{PREF}", true);')

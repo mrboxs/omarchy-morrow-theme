@@ -1,129 +1,142 @@
-/* Aurelorn · Vesktop / Omarchy Midnight. Keep role, presence and avatar colours. */
-/* Midnight's "titlebar" mode hides history and moves controls onto the channel
-   header. Keep Discord's native row independent of the 12px panel gap. */
+/* Morrow · Luna Lace · Vesktop / Omarchy Midnight
+   QuickCSS. Leave role colors, presence indicators and avatars to the client. */
 html body {
+  --gap: 12px;
   --top-bar-height: 32px;
   --top-bar-button-position: off;
   --window-controls-padding: 0px;
 }
-
 @media (forced-colors: none) and (prefers-contrast: no-preference) {
   :root:root {
-    --text-0: #101918;
-    --text-1: #F4EBD6;
-    --text-2: #E0DBCB;
-    --text-3: #BECBBC;
-    --text-4: #96ADA0;
-    --text-5: #96ADA0;
-    --bg-4: #101918;
-    --bg-3: #192725;
-    --bg-2: #2D4842;
-    --hover: #96ADA01C;
-    --active: #2D4842;
-    --active-2: #2D4842;
-    --border: #2D4842;
-    --border-hover: #527773;
-    --accent-1: #A3C9DD;
-    --accent-2: #DDBD70;
-    --accent-3: #C5A167;
-    --accent-4: #DDBD70;
-    --accent-5: #F1D894;
-    --accent-new: #D4776D;
+    --text-0: #1F1A2F;
+    --text-1: #F6EFFC;
+    --text-2: #EDE6F2;
+    --text-3: #D7CDE3;
+    --text-4: #C6B9D8;
+    --text-5: #C6B9D8;
+    --bg-1: #332A48;
+    --bg-2: #332A48;
+    --bg-3: #271F38;
+    --bg-4: #1F1A2F;
+    --hover: #DBC1FF17;
+    --active: #483562;
+    --active-2: #483562;
+    --morrow-selection: #483562;
+    --message-hover: #DBC1FF0D;
+    --border: #514063;
+    --border-hover: #A583CF;
+    --accent-1: #B8D0FF;
+    --accent-2: #FFE2A7;
+    --accent-3: #FFE2A7;
+    --accent-4: #FFCB79;
+    --accent-5: #FFCB79;
+    --accent-new: #EF8D9F;
+    --morrow-rail: #110E1A;
+    --morrow-side: #29213C;
+    --morrow-edge: inset 0 0 0 1px #57436E;
+    --morrow-title: #FFE2A7;
+    --morrow-panel-header: radial-gradient(ellipse at 6% 0, #533A72, #35274D 66%, #2A213E);
+    --morrow-chat-header: linear-gradient(105deg,#372950 0%,#29213C 64%,#29213C 100%);
+    --morrow-box: inset 0 0 0 1px #57436E;
+    --morrow-selected-text: #FFE2A7;
+    --morrow-selected-border: inset 3px 0 #BF9BFF, inset 0 0 0 1px #8061A9;
+    --morrow-ribbon: #FFE2A7;
+    --morrow-tag: #63506B;
+    --morrow-tag-text: #FFF0CA;
+    --morrow-reply: #FFE2A7;
+    --morrow-reply-text: #1F1A2F;
+    --morrow-reply-line: #BF9BFF;
   }
-
   #app-mount {
-    --focus-primary: #C5A167;
-    --background-modifier-selected: #2D4842;
-    --background-mod-strong: #2D4842;
-    --background-mentioned: #2D4842;
-    --background-mentioned-hover: #2D4842;
-    --scrollbar-thin-thumb: #527773;
-    --scrollbar-auto-thumb: #527773;
-    --text-link: #A3C9DD;
+    --focus-primary: #BF9BFF;
+    --background-modifier-selected: var(--active);
+    --background-mod-strong: var(--active);
+    --background-mentioned: #413047;
+    --background-mentioned-hover: #413047;
+    --scrollbar-thin-thumb: #826BA4;
+    --scrollbar-auto-thumb: #826BA4;
+    --text-link: #B8D0FF;
+    background-color: var(--morrow-rail);
   }
-
-  /* Friends and server navigation share a rail. Avoid changing panel widths. */
-  #app-mount :is([class^="privateChannels_"], [class^="sidebarList_"], [class^="peopleColumn_"]) {
-    background-color: #101918;
+  #app-mount :is([class^="privateChannels_"], [class^="sidebarList_"], [class^="panels_"]) {
+    background-color: var(--morrow-side);
+    box-shadow: var(--morrow-edge);
   }
-
+  #app-mount :is([class^="peopleColumn_"], [class^="chatContent_"], [class^="chat_"]) {
+    background-color: var(--bg-4);
+  }
   #app-mount :is([class^="membersWrap_"], [class^="members_"], [class^="nowPlayingColumn_"],
-                 [class^="nowPlayingColumn_"] [class^="scroller_"]) {
-    background-color: #192725 !important;
+    [class^="nowPlayingColumn_"] [class^="scroller_"]) { background-color: var(--bg-3) !important; }
+  #app-mount :is([class^="members_"], [class^="nowPlayingColumn_"]) { box-shadow: var(--morrow-edge); }
+  #app-mount [class^="sidebarList_"] [class^="header_"] {
+    background-image: var(--morrow-panel-header);
+    color: var(--morrow-title);
   }
-
-  #app-mount :is([role="tab"][class*="addFriend_"], [role="tab"][data-tab-id="ADD_FRIEND"]):not([aria-disabled="true"]) {
-    background-color: #C5A167 !important;
-    color: #101918 !important;
+  #app-mount :is([class^="chat_"],[class^="page_"]) [class^="title_"][class*="container_"] {
+    background-image: var(--morrow-chat-header);
+  }
+  #app-mount [class^="sidebarList_"] [class^="header_"] [class^="name_"] {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #app-mount [class^="sidebarList_"] [class^="header_"] [class^="name_"]::after {
+    content:""; display:inline-block; width:74px; height:15px; margin-inline-start:12px;
+    vertical-align:middle; background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iMTg0IiB2aWV3Qm94PSIwIDAgOTYwIDE4NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJNb3Jyb3cgwrcgTHVuYSBMYWNlIMK3IGRpdmlkZXIiPjx0aXRsZT5Nb3Jyb3cgwrcgTHVuYSBMYWNlIMK3IGRpdmlkZXI8L3RpdGxlPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNMTEgOTEgQzE0MSAxMDggMTgzIDQyIDI5MSA2MSBDMTkxIDYwIDE1NCAxMTcgMTEgOTFaIi8+CjxwYXRoIGZpbGw9IiNCRjlCRkYiIGQ9Ik05NDkgOTEgQzgxOSAxMDggNzc3IDQyIDY2OSA2MSBDNzY5IDYwIDgwNiAxMTcgOTQ5IDkxWiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjYgNzQgQzE0OCAxMTggMjE3IDQzIDMxOSA4MyBDMjEwIDUzIDE1MiAxMjkgMjYgNzRaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik05MzQgNzQgQzgxMiAxMTggNzQzIDQzIDY0MSA4MyBDNzUwIDUzIDgwOCAxMjkgOTM0IDc0WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMTE3IDk0IFExNDUgMTA3IDE3NyA4NCBRMTM5IDc5IDExNyA5NFoiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTg0MyA5NCBRODE1IDEwNyA3ODMgODQgUTgyMSA3OSA4NDMgOTRaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTQ1OCA4NiBDNDIzIDM2IDM2MiA4IDI5MiAyMiBDMzA4IDUyIDMzOCA5NSAzODMgOTMgUTQxOSA4OSA0NTggODZaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTUwMiA4NiBDNTM3IDM2IDU5OCA4IDY2OCAyMiBDNjUyIDUyIDYyMiA5NSA1NzcgOTMgUTU0MSA4OSA1MDIgODZaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik0yOTYgMjMgQzM0OSAzMCA0MTMgNDkgNDU2IDg0IEM0MDIgNTMgMzU0IDM3IDI5NiAyM1oiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTY2NCAyMyBDNjExIDMwIDU0NyA0OSA1MDQgODQgQzU1OCA1MyA2MDYgMzcgNjY0IDIzWiIvPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNMzI0IDQ5IEMzNjQgNzkgNDA3IDU5IDQ0OSA4NSBRMzY0IDg1IDMyNCA0OVoiLz4KPHBhdGggZmlsbD0iI0JGOUJGRiIgZD0iTTYzNiA0OSBDNTk2IDc5IDU1MyA1OSA1MTEgODUgUTU5NiA4NSA2MzYgNDlaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik0zNDkgNDcgUTM0OS45IDU0LjY1IDM1NSA1NiBRMzQ5LjkgNTcuMzUgMzQ5IDY1IFEzNDguMSA1Ny4zNSAzNDMgNTYgUTM0OC4xIDU0LjY1IDM0OSA0N1oiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTYxMSA0NyBRNjEwLjEgNTQuNjUgNjA1IDU2IFE2MTAuMSA1Ny4zNSA2MTEgNjUgUTYxMS45IDU3LjM1IDYxNyA1NiBRNjExLjkgNTQuNjUgNjExIDQ3WiIvPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNCRjlCRkYiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGQ9Ik00NTEgOTggQzQxNCA5OSAzODAgMTA2IDM1NiAxMDMgQzM2NSAxMzkgNDEwIDE0NiA0NTEgOThaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTUwOSA5OCBDNTQ2IDk5IDU4MCAxMDYgNjA0IDEwMyBDNTk1IDEzOSA1NTAgMTQ2IDUwOSA5OFoiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTQ0NSAxMDEgQzM4MiAxODIgMzIxIDc5IDE2NiAxNDMgQzMwMiA5NyAzODMgMTY0IDQ0NSAxMDFaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik01MTUgMTAxIEM1NzggMTgyIDYzOSA3OSA3OTQgMTQzIEM2NTggOTcgNTc3IDE2NCA1MTUgMTAxWiIvPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNNDI3IDEyMiBDMzcwIDIxMSAyNjAgMTA0IDEyMCAxMzQgQzI2MCA4OSAzNjYgMTk4IDQyNyAxMjJaIi8+CjxwYXRoIGZpbGw9IiNCRjlCRkYiIGQ9Ik01MzMgMTIyIEM1OTAgMjExIDcwMCAxMDQgODQwIDEzNCBDNzAwIDg5IDU5NCAxOTggNTMzIDEyMloiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTE0MC40IDE0OSBDMTQwLjQgMTQyLjg2ODIgMTQ5LjYgMTQyLjg2ODIgMTQ5LjYgMTQ5IEMxNDkuNiAxNTUuMTMxOCAxNDAuNCAxNTUuMTMxOCAxNDAuNCAxNDlaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik04MTkuNiAxNDkgQzgxOS42IDE0Mi44NjgyIDgxMC40IDE0Mi44NjgyIDgxMC40IDE0OSBDODEwLjQgMTU1LjEzMTggODE5LjYgMTU1LjEzMTggODE5LjYgMTQ5WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjQ3IDgyIEwyNjAgODYgTDI0NyA5MCBMMjM0IDg2WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNNzEzIDgyIEw3MDAgODYgTDcxMyA5MCBMNzI2IDg2WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjUzIDMwIFEyNTQuNjggMzcuNiAyNjAgNDAgUTI1NC42OCA0Mi40IDI1MyA1MCBRMjUxLjMyIDQyLjQgMjQ2IDQwIFEyNTEuMzIgMzcuNiAyNTMgMzBaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik03MDcgMzAgUTcwNS4zMTk5OTk5OTk5OTk5IDM3LjYgNzAwIDQwIFE3MDUuMzE5OTk5OTk5OTk5OSA0Mi40IDcwNyA1MCBRNzA4LjY4MDAwMDAwMDAwMDEgNDIuNCA3MTQgNDAgUTcwOC42ODAwMDAwMDAwMDAxIDM3LjYgNzA3IDMwWiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNNDgwIDQ4IFE0ODUuNSA4MS41Mzk5OTk5OTk5OTk5OSA1MDUgOTEgUTQ4NS41IDEwMC40NjAwMDAwMDAwMDAwMSA0ODAgMTM0IFE0NzQuNSAxMDAuNDYwMDAwMDAwMDAwMDEgNDU1IDkxIFE0NzQuNSA4MS41Mzk5OTk5OTk5OTk5OSA0ODAgNDhaIi8+CjxwYXRoIGZpbGw9IiNEQkMxRkYiIGQ9Ik00ODAgMjUgTDQ4NC42IDMyIEw0ODAgMzkgTDQ3NS40IDMyWiIvPgo8cGF0aCBmaWxsPSIjREJDMUZGIiBkPSJNNDgwIDE0MyBMNDg0LjYgMTUwIEw0ODAgMTU3IEw0NzUuNCAxNTBaIi8+Cjwvc3ZnPgo=") center/contain no-repeat;
+  }
+  #app-mount :is([role="tab"][class*="addFriend_"],[role="tab"][data-tab-id="ADD_FRIEND"]):not([aria-disabled="true"],:disabled) {
+    background-color: var(--accent-3) !important;
+    color: var(--text-0) !important;
     font-weight: 650;
   }
-  #app-mount [role="tab"][class*="addFriend_"]:hover:not([aria-disabled="true"]) {
-    background-color: #DDBD70 !important;
+  #app-mount [role="tab"][class*="addFriend_"]:hover:not([aria-disabled="true"],:disabled) {
+    background-color: var(--accent-4) !important;
   }
-
-  #app-mount :is([class*="modeSelected_"] [class^="link_"],
-                 [class^="privateChannels_"] [class^="selected_"],
-                 [class^="privateChannels_"] [class*=" selected_"],
-                 [class^="sidebarList_"] a[aria-current="page"]) {
-    background-color: #2D4842 !important;
-    color: #F4EBD6;
+  #app-mount :is([class*="modeSelected_"] [class^="link_"], [class^="privateChannels_"] [class^="selected_"],
+    [class^="privateChannels_"] [class*=" selected_"], [class^="sidebarList_"] a[aria-current="page"]) {
+    background-color: var(--morrow-selection) !important;
+    color: var(--morrow-selected-text);
+    box-shadow: var(--morrow-selected-border);
   }
-  #app-mount [class*="modeSelected_"] [class^="name_"] { color: #F4EBD6; }
-
+  #app-mount :is([class*="modeSelected_"],[class^="privateChannels_"] [class*="selected_"]) [class^="name_"] {
+    color: var(--morrow-selected-text);
+  }
   #app-mount [class*="message_"] {
-    /* Midnight draws a second stripe on mentions and active reply targets. */
-    &:is([class*="mentioned_"], [class*="hasReply_"], [class*="replying_"])::before {
-      content: none;
-    }
-
-    /* Discord marks incoming pings on the row. Quoted text may contain old mentions. */
+    &:is([class*="mentioned_"], [class*="hasReply_"], [class*="replying_"])::before { content: none; }
     &[class*="mentioned_"] {
       background: var(--background-mentioned);
-      box-shadow: inset 2px 0 #C5A167;
-
-      /* Vencord's optional ThemeAttributes can identify the sender explicitly. */
-      &:where([data-is-self="true"]) {
-        background: transparent;
-        box-shadow: none;
-      }
+      box-shadow: inset 2px 0 var(--morrow-ribbon);
+      &:where([data-is-self="true"]) { background: transparent; box-shadow: none; }
     }
-
-    /* Reply context alone only matters while the row is highlighted. */
     &:is([class*="replying_"], [data-flash="true"], [data-flash="true"] *),
-    &:is(:hover, [class*="highlighted_"]):is([class*="hasReply_"],
-        :has([class*="repliedMessage_"], [id^="message-reply-context-"])) {
-      background: #C5A167 !important;
-      box-shadow: inset 2px 0 #2D4842;
-      color: #101918;
-
-      & :is([class*="messageContent_"], [class*="repliedMessage_"], [class*="repliedTextContent_"],
-            [class*="timestamp_"], [class*="username_"]:not([style*="color"]), time) {
-        color: #101918;
+    &:is(:hover,[class*="highlighted_"]):is([class*="hasReply_"],
+      :has([class*="repliedMessage_"],[id^="message-reply-context-"])) {
+      background: var(--morrow-reply) !important;
+      box-shadow: inset 2px 0 var(--morrow-reply-line);
+      color: var(--morrow-reply-text);
+      & :is([class*="messageContent_"],[class*="repliedMessage_"],[class*="repliedTextContent_"],
+        [class*="timestamp_"],[class*="username_"]:not([style*="color"]),time) {
+        color: var(--morrow-reply-text);
       }
-      & [class*="repliedMessage_"]::before { border-color: #2D4842; }
-      /* Keep server role colours on a dark backing without moving the label. */
-      & [class*="username_"][style*="color"] {
-        background-color: #101918;
-        border-radius: 3px;
-      }
+      & [class*="repliedMessage_"]::before {border-color:var(--morrow-reply-text)}
+      & [class*="username_"][style*="color"] {background-color:#1F1A2F;border-radius:3px}
     }
   }
-  #app-mount [class*="messageContent_"] [class*="mention"]:not([class*="roleMention"], [style]) {
-    background-color: #2D4842;
-    color: #F4EBD6;
+  #app-mount [class*="messageContent_"] [class*="mention"]:not([class*="roleMention"],[style]) {
+    background-color: var(--morrow-tag);
+    color: var(--morrow-tag-text);
   }
-  #app-mount [class*="repliedMessage_"]::before { border-color: #527773; }
-  #app-mount [class*="numberBadge_"] {
-    color: #070D0C !important;
-    background-color: #D4776D !important;
-  }
+  #app-mount [class*="repliedMessage_"]::before { border-color: #A583CF; }
+  #app-mount [class*="numberBadge_"] {color:#1F1A2F !important;background-color:#EF8D9F !important}
   #app-mount [class^="channelTextArea_"] [class^="scrollableContainer_"] {
-    background-color: #192725;
+    background-color: var(--bg-2);
+    box-shadow: var(--morrow-box);
   }
   #app-mount [class^="channelTextArea_"]:focus-within [class^="scrollableContainer_"],
   #app-mount [class^="searchBar_"]:focus-within {
-    outline: 2px solid #C5A167;
+    outline: 2px solid var(--focus-primary);
     outline-offset: -2px;
-    caret-color: #F4EBD6;
+    caret-color: var(--text-1);
   }
 }

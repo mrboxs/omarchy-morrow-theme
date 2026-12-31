@@ -1,105 +1,129 @@
-/* Aurelorn · Zen Browser. Import from chrome/userChrome.css only.
-   Keep Zen's sidebar width, compact-mode logic, containers and site indicators. */
+/* Morrow · Luna Lace · Zen Browser
+   Load through chrome/userChrome.css. Scope all colors to regular browser windows.
+   Zen owns the tab layout, sidebar width, corner geometry, hover and hiding. */
 @-moz-document url("chrome://browser/content/browser.xhtml") {
   @media (forced-colors: none) and (prefers-contrast: no-preference) {
     #main-window:not([privatebrowsingmode], [zen-private-window="true"], [zen-little-window]) {
-      --morrow-wood: #0B1211;
-      --morrow-forest: #101918;
-      --morrow-pine: #192725;
-      --morrow-selection: #2D4842;
-      --morrow-text: #E0DBCB;
-      --morrow-bright: #F4EBD6;
-      --morrow-gold: #C5A167;
+      --morrow-frame: #191426;
+      --morrow-panel: #29213C;
+      --morrow-side: linear-gradient(170deg,#35294D 0%,#29213C 26%,#252036 100%);
+      --morrow-toolbar: #29213C;
+      --morrow-field: #1A1528;
+      --morrow-pop: #271F39;
+      --morrow-text: #EDE6F2;
+      --morrow-muted: #C9BCDD;
+      --morrow-hover: #3A2F51;
+      --morrow-selected: #483562;
+      --morrow-chosen: #FFE2A7;
+      --morrow-label: #FFE2A7;
+      --morrow-edge: inset 3px 0 #BF9BFF, inset 0 0 0 1px #8061A9;
+      --morrow-accent: #FFE2A7;
+      --morrow-rule: #584370;
+      --morrow-focus: #BF9BFF;
+      --morrow-url: #B8D0FF;
+      --morrow-border: #745993;
 
-      /* Both planes are used when Zen switches workspaces. */
-      --zen-main-browser-background: var(--morrow-forest) !important;
-      --zen-main-browser-background-old: var(--morrow-forest) !important;
-      --zen-main-browser-background-toolbar: var(--morrow-forest) !important;
-      --zen-main-browser-background-toolbar-old: var(--morrow-forest) !important;
-      --zen-navigator-toolbox-background: var(--morrow-forest) !important;
+      /* Both background layers participate in workspace transitions. */
+      --zen-main-browser-background: var(--morrow-frame) !important;
+      --zen-main-browser-background-old: var(--morrow-frame) !important;
+      --zen-main-browser-background-toolbar: var(--morrow-side) !important;
+      --zen-main-browser-background-toolbar-old: var(--morrow-side) !important;
+      --zen-navigator-toolbox-background: var(--morrow-side) !important;
       --toolbox-textcolor: var(--morrow-text) !important;
       --toolbar-color: var(--morrow-text) !important;
       --toolbar-text-color: var(--morrow-text) !important;
       --toolbar-color-scheme: dark !important;
-      --toolbarbutton-background-color-hover: var(--morrow-pine) !important;
-      --toolbarbutton-background-color-active: var(--morrow-selection) !important;
-      --zen-sidebar-themed-icon-fill: #96ADA0 !important;
-      --zen-split-active-shadow: 0 0 0 2px var(--morrow-gold) !important;
+      --toolbarbutton-background-color-hover: var(--morrow-hover) !important;
+      --toolbarbutton-background-color-active: var(--morrow-hover) !important;
+      --zen-sidebar-themed-icon-fill: var(--morrow-muted) !important;
+      --zen-split-active-shadow: 0 0 0 2px var(--morrow-focus) !important;
+      --zen-compact-mode-toolbar-outline-color: var(--morrow-border) !important;
 
-      /* In compact mode the toolbox includes the hover target outside the panel.
-         Paint only Zen's inset surface, where it sets both workspace gradients. */
+      /* Leave the compact hover zone transparent around Zen's inset panel. */
       @media -moz-pref("zen.view.compact.hide-tabbar") or -moz-pref("zen.view.use-single-toolbar") {
         &[zen-compact-mode="true"] #navigator-toolbox {
-          --zen-navigator-toolbox-background: transparent;
-
+          --zen-navigator-toolbox-background: transparent !important;
           & #titlebar .zen-toolbar-background {
-            --zen-main-browser-background-toolbar: var(--morrow-forest) !important;
-            --zen-main-browser-background-toolbar-old: var(--morrow-forest) !important;
+            --zen-main-browser-background-toolbar: var(--morrow-side) !important;
+            --zen-main-browser-background-toolbar-old: var(--morrow-side) !important;
           }
         }
       }
-
       & #zen-appcontent-navbar-wrapper #nav-bar {
-        background-color: var(--morrow-pine) !important;
+        background-color: var(--morrow-toolbar) !important;
+        background-image: linear-gradient(90deg,#35294D,#261F3A 65%) !important;
       }
-
+      & .zen-current-workspace-indicator-name {
+        color: var(--morrow-label) !important;
+      }
+      &[zen-sidebar-expanded="true"] .zen-current-workspace-indicator:not(:hover,[open="true"])::after {
+        content: "";
+        order: 4;
+        align-self: center;
+        pointer-events: none;
+        flex: 0 1 81px;
+        min-width: 0;
+        height: 16px;
+        background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iMTg0IiB2aWV3Qm94PSIwIDAgOTYwIDE4NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJNb3Jyb3cgwrcgTHVuYSBMYWNlIMK3IGRpdmlkZXIiPjx0aXRsZT5Nb3Jyb3cgwrcgTHVuYSBMYWNlIMK3IGRpdmlkZXI8L3RpdGxlPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNMTEgOTEgQzE0MSAxMDggMTgzIDQyIDI5MSA2MSBDMTkxIDYwIDE1NCAxMTcgMTEgOTFaIi8+CjxwYXRoIGZpbGw9IiNCRjlCRkYiIGQ9Ik05NDkgOTEgQzgxOSAxMDggNzc3IDQyIDY2OSA2MSBDNzY5IDYwIDgwNiAxMTcgOTQ5IDkxWiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjYgNzQgQzE0OCAxMTggMjE3IDQzIDMxOSA4MyBDMjEwIDUzIDE1MiAxMjkgMjYgNzRaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik05MzQgNzQgQzgxMiAxMTggNzQzIDQzIDY0MSA4MyBDNzUwIDUzIDgwOCAxMjkgOTM0IDc0WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMTE3IDk0IFExNDUgMTA3IDE3NyA4NCBRMTM5IDc5IDExNyA5NFoiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTg0MyA5NCBRODE1IDEwNyA3ODMgODQgUTgyMSA3OSA4NDMgOTRaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTQ1OCA4NiBDNDIzIDM2IDM2MiA4IDI5MiAyMiBDMzA4IDUyIDMzOCA5NSAzODMgOTMgUTQxOSA4OSA0NTggODZaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTUwMiA4NiBDNTM3IDM2IDU5OCA4IDY2OCAyMiBDNjUyIDUyIDYyMiA5NSA1NzcgOTMgUTU0MSA4OSA1MDIgODZaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik0yOTYgMjMgQzM0OSAzMCA0MTMgNDkgNDU2IDg0IEM0MDIgNTMgMzU0IDM3IDI5NiAyM1oiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTY2NCAyMyBDNjExIDMwIDU0NyA0OSA1MDQgODQgQzU1OCA1MyA2MDYgMzcgNjY0IDIzWiIvPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNMzI0IDQ5IEMzNjQgNzkgNDA3IDU5IDQ0OSA4NSBRMzY0IDg1IDMyNCA0OVoiLz4KPHBhdGggZmlsbD0iI0JGOUJGRiIgZD0iTTYzNiA0OSBDNTk2IDc5IDU1MyA1OSA1MTEgODUgUTU5NiA4NSA2MzYgNDlaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik0zNDkgNDcgUTM0OS45IDU0LjY1IDM1NSA1NiBRMzQ5LjkgNTcuMzUgMzQ5IDY1IFEzNDguMSA1Ny4zNSAzNDMgNTYgUTM0OC4xIDU0LjY1IDM0OSA0N1oiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTYxMSA0NyBRNjEwLjEgNTQuNjUgNjA1IDU2IFE2MTAuMSA1Ny4zNSA2MTEgNjUgUTYxMS45IDU3LjM1IDYxNyA1NiBRNjExLjkgNTQuNjUgNjExIDQ3WiIvPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNCRjlCRkYiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGQ9Ik00NTEgOTggQzQxNCA5OSAzODAgMTA2IDM1NiAxMDMgQzM2NSAxMzkgNDEwIDE0NiA0NTEgOThaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTUwOSA5OCBDNTQ2IDk5IDU4MCAxMDYgNjA0IDEwMyBDNTk1IDEzOSA1NTAgMTQ2IDUwOSA5OFoiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTQ0NSAxMDEgQzM4MiAxODIgMzIxIDc5IDE2NiAxNDMgQzMwMiA5NyAzODMgMTY0IDQ0NSAxMDFaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik01MTUgMTAxIEM1NzggMTgyIDYzOSA3OSA3OTQgMTQzIEM2NTggOTcgNTc3IDE2NCA1MTUgMTAxWiIvPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNNDI3IDEyMiBDMzcwIDIxMSAyNjAgMTA0IDEyMCAxMzQgQzI2MCA4OSAzNjYgMTk4IDQyNyAxMjJaIi8+CjxwYXRoIGZpbGw9IiNCRjlCRkYiIGQ9Ik01MzMgMTIyIEM1OTAgMjExIDcwMCAxMDQgODQwIDEzNCBDNzAwIDg5IDU5NCAxOTggNTMzIDEyMloiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTE0MC40IDE0OSBDMTQwLjQgMTQyLjg2ODIgMTQ5LjYgMTQyLjg2ODIgMTQ5LjYgMTQ5IEMxNDkuNiAxNTUuMTMxOCAxNDAuNCAxNTUuMTMxOCAxNDAuNCAxNDlaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik04MTkuNiAxNDkgQzgxOS42IDE0Mi44NjgyIDgxMC40IDE0Mi44NjgyIDgxMC40IDE0OSBDODEwLjQgMTU1LjEzMTggODE5LjYgMTU1LjEzMTggODE5LjYgMTQ5WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjQ3IDgyIEwyNjAgODYgTDI0NyA5MCBMMjM0IDg2WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNNzEzIDgyIEw3MDAgODYgTDcxMyA5MCBMNzI2IDg2WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjUzIDMwIFEyNTQuNjggMzcuNiAyNjAgNDAgUTI1NC42OCA0Mi40IDI1MyA1MCBRMjUxLjMyIDQyLjQgMjQ2IDQwIFEyNTEuMzIgMzcuNiAyNTMgMzBaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik03MDcgMzAgUTcwNS4zMTk5OTk5OTk5OTk5IDM3LjYgNzAwIDQwIFE3MDUuMzE5OTk5OTk5OTk5OSA0Mi40IDcwNyA1MCBRNzA4LjY4MDAwMDAwMDAwMDEgNDIuNCA3MTQgNDAgUTcwOC42ODAwMDAwMDAwMDAxIDM3LjYgNzA3IDMwWiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNNDgwIDQ4IFE0ODUuNSA4MS41Mzk5OTk5OTk5OTk5OSA1MDUgOTEgUTQ4NS41IDEwMC40NjAwMDAwMDAwMDAwMSA0ODAgMTM0IFE0NzQuNSAxMDAuNDYwMDAwMDAwMDAwMDEgNDU1IDkxIFE0NzQuNSA4MS41Mzk5OTk5OTk5OTk5OSA0ODAgNDhaIi8+CjxwYXRoIGZpbGw9IiNEQkMxRkYiIGQ9Ik00ODAgMjUgTDQ4NC42IDMyIEw0ODAgMzkgTDQ3NS40IDMyWiIvPgo8cGF0aCBmaWxsPSIjREJDMUZGIiBkPSJNNDgwIDE0MyBMNDg0LjYgMTUwIEw0ODAgMTU3IEw0NzUuNCAxNTBaIi8+Cjwvc3ZnPgo=") center / contain no-repeat;
+      }
       & .tabbrowser-tab {
-        --tab-background-color-selected: var(--morrow-selection) !important;
-        --tab-background-color-hover: var(--morrow-pine) !important;
-        --tab-selected-textcolor: var(--morrow-bright) !important;
+        --tab-background-color-selected: var(--morrow-selected) !important;
+        --tab-background-color-hover: var(--morrow-hover) !important;
+        --tab-selected-textcolor: var(--morrow-chosen) !important;
       }
-
       & .tabbrowser-tab:is([pinned], [zen-essential="true"]):not([visuallyselected], [multiselected])
         > .tab-stack > .tab-background {
-        background-color: var(--morrow-pine) !important;
+        background-color: var(--morrow-hover) !important;
       }
-
       & .tabbrowser-tab[visuallyselected] > .tab-stack > .tab-background {
-        --zen-essential-tab-selected-bg: var(--morrow-selection) !important;
-        --zen-essential-tab-selected-bg-hover: var(--morrow-selection) !important;
-        background-color: var(--morrow-selection) !important;
+        --zen-essential-tab-selected-bg: var(--morrow-selected) !important;
+        --zen-essential-tab-selected-bg-hover: var(--morrow-selected) !important;
+        background-color: var(--morrow-selected) !important;
+        box-shadow: var(--morrow-edge) !important;
       }
-
       & .tabbrowser-tab[visuallyselected] > .tab-stack > .tab-content .tab-label {
-        color: var(--morrow-bright) !important;
+        color: var(--morrow-chosen) !important;
       }
-
-      /* Zen uses a separate New Tab button while its floating address bar is open. */
+      & .tabbrowser-tab[visuallyselected] .tab-close-button {
+        color: var(--morrow-chosen) !important;
+      }
       & #tabs-newtab-button[in-urlbar] {
-        background-color: var(--morrow-selection) !important;
-        color: var(--morrow-bright) !important;
+        background-color: var(--morrow-selected) !important;
+        color: var(--morrow-chosen) !important;
+        box-shadow: var(--morrow-edge) !important;
       }
-
       & #urlbar {
-        /* Keep placeholder text legible against the dark field on light desktops. */
         color-scheme: dark !important;
         --toolbar-field-color: var(--morrow-text) !important;
-        --toolbar-field-focus-color: var(--morrow-bright) !important;
+        --toolbar-field-focus-color: var(--morrow-text) !important;
         --toolbar-field-text-color: var(--morrow-text) !important;
-        --urlbarView-url-color: #A3C9DD !important;
+        --urlbarView-url-color: var(--morrow-url) !important;
+        --zen-urlbar-view-url-color: var(--morrow-url) !important;
+        --zen-urlbar-floating-outline-color: var(--morrow-focus) !important;
       }
-
       & #urlbar > :is(.urlbar-background, #urlbar-background) {
-        background-color: var(--morrow-wood) !important;
+        background-color: var(--morrow-field) !important;
       }
-
+      & #urlbar[open] > :is(.urlbar-background, #urlbar-background) {
+        background-color: var(--morrow-pop) !important;
+      }
       & #urlbar[focused="true"]:not([suppress-focus-border]) > :is(.urlbar-background, #urlbar-background) {
-        outline: 2px solid var(--morrow-gold) !important;
+        outline: 2px solid var(--morrow-focus) !important;
         outline-offset: -2px !important;
       }
-
       & #urlbar-input::selection {
-        background-color: var(--morrow-selection) !important;
-        color: var(--morrow-bright) !important;
+        background-color: #DBC1FF !important;
+        color: #1F1A2F !important;
       }
-
       & .urlbarView-row[selected] {
-        --zen-selected-bg: var(--morrow-selection) !important;
-        background-color: var(--morrow-selection) !important;
+        --zen-selected-bg: var(--morrow-selected) !important;
+        --zen-selected-color: var(--morrow-chosen) !important;
+        background-color: var(--morrow-selected) !important;
+        box-shadow: var(--morrow-edge) !important;
       }
-
-      & .urlbarView-row[selected] :is(.urlbarView-title, .urlbarView-url, .urlbarView-action) {
-        color: var(--morrow-bright) !important;
+      & .urlbarView-row[selected] :is(.urlbarView-title,.urlbarView-url,.urlbarView-action,.urlbarView-title-separator,
+        .urlbarView-action-icon,.urlbarView-title strong,.urlbarView-url strong,.urlbarView-action strong) {
+        color: var(--morrow-chosen) !important;
       }
     }
   }

@@ -1,49 +1,49 @@
-"""Adapt the selection groups of Omarchy's generated qtengine.colors in place."""
-
-# KColorScheme reads the inactive subgroup separately. Disabled controls keep
-# the effects defined by the installed theme. DecorationFocus remains gold.
-GROUPS = ("[Colors:Selection]", "[Colors:Selection][Inactive]")
-VALUES = {
-    "BackgroundNormal": "45,72,66",
-    "BackgroundAlternate": "25,39,37",
-    "ForegroundNormal": "244,235,214",
-    "ForegroundInactive": "190,203,188",
-    "ForegroundActive": "244,235,214",
-    "ForegroundLink": "163,201,221",
-    "ForegroundVisited": "217,173,202",
-    "ForegroundNegative": "241,152,135",
-    "ForegroundNeutral": "241,216,148",
-    "ForegroundPositive": "186,212,156",
-}
+"""Apply the Luna Lace palette only to matching fields in Omarchy's scheme."""
+from pathlib import Path
 
 
-def _fields(text):
-    """Index only the exact keys we own and preserve comments and layout."""
-    group = None
+def fields(text):
+    section = ""
     for index, line in enumerate(text.splitlines(keepends=True)):
         row = line.strip()
         if row.startswith("["):
-            group = row
-        if group not in GROUPS:
-            continue
+            section = row
         name, sep, value = row.partition("=")
-        if sep and name.strip() in VALUES:
-            yield index, (group, name.strip()), value.strip()
+        if sep and (section.startswith("[Colors:") or (section, name) == ("[General]", "Name")):
+            yield index, (section, name.strip()), value.strip()
 
 
-def render(text: str) -> str:
+def values(text):
+    return {key: value for _, key, value in fields(text)}
+
+
+LACE = values(Path(__file__).with_name("qtengine.colors").read_text())
+
+
+def replace(text, palette, expected=None):
     lines = text.splitlines(keepends=True)
-    for index, (_, key), value in _fields(text):
-        if value:
-            lines[index] = lines[index].replace(value, VALUES[key], 1)
+    for index, key, value in fields(text):
+        if value and key in palette and (expected is None or expected.get(key) == value):
+            name, sep, current = lines[index].partition("=")
+            lines[index] = name + sep + current.replace(value, palette[key], 1)
     return "".join(lines)
 
 
-def restore(text: str, original: str) -> str:
-    """Undo the overlay without rolling back later edits to the color scheme."""
-    previous = {field: value for _, field, value in _fields(original)}
-    lines = text.splitlines(keepends=True)
-    for index, field, value in _fields(text):
-        if value == VALUES[field[1]] and field in previous:
-            lines[index] = lines[index].replace(value, previous[field], 1)
-    return "".join(lines)
+def render(text):
+    return replace(text, LACE)
+
+
+def restore(text, original, applied=None):
+    # Pre-Luna Lace journals only stored the base, with two green selection groups.
+    if applied is None:
+        old = dict(zip(("BackgroundNormal", "BackgroundAlternate", "ForegroundNormal",
+                        "ForegroundInactive", "ForegroundActive", "ForegroundLink",
+                        "ForegroundVisited", "ForegroundNegative", "ForegroundNeutral",
+                        "ForegroundPositive"),
+                       ("45,72,66", "25,39,37", "244,235,214", "190,203,188", "244,235,214",
+                        "163,201,221", "217,173,202", "241,152,135", "241,216,148", "186,212,156")))
+        expected = {(group, name): rgb for group in ("[Colors:Selection]", "[Colors:Selection][Inactive]")
+                    for name, rgb in old.items()}
+    else:
+        expected = values(applied)
+    return replace(text, values(original), expected)

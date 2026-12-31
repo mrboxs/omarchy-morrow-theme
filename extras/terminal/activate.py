@@ -61,4 +61,7 @@ def lock():
 
 if __name__ == "__main__":
     with lock():
-        sync(*sys.argv[1:2])
+        if sys.argv[1:] == ["--remove"]:
+            sync(remove=True)
+        else:
+            sync(*sys.argv[1:2])

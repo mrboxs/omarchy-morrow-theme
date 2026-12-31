@@ -88,22 +88,22 @@ class Prompt(unittest.TestCase):
                 self.assertIn(token, top)
             if suffix == "-ascii":
                 self.assertTrue(top.isascii())
-                self.assertRegex(top, r"-+\* 3s \d\d:\d\d x 127 $")
-                self.assertEqual(bottom, ">")
+                self.assertRegex(top, r"-+\* 3s \d\d:\d\d x 127$")
+                self.assertEqual(bottom, "+->")
             else:
-                self.assertTrue(top.startswith(" "))
+                self.assertTrue(top.startswith("╭─ " if suffix else "╭─   "))
                 self.assertIn("branch feat/", top)
-                rule = "─+◆ 3s " if suffix else "─+ ◆ 3s · "
-                self.assertRegex(top, rule + r"\d\d:\d\d × 127 $")
-                self.assertEqual(bottom, "◈")
+                rule = "─+◇ 3s " if suffix else "─+◇─ 3s · "
+                self.assertRegex(top, rule + r"\d\d:\d\d × 127$")
+                self.assertEqual(bottom, "╰─◈")
         self.env.pop("VIRTUAL_ENV")
         self.env["STARSHIP_CONFIG"] = str(self.profiles / "starship.toml")
         top, bottom = prompt(self.root, 76, 0, duration=1999)
         self.assertEqual(len(top), 76)
-        self.assertRegex(top, r"^ ~ ─+ ◆ \d\d:\d\d ✓$")
-        self.assertEqual(bottom, "◈")
+        self.assertRegex(top, r"^╭─   ~ ─+◇─ \d\d:\d\d ✓$")
+        self.assertEqual(bottom, "╰─◈")
         top, _ = prompt(self.root, 76, 0, duration=2000)
-        self.assertRegex(top, r"^ ~ ─+ ◆ 2s · \d\d:\d\d ✓$")
+        self.assertRegex(top, r"^╭─   ~ ─+◇─ 2s · \d\d:\d\d ✓$")
         self.env["STARSHIP_SHELL"] = "zsh"
         self.assertIn("❮", prompt(repo, 90, 0, "vicmd")[1])
 

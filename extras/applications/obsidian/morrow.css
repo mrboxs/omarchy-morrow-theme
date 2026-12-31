@@ -1,63 +1,78 @@
-/* Aurelorn · The Dusk Gate. Dark-mode snippet for Obsidian.
-   Retain the vault's text font, zoom, readable-line toggle and editor behaviour. */
+/* Morrow · Luna Lace · Obsidian dark-mode snippet
+   The vault controls its body font, zoom, pane layout and readable line option. */
 @media (forced-colors: none) and (prefers-contrast: no-preference) {
   body.theme-dark {
-    --morrow-forest: #101918;
-    --morrow-pine: #192725;
-    --morrow-selected: #2D4842;
-    --morrow-bright: #F4EBD6;
-    --morrow-gold: #C5A167;
+    --morrow-ink: #1F1A2F;
     --morrow-serif: "Liberation Serif", Georgia, "Noto Serif", serif;
-
-    --background-primary: var(--morrow-forest);
-    --background-primary-alt: #0B1211;
-    --background-secondary: var(--morrow-pine);
-    --background-secondary-alt: #0B1211;
-    --background-modifier-border: var(--morrow-selected);
-    --background-modifier-border-hover: #527773;
-    --background-modifier-border-focus: var(--morrow-gold);
-    --background-modifier-hover: color-mix(in srgb, #96ADA0 10%, transparent);
-    --text-normal: #E0DBCB;
-    --text-muted: #96ADA0;
-    --text-faint: #7D9489;
-    --text-accent: var(--morrow-gold);
-    --text-accent-hover: #DDBD70;
-    --interactive-accent: var(--morrow-gold);
-    --interactive-accent-hover: #DDBD70;
-    --text-on-accent: var(--morrow-forest);
-    --text-selection: var(--morrow-selected);
-    --caret-color: var(--morrow-gold);
-    --nav-item-background-active: var(--morrow-selected);
-    --nav-item-color-active: var(--morrow-bright);
-    --nav-item-color: #BECBBC;
-    --scrollbar-thumb-bg: #527773;
-    --scrollbar-active-thumb-bg: #96ADA0;
-
-    --link-color: #A3C9DD;
+    --morrow-accent: #FFE2A7;
+    --morrow-divider: #765894;
+    --background-primary: #1F1A2F;
+    --background-primary-alt: #15111F;
+    --background-secondary: #29213C;
+    --background-secondary-alt: #211B32;
+    --background-modifier-border: #55406F;
+    --background-modifier-border-hover: #765894;
+    --background-modifier-border-focus: #BF9BFF;
+    --background-modifier-form-field: #342849;
+    --background-modifier-form-field-highlighted: #342849;
+    --tab-text-color-focused-active-current: #FFE2A7;
+    --input-shadow: inset 0 0 0 1px #765894;
+    --background-modifier-hover: #DBC1FF16;
+    --text-normal: #EDE6F2;
+    --text-muted: #C8BADB;
+    --text-faint: #B8A8CD;
+    --text-accent: var(--morrow-accent);
+    --text-accent-hover: #FFCB79;
+    --interactive-accent: var(--morrow-accent);
+    --interactive-accent-hover: #FFCB79;
+    --text-on-accent: var(--morrow-ink);
+    --text-selection: #50386C;
+    --text-highlight-bg: #342849;
+    --text-error: #EF8D9F;
+    --text-error-hover: #FFB1BF;
+    --text-success: #97C69F;
+    --caret-color: #FFE2A7;
+    --nav-item-background-active: #483562;
+    --nav-item-color-active: #FFE2A7;
+    --nav-item-color: #D9CFE6;
+    --nav-item-color-hover: #F8F1FF;
+    --scrollbar-thumb-bg: #765894;
+    --scrollbar-active-thumb-bg: #C8BADB;
+    --titlebar-background: #211B32;
+    --titlebar-background-focused: #211B32;
+    --tab-container-background: #211B32;
+    --tab-background-active: #1F1A2F;
+    --tab-text-color-focused-active: #FFE2A7;
+    --link-color: #B8D0FF;
     --link-external-color: var(--link-color);
     --link-decoration: underline;
     --link-external-decoration: underline;
-    --link-color-hover: #98D7C5;
+    --link-color-hover: #FFCB79;
     --link-external-color-hover: var(--link-color-hover);
-    --link-unresolved-color: #D9ADCA;
+    --link-unresolved-color: #FFB1BF;
     --link-unresolved-opacity: 1;
-    --code-normal: #98D7C5;
-    --code-background: #0B1211;
-    --tag-background: var(--morrow-selected);
-    --tag-color: #98D7C5;
-
-    /* Omarchy's generated rules use these aliases in addition to Obsidian's
-       own --h*-color and --link-color variables. */
+    --code-normal: #A3E6EE;
+    --code-background: #15111F;
+    --tag-background: #3C3057;
+    --tag-background-hover: #50386C;
+    --tag-color: #DBC1FF;
+    --tag-color-hover: #F8F1FF;
+    --graph-line: #8465AD;
+    --graph-node: #FFE2A7;
+    --graph-node-focused: #BF9BFF;
+    --graph-node-tag: #A3E6EE;
+    --graph-node-attachment: #B7E5BD;
+    --graph-node-unresolved: #EF8D9F;
     --text-link: var(--link-color);
-    --text-title-h1: var(--morrow-gold);
-    --text-title-h2: var(--morrow-bright);
-    --text-title-h3: #E0DBCB;
-    --text-title-h4: #E0DBCB;
-    --text-title-h5: #BECBBC;
-    --text-title-h6: #BECBBC;
+    --text-title-h1: #FFE2A7;
+    --text-title-h2: #EDE6F2;
+    --text-title-h3: #EDE6F2;
+    --text-title-h4: #DBC1FF;
+    --text-title-h5: #B8D0FF;
+    --text-title-h6: #A3E6EE;
   }
 
-  body.theme-dark :is(.markdown-preview-view, .markdown-source-view) {
+  body.theme-dark :is(.markdown-preview-view,.markdown-source-view) {
     --line-height-normal: 1.7;
     --file-line-width: 72ch;
     --h1-font: var(--morrow-serif);
@@ -66,6 +81,7 @@
     --h2-size: 1.65em;
     --h1-weight: 400;
     --h2-weight: 400;
+    --h1-style: normal;
     --h1-color: var(--text-title-h1);
     --h2-color: var(--text-title-h2);
     --h3-color: var(--text-title-h3);
@@ -73,69 +89,66 @@
     --h5-color: var(--text-title-h5);
     --h6-color: var(--text-title-h6);
     --inline-title-font: var(--h1-font);
-    --inline-title-color: var(--h1-color);
+    --inline-title-style: var(--h1-style);
     --inline-title-size: var(--h1-size);
     --inline-title-weight: var(--h1-weight);
+    --inline-title-color: var(--h1-color);
     --blockquote-style: italic;
     --blockquote-font-style: italic;
-    --blockquote-border-color: transparent;
-    --blockquote-border-thickness: 0px;
-    --blockquote-background-color: var(--morrow-selected);
-    --blockquote-color: var(--morrow-bright);
-    --hr-color: #527773;
+    --blockquote-border-color: #BF9BFF;
+    --blockquote-border-thickness: 2px;
+    --blockquote-background-color: #37294F;
+    --blockquote-color: #FFECC6;
+    --hr-color: var(--morrow-divider);
     --hr-thickness: 1px;
   }
-
   body.theme-dark :is(.markdown-rendered blockquote, .is-live-preview .HyperMD-quote) {
     font-family: var(--morrow-serif);
-    border-inline-start: 0;
+    font-style: italic;
     background-color: var(--blockquote-background-color);
+    color: var(--blockquote-color);
   }
-
-  /* A hollow diamond decorates rendered separators without inserting text. */
-  body.theme-dark :is(.markdown-preview-view, .is-live-preview) hr {
-    position: relative;
-    overflow: visible;
+  body.theme-dark .markdown-rendered blockquote {
+    border-inline-start: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+    border-radius: 0 6px 6px 0;
+    padding-block: 0.32em;
   }
-
-  body.theme-dark :is(.markdown-preview-view, .is-live-preview) hr::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: calc(var(--hr-thickness) / -2);
-    width: 0.45em;
-    height: 0.45em;
-    border: 1px solid var(--morrow-gold);
-    background: var(--morrow-forest);
-    box-shadow: 0 0 0 0.35em var(--morrow-forest);
-    transform: translate(-50%, -50%) rotate(45deg);
-    pointer-events: none;
-  }
-
-  body.theme-dark :is(.nav-file-title, .nav-folder-title, .tree-item-self).is-active {
+  body.theme-dark .markdown-rendered blockquote p { margin-block: 0; }
+  body.theme-dark .markdown-rendered :not(pre) > code { color: var(--code-normal); }
+  body.theme-dark .markdown-rendered a.tag { color: var(--tag-color); }
+  body.theme-dark .markdown-rendered a.is-unresolved { color: var(--link-unresolved-color); }
+  body.theme-dark .markdown-rendered a:not(.tag,.is-unresolved):hover { color: var(--link-color-hover); }
+  body.theme-dark :is(.nav-file-title,.nav-folder-title,.tree-item-self).is-active {
     color: var(--nav-item-color-active);
     background-color: var(--nav-item-background-active);
+    box-shadow: inset 3px 0 #BF9BFF, inset 0 0 0 1px #8061A9;
   }
-
-  body.theme-dark .markdown-rendered a:not(.tag, .is-unresolved):hover {
-    color: var(--link-color-hover);
+  body.theme-dark .workspace .workspace-tabs .workspace-tab-header.is-active .workspace-tab-header-inner-title {
+    color: #FFE2A7;
   }
-
-  body.theme-dark .markdown-rendered :not(pre) > code {
-    color: var(--code-normal);
+  body.theme-dark :is(.document-search-container,.search-input-container) input {
+    background-color: #342849;
+    color: var(--text-normal);
   }
-
-  /* Obsidian uses an outline overlay in Reading View and spans in the editor. */
   body.theme-dark .markdown-rendered .search-highlight > div.is-active {
-    box-shadow: 0 0 0 2px var(--morrow-gold);
+    box-shadow: 0 0 0 2px var(--morrow-accent);
     mix-blend-mode: normal;
   }
-
-  body.theme-dark .search-result-file-matched-text,
-  body.theme-dark .cm-s-obsidian span.obsidian-search-match-highlight {
-    color: var(--morrow-forest);
-    background: var(--morrow-gold);
+  body.theme-dark :is(.search-result-file-matched-text,.cm-s-obsidian span.obsidian-search-match-highlight) {
+    background: var(--morrow-accent);
+    color: var(--morrow-ink);
     mix-blend-mode: normal;
     box-shadow: none;
   }
+  body.theme-dark :is(.markdown-preview-view,.is-live-preview) hr {
+    position: relative;
+    overflow: visible;
+  }
+  body.theme-dark :is(.markdown-preview-view,.is-live-preview) hr::after {
+    content: ""; position: absolute; left: 50%; top: calc(var(--hr-thickness) / -2);
+    transform: translate(-50%, -50%); pointer-events: none;
+    background: var(--background-primary) url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iMTg0IiB2aWV3Qm94PSIwIDAgOTYwIDE4NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJNb3Jyb3cgwrcgTHVuYSBMYWNlIMK3IGRpdmlkZXIiPjx0aXRsZT5Nb3Jyb3cgwrcgTHVuYSBMYWNlIMK3IGRpdmlkZXI8L3RpdGxlPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNMTEgOTEgQzE0MSAxMDggMTgzIDQyIDI5MSA2MSBDMTkxIDYwIDE1NCAxMTcgMTEgOTFaIi8+CjxwYXRoIGZpbGw9IiNCRjlCRkYiIGQ9Ik05NDkgOTEgQzgxOSAxMDggNzc3IDQyIDY2OSA2MSBDNzY5IDYwIDgwNiAxMTcgOTQ5IDkxWiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjYgNzQgQzE0OCAxMTggMjE3IDQzIDMxOSA4MyBDMjEwIDUzIDE1MiAxMjkgMjYgNzRaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik05MzQgNzQgQzgxMiAxMTggNzQzIDQzIDY0MSA4MyBDNzUwIDUzIDgwOCAxMjkgOTM0IDc0WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMTE3IDk0IFExNDUgMTA3IDE3NyA4NCBRMTM5IDc5IDExNyA5NFoiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTg0MyA5NCBRODE1IDEwNyA3ODMgODQgUTgyMSA3OSA4NDMgOTRaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTQ1OCA4NiBDNDIzIDM2IDM2MiA4IDI5MiAyMiBDMzA4IDUyIDMzOCA5NSAzODMgOTMgUTQxOSA4OSA0NTggODZaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTUwMiA4NiBDNTM3IDM2IDU5OCA4IDY2OCAyMiBDNjUyIDUyIDYyMiA5NSA1NzcgOTMgUTU0MSA4OSA1MDIgODZaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik0yOTYgMjMgQzM0OSAzMCA0MTMgNDkgNDU2IDg0IEM0MDIgNTMgMzU0IDM3IDI5NiAyM1oiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTY2NCAyMyBDNjExIDMwIDU0NyA0OSA1MDQgODQgQzU1OCA1MyA2MDYgMzcgNjY0IDIzWiIvPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNMzI0IDQ5IEMzNjQgNzkgNDA3IDU5IDQ0OSA4NSBRMzY0IDg1IDMyNCA0OVoiLz4KPHBhdGggZmlsbD0iI0JGOUJGRiIgZD0iTTYzNiA0OSBDNTk2IDc5IDU1MyA1OSA1MTEgODUgUTU5NiA4NSA2MzYgNDlaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik0zNDkgNDcgUTM0OS45IDU0LjY1IDM1NSA1NiBRMzQ5LjkgNTcuMzUgMzQ5IDY1IFEzNDguMSA1Ny4zNSAzNDMgNTYgUTM0OC4xIDU0LjY1IDM0OSA0N1oiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTYxMSA0NyBRNjEwLjEgNTQuNjUgNjA1IDU2IFE2MTAuMSA1Ny4zNSA2MTEgNjUgUTYxMS45IDU3LjM1IDYxNyA1NiBRNjExLjkgNTQuNjUgNjExIDQ3WiIvPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNCRjlCRkYiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGQ9Ik00NTEgOTggQzQxNCA5OSAzODAgMTA2IDM1NiAxMDMgQzM2NSAxMzkgNDEwIDE0NiA0NTEgOThaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTUwOSA5OCBDNTQ2IDk5IDU4MCAxMDYgNjA0IDEwMyBDNTk1IDEzOSA1NTAgMTQ2IDUwOSA5OFoiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTQ0NSAxMDEgQzM4MiAxODIgMzIxIDc5IDE2NiAxNDMgQzMwMiA5NyAzODMgMTY0IDQ0NSAxMDFaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik01MTUgMTAxIEM1NzggMTgyIDYzOSA3OSA3OTQgMTQzIEM2NTggOTcgNTc3IDE2NCA1MTUgMTAxWiIvPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNNDI3IDEyMiBDMzcwIDIxMSAyNjAgMTA0IDEyMCAxMzQgQzI2MCA4OSAzNjYgMTk4IDQyNyAxMjJaIi8+CjxwYXRoIGZpbGw9IiNCRjlCRkYiIGQ9Ik01MzMgMTIyIEM1OTAgMjExIDcwMCAxMDQgODQwIDEzNCBDNzAwIDg5IDU5NCAxOTggNTMzIDEyMloiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTE0MC40IDE0OSBDMTQwLjQgMTQyLjg2ODIgMTQ5LjYgMTQyLjg2ODIgMTQ5LjYgMTQ5IEMxNDkuNiAxNTUuMTMxOCAxNDAuNCAxNTUuMTMxOCAxNDAuNCAxNDlaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik04MTkuNiAxNDkgQzgxOS42IDE0Mi44NjgyIDgxMC40IDE0Mi44NjgyIDgxMC40IDE0OSBDODEwLjQgMTU1LjEzMTggODE5LjYgMTU1LjEzMTggODE5LjYgMTQ5WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjQ3IDgyIEwyNjAgODYgTDI0NyA5MCBMMjM0IDg2WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNNzEzIDgyIEw3MDAgODYgTDcxMyA5MCBMNzI2IDg2WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjUzIDMwIFEyNTQuNjggMzcuNiAyNjAgNDAgUTI1NC42OCA0Mi40IDI1MyA1MCBRMjUxLjMyIDQyLjQgMjQ2IDQwIFEyNTEuMzIgMzcuNiAyNTMgMzBaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik03MDcgMzAgUTcwNS4zMTk5OTk5OTk5OTk5IDM3LjYgNzAwIDQwIFE3MDUuMzE5OTk5OTk5OTk5OSA0Mi40IDcwNyA1MCBRNzA4LjY4MDAwMDAwMDAwMDEgNDIuNCA3MTQgNDAgUTcwOC42ODAwMDAwMDAwMDAxIDM3LjYgNzA3IDMwWiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNNDgwIDQ4IFE0ODUuNSA4MS41Mzk5OTk5OTk5OTk5OSA1MDUgOTEgUTQ4NS41IDEwMC40NjAwMDAwMDAwMDAwMSA0ODAgMTM0IFE0NzQuNSAxMDAuNDYwMDAwMDAwMDAwMDEgNDU1IDkxIFE0NzQuNSA4MS41Mzk5OTk5OTk5OTk5OSA0ODAgNDhaIi8+CjxwYXRoIGZpbGw9IiNEQkMxRkYiIGQ9Ik00ODAgMjUgTDQ4NC42IDMyIEw0ODAgMzkgTDQ3NS40IDMyWiIvPgo8cGF0aCBmaWxsPSIjREJDMUZGIiBkPSJNNDgwIDE0MyBMNDg0LjYgMTUwIEw0ODAgMTU3IEw0NzUuNCAxNTBaIi8+Cjwvc3ZnPgo=") center / contain no-repeat;
+    height: 1.75em; width: 10.4em; max-width:65%;
+  }
+
 }

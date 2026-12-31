@@ -1,0 +1,93 @@
+# Morrow · Luna Lace. The generator adds the layout and personal modules.
+add_newline = true
+command_timeout = 650
+
+[fill]
+symbol = "─"
+style = "#786597"
+disabled = false
+
+[directory]
+format = "[$path]($style)[$read_only]($read_only_style) "
+style = "#EDE6F2"
+read_only_style = "#EF8D9F"
+read_only = " 󰌾"
+truncation_length = 2
+truncate_to_repo = false
+truncation_symbol = "…/"
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+symbol = "  "
+style = "#BF9BFF"
+truncation_length = 12
+truncation_symbol = "…"
+
+[git_commit]
+format = "[($hash) ](#DBC1FF)"
+
+[git_state]
+format = "[$state ](#EF8D9F)"
+
+[git_status]
+format = "([$staged$modified$untracked$deleted$conflicted$renamed$typechanged$stashed$ahead_behind]($style))"
+style = "#FFCB79"
+staged = "[+$count ](#B7E5BD)"
+modified = "[~$count ](#FFCB79)"
+untracked = "[?$count ](#A3E6EE)"
+deleted = "[-$count ](#EF8D9F)"
+conflicted = "[!$count ](#EF8D9F)"
+renamed = "[r$count ](#A3E6EE)"
+typechanged = "t$count "
+stashed = "[≡$count ](#B2A8C0)"
+ahead = "↑$count "
+behind = "↓$count "
+diverged = "↑$ahead_count ↓$behind_count "
+
+[cmd_duration]
+min_time = 2000
+format = "[$duration]($style) [· ](#786597)"
+style = "#B2A8C0"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[$time ](#FFE2A7)"
+
+[status]
+disabled = false
+format = "[$symbol$status]($style)"
+style = "#EF8D9F"
+symbol = "× "
+success_symbol = ""
+
+[line_break]
+disabled = true
+
+[character]
+disabled = false
+format = "$symbol "
+success_symbol = "[✓](#B7E5BD)\n[╰─](#786597)[◈](#FFE2A7)"
+error_symbol = "\n[╰─](#786597)[◈](#EF8D9F)"
+vimcmd_symbol = "\n[❮](#A3E6EE)"
+vimcmd_visual_symbol = "\n[V](#DBC1FF)"
+
+[nodejs]
+symbol = "node "
+style = "#B7E5BD"
+
+[python]
+symbol = "py "
+style = "#A3E6EE"
+
+[rust]
+symbol = "rs "
+style = "#FFCB79"
+
+[golang]
+symbol = "go "
+style = "#A3E6EE"
+
+[bun]
+symbol = "bun "
+style = "#DBC1FF"

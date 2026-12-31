@@ -17,7 +17,7 @@ HOOK = "95-morrow-applications"
 LINKS = [OMARCHY / "hooks" / event / HOOK for event in ("theme-set.d", "post-boot.d")]
 FILES = ("activate.py", "changes.py", HOOK, "spotify/user.css", "discord/quickCss.css",
          "zen/morrow.css", "obsidian/morrow.css", "native/gtk-3.css", "native/gtk-4.css",
-         "native/qt.py")
+         "native/qt.py", "native/qtengine.colors")
 MARKER = ".morrow-generated"
 
 
@@ -67,7 +67,9 @@ def install(remove=False):
         created = []
         try:
             if changed and DATA.exists():
-                shutil.copytree(DATA, backup / "applications")
+                # Full upgrades already stage this directory for rollback.
+                if remove or not os.environ.get("MORROW_BACKUP_DIR"):
+                    shutil.copytree(DATA, backup / "applications")
                 DATA.rename(old)
             if not remove:
                 if changed:

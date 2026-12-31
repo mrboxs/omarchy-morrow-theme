@@ -1,22 +1,22 @@
 # Merge after personal settings and Snacks' nvim-remote configuration.
 gui:
   theme:
-    activeBorderColor: ["#C5A167", bold]
-    inactiveBorderColor: ["#527773"]
-    searchingActiveBorderColor: ["#DDBD70", bold]
-    optionsTextColor: ["#96ADA0"]
-    defaultFgColor: ["#E0DBCB"]
-    selectedLineFgColor: ["#F4EBD6", bold]
-    selectedLineBgColor: ["#2D4842"]
-    inactiveViewSelectedLineBgColor: ["#192725"]
-    unstagedChangesColor: ["#DDBD70"]
-    cherryPickedCommitFgColor: ["#101918", bold]
-    cherryPickedCommitBgColor: ["#97B47E"]
-    markedBaseCommitFgColor: ["#101918", bold]
-    markedBaseCommitBgColor: ["#C5A167"]
+    activeBorderColor: ["#BF9BFF", bold]
+    inactiveBorderColor: ["#A68ACD"]
+    searchingActiveBorderColor: ["#FFE2A7", bold]
+    optionsTextColor: ["#BFB4D0"]
+    defaultFgColor: ["#EDE6F2"]
+    selectedLineFgColor: ["#FFE2A7", bold]
+    selectedLineBgColor: ["#483562"]
+    inactiveViewSelectedLineBgColor: ["#2E2542"]
+    unstagedChangesColor: ["#FFCB79"]
+    cherryPickedCommitFgColor: ["#1F1A2F", bold]
+    cherryPickedCommitBgColor: ["#97C69F"]
+    markedBaseCommitFgColor: ["#1F1A2F", bold]
+    markedBaseCommitBgColor: ["#BF9BFF"]
     authorColors:
-      "*": "#96ADA0"
+      "*": "#BFB4D0"
     # LazyGit matches branch names in order. The current branch retains its *.
     branchColorPatterns:
-      "^(feat|feature|fix|bugfix|hotfix|refactor|chore|test|docs|perf|build|ci|wip|work|task)/": "#97B47E"
-      ".*": "#96ADA0"
+      "^(feat|feature|fix|bugfix|hotfix|refactor|chore|test|docs|perf|build|ci|wip|work|task)/": "#97C69F"
+      ".*": "#BFB4D0"

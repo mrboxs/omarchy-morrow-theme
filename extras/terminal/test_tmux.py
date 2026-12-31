@@ -51,17 +51,17 @@ class TmuxTest(unittest.TestCase):
         self.tmux("select-window", "-t", ":8")
         status = self.display("#{T:status-format[0]}")
         # Check the expanded style. An uppercase #D in a style becomes a pane ID.
-        for part in ("#c5a167", "list=focus fg=#ddbd70,bold", " I directory ",
+        for part in ("#bf9bff", "list=focus fg=#ffe2a7,bg=#483562,bold", " I directory ",
                      " VIII src ", " X src ", " 11 src "):
             self.assertIn(part, status)
-        self.assertEqual(self.display("#{E:mode-style}"), "bg=#2d4842,fg=#f4ebd6")
+        self.assertEqual(self.display("#{E:mode-style}"), "bg=#483562,fg=#ffe2a7")
         self.assertEqual(self.display("#{prefix} #{prefix2} #{window_index}"), "C-Space C-b 8")
         self.assertIn("select-window -t 8", self.tmux("list-keys", "-T", "root", "M-8"))
 
         self.tmux("split-window", "-d", "sleep 60")
         self.tmux("resize-pane", "-Z")
         self.tmux("copy-mode")
-        for width in (60, 90, 120):
+        for width in (60, 80, 89, 90, 120):
             self.tmux("resize-window", "-x", str(width))
             right = self.display("#{T:status-right}")
             self.assertIn("COPY ZOOM ", right)
