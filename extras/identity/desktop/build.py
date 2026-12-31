@@ -310,36 +310,6 @@ def clone(name, tmp):
     return target
 
 
-def watch(tmp):
-    plugins = Path.home() / ".config/omarchy/plugins"
-    if not (plugins / "hancore.shibumi.bar/manifest.json").is_file():
-        return
-    for source in sorted((HERE / "bar").glob("*.qml")):
-        if source.stem in {"CalendarCard", "Moonrise", "Watch", "NightLabel"}:
-            continue
-        name = source.stem.lower()
-        target = tmp / ("morrow." + name)
-        target.mkdir()
-        label = "Night Watch · " + source.stem
-        section = "center" if name == "clock" else "left" if name in {"crest", "audio"} else "right"
-        manifest = dict(schemaVersion=1, version="1.0.0", name=label, id=target.name,
-                        kinds=["bar-widget"], entryPoints={"barWidget": "BarWidget.qml"},
-                        barWidget=dict(displayName=label, description=label, category="Desktop",
-                                       defaultSection=section, allowMultiple=False))
-        (target / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-        shutil.copy2(source, target / "BarWidget.qml")
-        assets(target, "bar/Watch.qml", "bar/NightLabel.qml", "bar/Moonrise.qml")
-        if name == "crest":
-            shutil.copy2(HERE.parents[2] / "assets/brand/morrow-symbol.svg", target)
-        elif name == "clock":
-            assets(target, "calendar.png", "bar/CalendarCard.qml")
-        elif name == "audio":
-            assets(target, "audio.png", "LunaLevel.qml")
-            shutil.copy2(SHELL / "plugins/panels/audio/Model.js", target)
-        elif name == "battery":
-            assets(target, "battery.png")
-
-
 if __name__ == "__main__":
     path = Path(sys.argv[2])
     if sys.argv[1] == "apps":
@@ -348,4 +318,3 @@ if __name__ == "__main__":
         menu(clone("menu", path))
         osd(clone("osd", path))
         notifications(clone("notifications", path))
-        watch(path)

@@ -1,4 +1,4 @@
-"""Check the V1 layout, private views and theme boundaries in temporary profiles."""
+"""Check private views and theme boundaries in temporary profiles."""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -8,7 +8,6 @@ import unittest
 
 from activate import shell_settings
 from desktop import build, settings
-from workspaces import settings as workspaces
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class Desktop(unittest.TestCase):
     def setUp(self):
         self.plugins = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for module in (*settings.CLONES, *settings.GROUPS.values()):
+        for module in settings.CLONES:
             folder = self.plugins / ("morrow." + module)
             folder.mkdir()
             (folder / "manifest.json").write_text("{}")
@@ -37,21 +36,17 @@ class Desktop(unittest.TestCase):
 
     def enter(self):
         shell_settings(self.config, self.saved, True)
-        self.saved["workspaces"] = workspaces.activate(self.config)
         settings.activate(self.config, self.plugins, self.saved)
 
     def leave(self):
         shell_settings(self.config, self.saved, False)
 
-    def test_v1_round_trip(self):
+    def test_shell_views_leave_bar_and_workspace_preferences_alone(self):
         before = deepcopy(self.config)
         self.enter()
-        self.assertEqual(self.state["order"]["center"], ["G:morrow.clock"])
-        self.assertEqual(self.state["order"]["right"], ["G:morrow.player", "G:morrow.brightness",
-                         "G:morrow.network", "G14", "G:morrow.battery", "G:morrow.power", "G15"])
-        self.assertEqual(self.state["workspace"]["mode"], "5")
-        self.assertTrue(self.state["widgets"]["G12"]["enabledV2"])
-        self.assertFalse(self.state["widgets"]["G:morrow.battery"]["enabledV2"])
+        self.assertEqual(self.config["bar"], before["bar"])
+        self.assertEqual(self.config["plugins"][0], before["plugins"][0])
+        self.assertEqual(self.saved["panels"], list(settings.CLONES))
         self.assertIn({"id": "morrow.menu", "settings": {"language": "en"}}, self.config["plugins"])
         active = deepcopy(self.config)
         settings.activate(self.config, self.plugins, self.saved)
@@ -75,32 +70,15 @@ class Desktop(unittest.TestCase):
         self.assertEqual(self.config["disabledPlugins"], ["omarchy.notifications"])
         self.assertEqual(self.config["cloneSourceRestores"], ["personal.notifications"])
 
-    def test_existing_manual_widget_survives(self):
-        self.config["bar"]["layout"]["right"].append({"id": "morrow.player", "custom": True})
+    def test_late_panel_install(self):
         before = deepcopy(self.config)
-        self.enter()
-        self.assertNotIn("G:morrow.player", self.saved["watch"]["groups"])
-        self.leave()
-        self.assertEqual(self.config, before)
-
-    def test_v1_only(self):
-        self.state["presentation"]["shellStyle"] = "light"
-        before = deepcopy(self.state)
-        self.enter()
-        self.assertEqual(self.state, before)
-        self.assertNotIn("watch", self.saved)
-        self.leave()
-        self.assertEqual(self.state, before)
-
-    def test_late_bar_install(self):
-        before = deepcopy(self.config)
-        manifest = self.plugins / "morrow.clock/manifest.json"
+        manifest = self.plugins / "morrow.notifications/manifest.json"
         manifest.unlink()
         self.enter()
-        self.assertNotIn("watch", self.saved)
+        self.assertNotIn("notifications", self.saved["panels"])
         manifest.write_text("{}")
         settings.activate(self.config, self.plugins, self.saved)
-        self.assertIn("watch", self.saved)
+        self.assertIn("notifications", self.saved["panels"])
         self.leave()
         self.assertEqual(self.config, before)
 

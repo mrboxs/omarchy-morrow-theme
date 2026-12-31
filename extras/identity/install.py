@@ -11,7 +11,8 @@ import tempfile
 import time
 from pathlib import Path
 
-from desktop.modules import CLONES, GROUPS
+from desktop.settings import CLONES
+from legacy_bar import old_widgets
 from activate import AURELORN_SAVER, LAUNCHER, SAVED, SAVER, SCHEMA, output
 
 SOURCE = Path(__file__).resolve().parent
@@ -21,9 +22,7 @@ PRIVATE = CONFIG / "morrow/identity"
 PLUGINS = CONFIG / "plugins"
 ICONS = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "icons"
 DOCK = PLUGINS / "morrow.dock"
-WIDGET = PLUGINS / "morrow.workspaces"
 PANELS = [PLUGINS / ("morrow." + name) for name in CLONES]
-BAR = [PLUGINS / ("morrow." + name) for name in GROUPS.values()]
 CURSOR = ICONS / "Morrow"
 HOOK = "60-morrow-identity"
 LINKS = {
@@ -52,9 +51,10 @@ def digest(path):
 
 
 def check_paths(screensaver_only=False, removing=False):
-    for path in ((PRIVATE,) if screensaver_only else (DOCK, WIDGET, *PANELS, *BAR, CURSOR, PRIVATE)):
+    for path in ((PRIVATE,) if screensaver_only else (DOCK, *PANELS, CURSOR, PRIVATE, *old_widgets())):
         if path.is_symlink() or (path.exists() and
-                (not (path / MARKER).is_file() or (path / MARKER).read_text() != digest(path))):
+                ((path / MARKER).is_symlink() or not (path / MARKER).is_file()
+                 or (path / MARKER).read_text() != digest(path))):
             sys.exit(f"Preserving existing or locally modified directory: {path}")
     if (not removing and not SAVED.exists() and os.path.lexists(LAUNCHER)
             and not (LAUNCHER.is_symlink() and LAUNCHER.resolve() in (AURELORN_SAVER, SAVER))):
@@ -76,23 +76,15 @@ def stage(tmp, static):
     for name in (HOOK, "activate.py", "default.theme"):
         shutil.copy2(SOURCE / name, common)
     shutil.copytree(SOURCE / "screensaver", common / "screensaver")
-    (common / "workspaces").mkdir()
-    shutil.copy2(SOURCE / "workspaces/settings.py", common / "workspaces")
     (common / "desktop").mkdir()
-    for file in ("settings.py", "modules.py"):
-        shutil.copy2(SOURCE / "desktop" / file, common / "desktop")
+    shutil.copy2(SOURCE / "desktop/settings.py", common / "desktop")
     run(sys.executable, SOURCE / "desktop/build.py", "plugins", tmp)
-    for path in PANELS + BAR:
-        if (tmp / path.name).is_dir():
-            run("omarchy", "plugin", "validate", tmp / path.name)
-            dirs.append(path)
+    for path in PANELS:
+        run("omarchy", "plugin", "validate", tmp / path.name)
+        dirs.append(path)
     run(sys.executable, SOURCE / "cursors/build.py", tmp, *(["--static"] if static else []))
     run(sys.executable, SOURCE / "apps/build.py", tmp / DOCK.name)
     run("omarchy", "plugin", "validate", tmp / DOCK.name)
-    if (PLUGINS / "hancore.shibumi.workspaces/manifest.json").is_file():
-        run(sys.executable, SOURCE / "workspaces/build.py", tmp / WIDGET.name)
-        run("omarchy", "plugin", "validate", tmp / WIDGET.name)
-        dirs.append(WIDGET)
     for path in dirs:
         source = tmp / path.name
         (source / MARKER).write_text(digest(source))
@@ -143,6 +135,11 @@ def install(static):
         tmp = Path(scratch)
         dirs = stage(tmp, static)
         check_paths()
+        # Use the verified predecessor's layout code before replacing it.
+        if (PRIVATE / "workspaces/settings.py").is_file() and SAVED.exists():
+            run(sys.executable, "-B", SOURCE / "legacy_bar.py", "--release-layout")
+        for path in old_widgets():
+            shutil.rmtree(path)
         for dest in dirs:
             publish(tmp / dest.name, dest)
     for path, target in LINKS.items():
@@ -168,7 +165,7 @@ def remove():
     for path in LINKS:
         if path.is_symlink():
             path.unlink()
-    for path in (WIDGET, DOCK, *PANELS, *BAR, CURSOR, PRIVATE):
+    for path in (*old_widgets(), DOCK, *PANELS, CURSOR, PRIVATE):
         if path.exists():
             shutil.rmtree(path)
     run("omarchy-shell", "shell", "rescanPlugins")

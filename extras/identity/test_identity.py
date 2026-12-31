@@ -181,7 +181,7 @@ class Hooks(unittest.TestCase):
         self.assertEqual(self.gtk, "custom")
         self.assertEqual(self.default.read_text(), "[Icon Theme]\nInherits=user\n")
 
-    def test_install_shibumi_after_identity(self):
+    def test_bar_added_after_activation_stays_untouched(self):
         activate.sync()
         config = json.loads(self.shell.read_text())
         config["bar"] = {"id": "hancore.shibumi.bar", "layout": {
@@ -194,16 +194,14 @@ class Hooks(unittest.TestCase):
         plugin.mkdir(parents=True)
         (plugin / "manifest.json").write_text("{}")
 
-        # The user can enable numeric labels after installing the plugin.
+        # Stale widgets must never be activated, even with numeric labels.
         activate.sync()
         self.assertEqual(json.loads(self.shell.read_text()), config)
         shibumi["workspace"]["style"] = "numbers"
         self.shell.write_text(json.dumps(config))
         activate.sync()
         activate.sync("morrow")
-        active = json.loads(self.shell.read_text())
-        self.assertEqual(active["plugins"][-1]["shibumi"]["order"]["left"],
-                         ["G:morrow.workspaces"])
+        self.assertEqual(json.loads(self.shell.read_text()), config)
         activate.sync(remove=True)
         restored = json.loads(self.shell.read_text())
         self.assertEqual(restored["plugins"], config["plugins"][1:])

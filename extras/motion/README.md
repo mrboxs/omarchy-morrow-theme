@@ -8,7 +8,7 @@
 | --- | --- |
 | Open and close Foot | The window grows from 96% to full size over 240 ms. Text fades in over 140 ms. On close, the window shrinks to 97% and fades out over 160 ms. |
 | Tile two windows and switch focus | Windows move into place over 180 ms. Borders shift between teal and gold over 120 ms. |
-| Switch workspaces I → II → I | Windows slide 6% over 220 ms. The bar and wallpaper stay still. The special workspace console still enters from above and exits below. |
+| Switch workspaces 1 → 2 → 1 | Windows slide 6% over 220 ms. The bar and wallpaper stay still. The special workspace console still enters from above and exits below. |
 | Open Neovim or Herdr in a new Foot window | With the blur settings below, the Deep Forest background is 80% opaque. Text, selections and the cursor stay sharp. Toggle fullscreen to see the background turn fully opaque, then switch back. |
 | Move focus away from Folio or OmaWrite | The whole window is 85% opaque when focused and 90% when unfocused. Fullscreen windows are 100% opaque. |
 | Run `~/.local/bin/omarchy-launch-screensaver force` | Luna Wing flaps three times in a 12-second loop. Press a key, click, scroll or move the mouse to exit. |

@@ -9,7 +9,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-from workspaces import settings
 from desktop import settings as desktop
 
 HOME = Path.home()
@@ -68,7 +67,6 @@ def shell_settings(config, saved, active):
             if NATIVE in config.get("disabledPlugins", []):
                 config["disabledPlugins"].remove(NATIVE)
         desktop.deactivate(config, saved)
-        settings.deactivate(config, saved.get("workspaces"))
         for key in saved.get("prune", []):
             if config.get(key) == []:
                 del config[key]
@@ -134,15 +132,10 @@ def sync(request=None, remove=False):
     saved = json.loads(SAVED.read_text()) if SAVED.exists() else {}
     if not active and not saved:
         return
-    # Shibumi can be installed after the first activation. Apply its new
-    # widget without capturing the Morrow dock and cursors as defaults.
+    # An upgrade can add shell views without changing the original dock or cursor settings.
     resuming = active and bool(saved)
-    add_widget = (active and saved.get("workspaces") is None
-                  and (CONFIG / "plugins/morrow.workspaces/manifest.json").is_file())
     add_panels = active and "panels" not in saved and (CONFIG / "plugins/morrow.menu/manifest.json").is_file()
-    add_watch = (active and "watch" not in saved and saved.get("workspaces")
-                 and (CONFIG / "plugins/morrow.clock/manifest.json").is_file())
-    if resuming and not add_widget and not add_panels and not add_watch:
+    if resuming and not add_panels:
         cursors(saved, True)
         return
 
@@ -162,9 +155,7 @@ def sync(request=None, remove=False):
             saved["createdShell"] = True
     if not resuming:
         shell_settings(config, saved, active)
-    if add_widget:
-        saved["workspaces"] = settings.activate(config)
-    if add_panels or add_watch or (add_widget and saved.get("workspaces")):
+    if add_panels:
         desktop.activate(config, CONFIG / "plugins", saved)
     if shell_source() != source or source.read_bytes() != raw:
         raise RuntimeError("Shell settings changed during setup. Run setup again.")

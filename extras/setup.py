@@ -11,6 +11,8 @@ import tempfile
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
+from identity import legacy_bar
+from identity.desktop.settings import CLONES
 from lock import provider
 from lock.build import fingerprint, runtime_name
 
@@ -32,6 +34,8 @@ LOCK_SCRIPT = CONFIG / "morrow/lock.py"
 # Exact hook shipped with the flat lock clone. An interrupted first install
 # may have published both before it could write a receipt.
 FLAT_LOCK_SCRIPT = "ad642d8972f55f9058b560b1d8811148bb1ab812f81bab2243335cb004b7cf50"
+# The same interrupted installations can have the old theme exit hook.
+PREVIOUS_LEAVE = "3236e4db650f9ee5d003f4a6bc89c0d8201151e43ee424e323a6983c0dc8d5ac"
 SHELL = CONFIG / "shell.json"
 PACKAGES = {
     "identity": CONFIG / "morrow/identity",
@@ -39,7 +43,6 @@ PACKAGES = {
     "terminal": DATA / "morrow/terminal",
     "applications": CONFIG / "morrow/applications",
 }
-SHIBUMI = HOOKS / "50-morrow-shibumi"
 FASTFETCH = HOOKS / "55-morrow-fastfetch"
 FILES = {
     PROFILE / "about.txt": ROOT / "about.txt",
@@ -47,7 +50,6 @@ FILES = {
     PROFILE / "artwork.json": EXTRAS / "fastfetch/artwork.json",
     PROFILE / "config.jsonc": EXTRAS / "fastfetch/config.jsonc",
     PROFILE / "render.py": EXTRAS / "fastfetch/render.py",
-    SHIBUMI: EXTRAS / SHIBUMI.name,
     FASTFETCH: EXTRAS / FASTFETCH.name,
     LOCK_SCRIPT: EXTRAS / "lock/provider.py",
     **{directory / script.name: script
@@ -202,9 +204,9 @@ def digest(path):
 
 
 def check_files(receipt, removing):
+    legacy_bar.check(receipt)
     for state, owner in (
         (provider.SAVED, LOCK),
-        (STATE / "morrow-shibumi", SHIBUMI),
         (STATE / "morrow-identity.json", PACKAGES["identity"]),
         (STATE / "morrow-applications.json", PACKAGES["applications"]),
         (STATE / "morrow-terminal-herdr.json", PACKAGES["terminal"]),
@@ -217,9 +219,12 @@ def check_files(receipt, removing):
         if path.is_file() and not path.is_symlink():
             if digest(path) in (digest(source), receipt.get("files", {}).get(path.name)):
                 continue
-            if (path == LOCK_SCRIPT and not receipt and not removing and provider.SAVED.is_file()
-                    and LOCK.is_dir() and digest(path) == FLAT_LOCK_SCRIPT):
-                continue
+            if not receipt and not removing:
+                if path.name == "49-morrow-leave" and digest(path) == PREVIOUS_LEAVE:
+                    continue
+                if (path == LOCK_SCRIPT and provider.SAVED.is_file() and LOCK.is_dir()
+                        and digest(path) == FLAT_LOCK_SCRIPT):
+                    continue
             # Hooks from the earlier manual instructions had no removal flag.
             if path.parent == HOOKS and path.read_bytes() == source.read_bytes().replace(
                     b"$1 == --remove || ", b""):
@@ -243,8 +248,7 @@ def install_files():
             shutil.copy2(source, new)
             new.chmod(0o755 if path.parent.parent == CONFIG / "hooks" else 0o644)
             new.replace(path)
-    for hook in (SHIBUMI, FASTFETCH):
-        run("bash", hook, "morrow")
+    run("bash", FASTFETCH, "morrow")
 
 
 @contextmanager
@@ -252,12 +256,10 @@ def update_identity():
     # A failed upgrade must not leave a new renderer without its artwork or
     # mix generations of the saver, dock and cursors. Stage next to each target
     # so restoration is a rename even with XDG data on a different filesystem.
-    from identity.desktop.modules import CLONES, GROUPS
-    plugins = [CONFIG / "plugins" / ("morrow." + name)
-               for name in ("dock", "workspaces", *CLONES, *GROUPS.values())]
+    plugins = [CONFIG / "plugins" / ("morrow." + name) for name in ("dock", *CLONES)]
     private = PACKAGES["identity"]
     was_active = (STATE / "morrow-identity.json").is_file()
-    generated = (private, *plugins, DATA / "icons/Morrow")
+    generated = (private, *plugins, *legacy_bar.old_widgets(), DATA / "icons/Morrow")
     alias = HOME / ".local/share/icons/Morrow"
     new_alias = not os.path.lexists(alias) and alias != generated[-1]
     with ExitStack() as stack:
@@ -300,9 +302,8 @@ def update_identity():
 
 def remove_files(paths):
     # A hook may have been removed first or skipped by an earlier theme switch.
-    for hook in (FASTFETCH, SHIBUMI):
-        if hook in paths:
-            run("bash", FILES[hook], "--remove")
+    if FASTFETCH in paths:
+        run("bash", FILES[FASTFETCH], "--remove")
     for path in paths:
         path.unlink(missing_ok=True)
 
@@ -472,7 +473,8 @@ def install(receipt, backup):
     had_lock = LOCK.exists()
     try:
         with prepare_theme(receipt), update_lock(receipt), update_identity():
-            select("morrow")
+            with legacy_bar.pause_hooks():
+                select("morrow")
             install_files()
             for name, location in PACKAGES.items():
                 if not location.exists():
@@ -482,6 +484,7 @@ def install(receipt, backup):
             if current() != "morrow" or provider.current() != provider.PLUGIN:
                 raise RuntimeError("Morrow activation was interrupted.")
             provider.require_unlocked()
+            legacy_bar.remove(receipt, save)
             receipt.update(lock=fingerprint(LOCK), files={p.name: digest(p) for p in FILES})
             save(receipt)
     except BaseException:
@@ -505,6 +508,7 @@ def install(receipt, backup):
 
 
 def uninstall(receipt):
+    legacy_bar.remove(receipt, save)
     if current() == "morrow":
         select(previous(receipt))
     if current() == "morrow" or not current():
@@ -521,7 +525,7 @@ def uninstall(receipt):
 
 
 def cleanup(receipt):
-    for part in ("identity", "shibumi", "fastfetch", "terminal", "provider"):
+    for part in ("identity", "fastfetch", "terminal", "provider"):
         path = STATE / f".morrow-{part}.lock"
         if path.is_file() and not path.is_symlink() and path.stat().st_size == 0:
             path.unlink()
