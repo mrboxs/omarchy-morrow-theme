@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 HOME = Path.home()
@@ -14,9 +15,12 @@ TOGGLES = Path(os.getenv("XDG_STATE_HOME") or HOME / ".local/state") / "omarchy/
 LOCK = Path(os.getenv("XDG_RUNTIME_DIR") or "/tmp") / "omarchy-theme-set.lock"
 PROFILE = HOME / ".config/omarchy/morrow/motion/motion.lua"
 INI = CURRENT / "theme/foot.ini"
-BLURRED_ALPHA = "0.80"
+BLURRED_ALPHA = "0.86"
 FALLBACK_ALPHA = "0.94"
-BLOCK = "# morrow-motion begin\nalpha={}\nalpha-mode=matching\n# morrow-motion end\n"
+# Only the terminal's default background should take alpha. btop explicitly
+# paints #1F1A2F, while Omarchy's transparent Neovim leaves the background unset.
+BLOCK = "# morrow-motion begin\nalpha={}\nalpha-mode=default\n# morrow-motion end\n"
+LEGACY_BLOCK = BLOCK.replace("alpha-mode=default", "alpha-mode=matching")
 
 
 def dark_blur():
@@ -33,9 +37,11 @@ def dark_blur():
 
 
 def render(text, enabled):
-    # Recognize the previous 0.90 block on upgrade. Preserve user alpha settings.
-    for alpha in (BLURRED_ALPHA, FALLBACK_ALPHA, "0.90"):
+    # Only remove complete blocks published by this or earlier Morrow versions.
+    for alpha in (BLURRED_ALPHA, FALLBACK_ALPHA):
         text = text.replace(BLOCK.format(alpha), "")
+    for alpha in ("0.80", "0.90", "0.94"):
+        text = text.replace(LEGACY_BLOCK.format(alpha), "")
     if "# morrow-motion " in text:
         raise ValueError("Preserving a locally edited Morrow block in foot.ini")
     if not enabled or re.search(r"(?m)^\s*alpha(?:-mode)?\s*=", text):
@@ -72,6 +78,15 @@ def sync(remove=False):
             candidate.replace(INI)
         # Use the same OSC refresh as a theme switch. No terminal is restarted.
         subprocess.run(["omarchy-theme-set-foot"], check=True)
+
+
+def restore():
+    # Previous releases cannot parse the new alpha-mode block. Clear only
+    # managed settings, then let the restored profile choose its own alpha.
+    sync(remove=True)
+    previous = PROFILE.with_name("foot.py")
+    if previous.is_file():
+        subprocess.run([sys.executable, "-B", previous], check=True)
 
 
 if __name__ == "__main__":

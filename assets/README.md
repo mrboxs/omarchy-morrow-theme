@@ -56,6 +56,8 @@ With Pillow installed, run `python3 -B extras/identity/test_identity.py -v` to c
 | 8 | 08 | [The Third Turn](../backgrounds/07-the-third-turn.webp) |
 | 9 | 09 | [The Second Day](../backgrounds/08-the-second-day.webp) |
 
+[One Shadow](../backgrounds/intros/00-a-single-shadow.mp4) opens the first wallpaper. The [renderer and verification steps](../extras/motion/README.md#rebuild-and-check-the-intro) use only the bundled WebP. The unlock animation [The Third Turn](../extras/lock/dial/third-turn.mp4) is a separate asset.
+
 Keep the original WebP files intact. Run `python3 -B extras/test_theme.py -v` to check their names, dimensions and production SHA-256 digests. On Omarchy the same suite checks the first scene, wraparound and saved selections in a temporary profile.
 
 [Optional integrations](../extras/README.md)

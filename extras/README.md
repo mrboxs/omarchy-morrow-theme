@@ -15,13 +15,13 @@ The [early hook](49-morrow-leave) releases Morrow's settings before Aurelorn's h
 
 Run `python3 -B extras/test_theme.py -v` to check the base theme. The tests use the packaged Omarchy renderer, wallpaper commands and Hyprland configuration checker. The shell IPC and icon refresh commands are stubbed. The installer refreshes a valid selection and lets Omarchy choose again if a bundled wallpaper has been removed.
 
-Run `python3 -B extras/test_setup.py -v` from the repository root. The coexistence tests extract Morrow's initial import from local Git history (`e6e4044`) and use temporary profiles, packaged Omarchy templates and simulated desktop commands. Upgrade tests start from the base theme (`ff4fab2`), desktop identity (`19fb324`) and desktop (`0fa1310`). They check the saved provider, native lock service and removal of the previous bar integration. These cases skip when the required commit is missing.
+Run `python3 -B extras/test_setup.py -v` from the repository root. The coexistence tests extract Morrow's initial import from local Git history (`e6e4044`) and use temporary profiles, packaged Omarchy templates and simulated desktop commands. Upgrade tests start from the base theme (`ff4fab2`), desktop identity (`19fb324`), desktop (`0fa1310`, `894ba47`) and applications (`4d09449`). They check the saved provider, native lock service and removal of the previous bar integration. These cases skip when the required commit is missing.
 
 | Guide | What you can set up and restore |
 | --- | --- |
 | [Desktop identity](identity/README.md) | Cursors, screensaver, menu, app launcher, dock, notifications and OSD |
 | [Terminal and developer experience](terminal/README.md) | Starship, Neovim, [VS Code](#vs-code), Lazygit, btop, tmux, FZF and Herdr |
-| [Cinematic motion](motion/README.md) | Window animations, transparency, blur and reduced motion |
+| [Luna Lace motion](motion/README.md) | Window animations, Foot transparency, reduced motion and the *One Shadow* intro |
 | [Application ecosystem](applications/README.md) | Spotify, Discord, Zen, Chromium, Obsidian, GTK and Qt |
 | [Assets](../assets/README.md) | The Full Story wallpapers and inherited artwork |
 

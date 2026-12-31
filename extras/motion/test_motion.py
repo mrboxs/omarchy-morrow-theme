@@ -65,7 +65,7 @@ class Motion(unittest.TestCase):
         (root / "hyprland.lua").write_text('require("hypr.looknfeel")')
         self.ini = root / "theme/foot.ini"
         self.ini.parent.mkdir()
-        self.base = b"[colors-dark]\nbackground=101918\nblur=yes\nforeground=E0DBCB"
+        self.base = b"[colors-dark]\nbackground=1F1A2F\nblur=yes\nforeground=EDE6F2"
         self.ini.write_bytes(self.base)
         (root / "theme.name").write_text("morrow\n")
         self.enterContext(patch.multiple(foot, PROFILE=self.dest / "motion.lua", INI=self.ini,
@@ -80,8 +80,8 @@ class Motion(unittest.TestCase):
     def test_round_trip(self):
         install.install()
         self.assertEqual(self.look.read_bytes(), self.original + install.BLOCK)
-        self.assertEqual(self.ini.read_text().count("alpha=0.80"), 1)
-        self.assertIn("alpha-mode=matching", self.ini.read_text())
+        self.assertEqual(self.ini.read_text().count("alpha=0.86"), 1)
+        self.assertIn("alpha-mode=default", self.ini.read_text())
         self.assertEqual(self.run.call_count, 2)
         install.install()
         self.assertEqual(self.run.call_count, 2)
@@ -94,12 +94,26 @@ class Motion(unittest.TestCase):
         self.assertEqual(self.ini.read_bytes(), self.base)
 
     def test_upgrade_previous_blurred_alpha(self):
-        before = self.base.decode().replace("background=", foot.BLOCK.format("0.90") + "background=")
-        self.ini.write_text(before)
+        for old in ("0.80", "0.90", "0.94"):
+            with self.subTest(alpha=old):
+                legacy = f"# morrow-motion begin\nalpha={old}\nalpha-mode=matching\n# morrow-motion end\n"
+                before = self.base.decode().replace("background=", legacy + "background=")
+                self.ini.write_text(before)
+                install.install()
+                self.assertEqual(self.ini.read_text(), before.replace(legacy, foot.BLOCK.format("0.86")))
+                foot.sync(remove=True)
+                self.assertEqual(self.ini.read_bytes(), self.base)
+
+    def test_respect_foot_blur_and_alpha_mode(self):
+        disabled = self.base.replace(b"blur=yes", b"blur=no")
+        self.ini.write_bytes(disabled)
         install.install()
-        self.assertEqual(self.ini.read_text(), before.replace("alpha=0.90", "alpha=0.80"))
-        foot.sync(remove=True)
-        self.assertEqual(self.ini.read_bytes(), self.base)
+        self.blur.assert_not_called()
+        self.assertIn("alpha=0.94", self.ini.read_text())
+        personal = self.base + b"\nalpha-mode=all"
+        self.ini.write_bytes(personal)
+        foot.sync()
+        self.assertEqual(self.ini.read_bytes(), personal)
 
     def test_appearances_and_stale_reloads(self):
         install.install()
@@ -114,7 +128,7 @@ class Motion(unittest.TestCase):
             toggle.unlink()
             self.blur.return_value = True
             foot.sync()
-            self.assertEqual(self.ini.read_text().count("alpha=0.80"), 1)
+            self.assertEqual(self.ini.read_text().count("alpha=0.86"), 1)
         self.ini.write_bytes(self.base + b"\nalpha=0.82")
         foot.sync()
         self.assertEqual(self.ini.read_bytes(), self.base + b"\nalpha=0.82")
@@ -131,7 +145,7 @@ class Motion(unittest.TestCase):
         (self.dest / "motion.lua").write_text("local custom = true")
         with self.assertRaises(SystemExit):
             install.install()
-        self.ini.write_text(self.ini.read_text().replace("0.80", "0.89"))
+        self.ini.write_text(self.ini.read_text().replace("0.86", "0.89"))
         with self.assertRaises(ValueError):
             foot.sync(remove=True)
         self.assertIn("alpha=0.89", self.ini.read_text())

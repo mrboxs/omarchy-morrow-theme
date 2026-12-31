@@ -1,6 +1,6 @@
 # Morrow · Luna Lace for applications
 
-[Integrations](../README.md) · [Palette](../../colors.toml) · [Cinematic motion](../motion/README.md)
+[Integrations](../README.md) · [Palette](../../colors.toml) · [Luna Lace motion](../motion/README.md)
 
 ## What to look for
 

@@ -25,29 +25,52 @@ local function profile(theme, toggle, reduced, enabled)
     },
   }
   assert(loadfile(source, "t", env))()
-  return animation, rules, callbacks, enabled
+  return animation, rules, callbacks, enabled, curves
 end
 
-local a, rules, callbacks = profile("morrow", "", false, true)
+local a, rules, callbacks, _, curves = profile("morrow", "", false, true)
+-- Luna Lace study B. Hyprland speeds are in tenths of a second.
+local control = {
+  morrowOpen = { 0.22, 0.75, 0.20, 1 }, morrowClose = { 0.4, 0, 0.6, 1 },
+  morrowLight = { 0.2, 0, 0.6, 1 }, morrowSlide = { 0.35, 0, 0.2, 1 },
+}
+for name, values in pairs(control) do
+  local curve = curves[name]
+  assert(curve.type == "bezier" and #curve.points == 2, name)
+  for i, point in ipairs(curve.points) do
+    assert(point[1] == values[i*2-1] and point[2] == values[i*2], name)
+  end
+end
 local expected = {
-  windowsIn = { 2.4, "popin 96%" }, windowsOut = { 1.6, "popin 97%" },
-  fadeIn = { 1.4 }, fadeOut = { 1.6 }, windowsMove = { 1.8 }, border = { 1.2 },
-  workspaces = { 2.2, "slidefade 6%" },
+  windowsIn = { 2.4, "morrowOpen", "popin 96%" }, windowsOut = { 1.6, "morrowClose", "popin 97%" },
+  fadeIn = { 1.4, "morrowLight" }, fadeOut = { 1.6, "morrowClose" },
+  windowsMove = { 1.8, "morrowOpen" }, border = { 1.2, "morrowLight" },
+  workspaces = { 2.2, "morrowSlide", "slidefade 6%" },
 }
 for leaf, spec in pairs(expected) do
-  assert(a[leaf].speed == spec[1] and a[leaf].style == spec[2], leaf)
+  assert(a[leaf].speed == spec[1] and a[leaf].bezier == spec[2] and a[leaf].style == spec[3], leaf)
   a[leaf] = nil
 end
 assert(not next(a) and callbacks["config.reloaded"] and callbacks["hyprland.start"])
 local byMatch, fullscreen = {}, {}
+local auth, btop
 for _, rule in ipairs(rules) do
   local group = rule.match.fullscreen and fullscreen or byMatch
-  group[rule.match.tag or rule.match.class or "all"] = rule
-  if rule.match.fullscreen and rule.force_rgbx then
-    assert(rule.match.tag == "terminal", "Maximized and fullscreen app popups need their alpha channel")
+  group[rule.match.class or rule.match.tag or "all"] = rule
+  if rule.force_rgbx then
+    if rule.match.fullscreen then
+      assert(rule.match.tag == "terminal", "Maximized and fullscreen app popups need their alpha channel")
+    elseif rule.match.tag == "terminal" then
+      assert(rule.match.class == "org\\.omarchy\\.btop")
+      btop = rule
+    else
+      assert(rule.match.class and rule.match.class:find("pinentry") and rule.match.class:find("polkit"))
+      auth = rule
+    end
   end
 end
 local solid = "1 override 1 override 1 override"
+assert(btop and auth and auth.opacity == solid)
 assert(byMatch.terminal.opacity == solid and not byMatch.terminal.force_rgbx)
 assert(byMatch["(folio|omawrite)"].opacity == "0.85 override 0.90 override 1 override")
 assert(fullscreen.all.opacity == solid and not fullscreen.all.force_rgbx)

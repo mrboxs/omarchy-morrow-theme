@@ -2,7 +2,7 @@
 
 *The day we left unwritten.*
 
-> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers), [desktop identity](extras/identity/README.md) and Luna Lace for [development tools](extras/terminal/README.md) and [applications](extras/applications/README.md). The desktop gallery, theme picker screenshot and [compatibility report](COMPATIBILITY.md) still show the Aurelorn starting point.
+> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers), [desktop identity](extras/identity/README.md) and Luna Lace for [desktop motion](extras/motion/README.md), [development tools](extras/terminal/README.md) and [applications](extras/applications/README.md). The desktop gallery, theme picker screenshot and [compatibility report](COMPATIBILITY.md) still show the Aurelorn starting point.
 
 <p align="center">
   <img src="assets/brand/morrow-storybook.png" width="100%" alt="Morrow · The Third Turn framed by Luna Lace">
@@ -82,7 +82,9 @@ The [full install](#install) adds 28 designs at 24, 32 and 48 px for XCursor and
 
 ## Wallpapers
 
-[The Full Story](assets/README.md#wallpapers) follows the *Seven Years Earlier* sequence. A fresh profile opens with [A Single Shadow](backgrounds/00-a-single-shadow.webp). The next scene takes you back seven years to [The Black Ribbon](backgrounds/01-the-black-ribbon.webp). After [The Second Day](backgrounds/08-the-second-day.webp), the dance begins again. This build contains still images only.
+[The Full Story](assets/README.md#wallpapers) follows the *Seven Years Earlier* sequence. A fresh profile opens with [A Single Shadow](backgrounds/00-a-single-shadow.webp). The next scene takes you back seven years to [The Black Ribbon](backgrounds/01-the-black-ribbon.webp). After [The Second Day](backgrounds/08-the-second-day.webp), the dance begins again.
+
+Only *A Single Shadow* has a [four-second opening film](backgrounds/intros/00-a-single-shadow.mp4). Light runs along a single shadow, catches the fairy’s wings and reaches the knight’s shoulder through their joined hands. The last six frames hold the wallpaper. Use `omarchy theme bg intro disable` to go straight to the still, or `omarchy theme bg intro enable` to restore the film. See [playback and reduced motion](extras/motion/README.md#one-shadow).
 
 Run `omarchy theme bg next` to advance. Use `omarchy theme refresh` to reload without changing your wallpaper. Selecting the active theme again also advances the sequence. Omarchy remembers your choice when you switch away and return.
 
