@@ -21,16 +21,20 @@ The [desktop](previews/palette.svg) and [mobile](previews/palette-mobile.svg) pr
 
 ## Desktop previews
 
-The Omarchy theme picker uses [Morrow’s workspace screenshot](../preview.png). The [desktop showcase](../README.md#desktop-showcase) links its [832 × 468 thumbnail](previews/thumbs/preview.webp) to that same 1920 × 1080 PNG. The seven Aurelorn reference screenshots use lossless WebP.
+The [desktop showcase](../README.md#desktop-showcase) pairs eight 1920 × 1080 screenshots with [832 × 468 thumbnails](previews/thumbs/). The first opens the same PNG that Omarchy uses in the theme picker. The other seven open lossless WebP files.
 
 | View | Full-size screenshots |
 | --- | --- |
-| Workspaces | [Fastfetch, Neovim and btop](../preview.png) · [VS Code, Foot and Lazygit](previews/development.webp) |
-| Applications | [Obsidian and Zen](previews/manuscript.webp) · [Spotify and Discord](previews/entertainment.webp) |
-| Shell | [Omarchy menu](previews/desktop.webp) · [Apps launcher](previews/apps.webp) |
-| High Gate | [Screensaver](previews/screensaver.webp) · [Lock screen](previews/lock.webp) |
+| Workspaces | [Morrow Workspace](../preview.png) · [Development](previews/development.webp) |
+| Applications | [The Library](previews/manuscript.webp) · [After Hours](previews/entertainment.webp) |
+| Menu and launcher | [Moonlit Arch](previews/desktop.webp) · [Borrowed Light](previews/apps.webp) |
+| Screensaver and lock screen | [Luna Wing](previews/screensaver.webp) · [Moon Dial](previews/lock.webp) |
 
-Use sample data and remove personal details and metadata from each full-size image before generating its [832 × 468 thumbnail](previews/thumbs/). The lock screen measures 1366 × 768. All other screenshots measure 1920 × 1080.
+*Development* shows Morrow Atlas, a TypeScript project that prints a palette for each chapter. *The Library* pairs an Obsidian journal entry with an illustrated map of *The Northern Watch* in Zen. *After Hours* shows Spotify and Discord via Vesktop. Fictional contacts, playlist names and illustrations replace private account details. See the [application checks](../COMPATIBILITY.md#checks-still-open) for what remains to test.
+
+The *Moon Dial* capture comes from a locked Omarchy Shell session on a virtual Sway display. The clock and password field belong to the [Morrow lock plugin](../extras/lock/).
+
+When replacing a screenshot, remove personal details and metadata from the full-size image first. Generate the thumbnail from that copy and update the caption and alt text in the showcase.
 
 ## Cursors
 

@@ -2,7 +2,7 @@
 
 [Install](README.md#install) · [Update](README.md#update) · [Switching and recovery](#switching-and-recovery) · [Run the checks](#run-the-checks)
 
-**Tested 31 December 2026 and 1 January 2027.** Removing Morrow [`3f9a899`](https://github.com/mrboxs/omarchy-morrow-theme/commit/3f9a89908c389ff74e9cbbeebae422b179b11c0b) restored the previous desktop in all three profiles. The Nord profile retained a copy of Morrow’s VS Code palette after removal. Signed-in Spotify and Discord sessions still need testing.
+**Tested 31 December 2026 and 1 January 2027.** Removing Morrow [`3f9a899`](https://github.com/mrboxs/omarchy-morrow-theme/commit/3f9a89908c389ff74e9cbbeebae422b179b11c0b) restored the previous desktop in all three profiles. The Nord profile retained a copy of Morrow’s VS Code palette after removal. [Signed-in application checks](#checks-still-open) remain open for Spotify and Discord.
 
 ## Installation and removal
 
@@ -57,10 +57,12 @@ All nine wallpapers and the intro were checked as **3840 × 2160 files**. Physic
 
 ### Checks still open
 
+The 1 January [After Hours screenshot](assets/previews/entertainment.webp) shows both clients signed in at 1920 × 1080. The review covered one layout. The gallery copy uses sample account and playlist details for privacy.
+
 | Check | Evidence so far | Still needed |
 | --- | --- | --- |
-| Spotify | Spicetify 2.46.7 applied CSS to a clean copy of Spotify 1.3.12.2781. | Inspect the player, queue and panel widths after login. |
-| Discord via Vesktop | The hook added and removed QuickCSS in a sample profile. [Offline tests](extras/applications/test_styles.py) covered mentions, replies and role colors. | Inspect the signed-in client. |
+| Spotify | Spicetify 2.46.7 applied CSS to a clean copy of Spotify 1.3.12.2781. The screenshot shows a gold Play button, progress bar and current track title in Queue. | Check the playing state and confirm that Library and Queue retain their widths after switching themes. |
+| Discord via Vesktop | The hook added and removed QuickCSS in a sample profile. The screenshot shows the title bar, Friends tab and direct message list. [Offline tests](extras/applications/test_styles.py) covered mentions, replies and role colors. | Check an open conversation, mentions, replies, role colors and long server names in the signed-in client. |
 | Full application switch | The other application checks used reopened clients or isolated tools. | Repeat Morrow → another theme → Morrow with both clients signed in. |
 
 ## Switching and recovery

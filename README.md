@@ -21,47 +21,47 @@ Morrow is a dark theme for [Omarchy](https://omarchy.org/). Nine 4K wallpapers t
 
 ## Desktop showcase
 
-The first screenshot shows Morrow with *A Single Shadow*, as it appears in the Omarchy theme picker. The other seven show Aurelorn for reference. Select any image to open it at full size.
+Select any image to see Morrow at 1920 × 1080. The Omarchy theme picker uses the first screenshot. *After Hours* uses sample names and artwork to keep account details private.
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <a href="preview.png"><img src="assets/previews/thumbs/preview.webp" width="100%" alt="Fastfetch above Neovim on the left, with the knight and fairy dancing above btop on the right"></a><br>
-      <strong>Morrow workspace</strong><br><sub>Fastfetch · Neovim · btop</sub>
+      <a href="preview.png"><img src="assets/previews/thumbs/preview.webp" width="100%" alt="Fastfetch sits above Neovim on the left. The knight and fairy dance above btop on the right."></a><br>
+      <strong>Morrow Workspace</strong><br><sub>Fastfetch · Neovim · btop</sub>
     </td>
     <td width="50%" align="center" valign="top">
-      <a href="assets/previews/development.webp"><img src="assets/previews/thumbs/development.webp" width="100%" alt="TypeScript in VS Code beside a Foot terminal and the commit history in Lazygit"></a><br>
+      <a href="assets/previews/development.webp"><img src="assets/previews/thumbs/development.webp" width="100%" alt="VS Code shows the TypeScript behind Morrow Atlas. Foot displays nine chapter palettes above the commit history and diff in Lazygit."></a><br>
       <strong>Development</strong><br><sub>VS Code · Foot · Lazygit</sub>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top">
-      <a href="assets/previews/manuscript.webp"><img src="assets/previews/thumbs/manuscript.webp" width="100%" alt="The Silent Isle in Obsidian beside a map of the ferryman’s crossing in Zen"></a><br>
-      <strong>The library</strong><br><sub>Obsidian · Zen Browser</sub>
+      <a href="assets/previews/manuscript.webp"><img src="assets/previews/thumbs/manuscript.webp" width="100%" alt="Obsidian shows the winter journal from The Northern Watch. Zen shows the same chapter with a map of the bridge to the Southern Valley."></a><br>
+      <strong>The Library</strong><br><sub>Obsidian · Zen Browser</sub>
     </td>
     <td align="center" valign="top">
-      <a href="assets/previews/entertainment.webp"><img src="assets/previews/thumbs/entertainment.webp" width="100%" alt="A Spotify queue with illustrated covers beside a Discord channel of lake wallpapers"></a><br>
-      <strong>After hours</strong><br><sub>Spotify · Discord</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <a href="assets/previews/desktop.webp"><img src="assets/previews/thumbs/desktop.webp" width="100%" alt="The Omarchy menu over the lake in the Aurelorn reference desktop"></a><br>
-      <strong>The desktop</strong><br><sub>Omarchy menu</sub>
-    </td>
-    <td align="center" valign="top">
-      <a href="assets/previews/apps.webp"><img src="assets/previews/thumbs/apps.webp" width="100%" alt="The Apps launcher with forest green and antique gold icons"></a><br>
-      <strong>The launcher</strong><br><sub>Apps · Papercraft</sub>
+      <a href="assets/previews/entertainment.webp"><img src="assets/previews/thumbs/entertainment.webp" width="100%" alt="Spotify’s queue and gold playback controls beside Discord’s Friends tab with three sample contacts online."></a><br>
+      <strong>After Hours</strong><br><sub>Spotify · Discord via Vesktop</sub>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top">
-      <a href="assets/previews/screensaver.webp"><img src="assets/previews/thumbs/screensaver.webp" width="100%" alt="Fireflies around the High Gate drawn in gold ASCII characters"></a><br>
-      <strong>The High Gate</strong><br><sub>Animated screensaver</sub>
+      <a href="assets/previews/desktop.webp"><img src="assets/previews/thumbs/desktop.webp" width="100%" alt="The Moonlit Arch menu frames the Apps selection in gold beside the dancing knight and fairy in A Single Shadow."></a><br>
+      <strong>Moonlit Arch</strong><br><sub>Omarchy menu</sub>
     </td>
     <td align="center" valign="top">
-      <a href="assets/previews/lock.webp"><img src="assets/previews/thumbs/lock.webp" width="100%" alt="A gold arch above the password field on the blurred lock screen"></a><br>
-      <strong>Lock screen</strong><br><sub>High Gate symbol</sub>
+      <a href="assets/previews/apps.webp"><img src="assets/previews/thumbs/apps.webp" width="100%" alt="Aether is selected in the Applications launcher, with four rows of violet and gold icons beneath the search field."></a><br>
+      <strong>Borrowed Light</strong><br><sub>App launcher · Papercraft icons</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <a href="assets/previews/screensaver.webp"><img src="assets/previews/thumbs/screensaver.webp" width="100%" alt="Lavender and gold ASCII characters form a butterfly above the word Morrow, surrounded by stars."></a><br>
+      <strong>Luna Wing</strong><br><sub>Animated screensaver</sub>
+    </td>
+    <td align="center" valign="top">
+      <a href="assets/previews/lock.webp"><img src="assets/previews/thumbs/lock.webp" width="100%" alt="The moon separates the hours and minutes above the dancing couple. A gold password field sits below them."></a><br>
+      <strong>Moon Dial</strong><br><sub>Lock screen</sub>
     </td>
   </tr>
 </table>
