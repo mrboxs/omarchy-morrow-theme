@@ -66,6 +66,9 @@ case "${0##*/} $*" in
     fi ;;
   "omarchy-shell lock status")
     pam=true
+    if [[ -e $HOME/fail-after-motion && $(cat "$state/theme/foot.ini") == *alpha-mode=default* ]]; then
+      pam=false
+    fi
     if [[ -e $HOME/missing-lock ]] && jq -e 'any(.plugins[]?; .id == "morrow.lock")' "$shell" >/dev/null; then
       echo "Target not found." >&2
       exit 1
@@ -251,6 +254,34 @@ class Setup(unittest.TestCase):
         self.call_script("uninstall")
         self.assertEqual(css.read_text(), personal)
         self.assertEqual(herdr.read_text(), '[ui]\naccent = "blue"\n')
+        self.restored()
+
+    def test_motion_upgrade_keeps_bar_and_unlock(self):
+        self.extract_import("4d0944909c97f189ec41bb6fb12dc057a4978ac4")
+        self.put("keep-bar", "")
+        self.call_script(self.home / "source/install")
+        bar = json.loads(self.shell.read_bytes())["bar"]
+        unlock = self.theme / "extras/lock/dial/third-turn.mp4"
+        previous = unlock.read_bytes()
+        ini = self.state / "current/theme/foot.ini"
+        self.assertIn("alpha=0.80", ini.read_text())
+        # Fail after publishing the new profile, while Morrow is still active.
+        fault = self.put("fail-after-motion", "")
+        original = ini.read_bytes()
+        before = self.snapshot()
+        self.assertIn("Luna Lace motion installed", self.call_script("install", success=False))
+        self.assert_snapshot(before)
+        self.assertEqual(ini.read_bytes(), original)
+        fault.unlink()
+        self.call_script("install")
+        self.assertIn("alpha=0.86\nalpha-mode=default", ini.read_text())
+        self.assertEqual(self.look.read_text().count("-- morrow-motion begin"), 1)
+        self.assertEqual(json.loads(self.shell.read_bytes())["bar"], bar)
+        self.assertFalse((self.home / "bar-changed").exists())
+        self.assertEqual(unlock.read_bytes(), previous)
+        for name in ("backgrounds/intros/00-a-single-shadow.mp4", "extras/motion/intro.py"):
+            self.assertEqual((self.theme / name).read_bytes(), (ROOT / name).read_bytes())
+        self.call_script("uninstall", installed=True)
         self.restored()
 
     def test_upgrade_from_identity_preserves_provider_and_service(self):

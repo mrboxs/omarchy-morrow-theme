@@ -1,63 +1,72 @@
-# Morrow · Cinematic motion
+# Morrow · Luna Lace
 
-[Integrations](../README.md) · [Hyprland profile](motion.lua) · [Foot background](foot.py) · [Luna Wing](../identity/screensaver/LunaWing.qml)
+[Integrations](../README.md) · [Hyprland profile](motion.lua) · [Foot background](foot.py) · [Opening film](../../backgrounds/intros/00-a-single-shadow.mp4)
 
-## Try it on your desktop
+## Window motion
 
-| Action | What to expect in Transparent mode |
+| Action | Luna Lace |
 | --- | --- |
-| Open and close Foot | The window grows from 96% to full size over 240 ms. Text fades in over 140 ms. On close, the window shrinks to 97% and fades out over 160 ms. |
-| Tile two windows and switch focus | Windows move into place over 180 ms. Borders shift between teal and gold over 120 ms. |
-| Switch workspaces 1 → 2 → 1 | Windows slide 6% over 220 ms. The bar and wallpaper stay still. The special workspace console still enters from above and exits below. |
-| Open Neovim or Herdr in a new Foot window | With the blur settings below, the Deep Forest background is 80% opaque. Text, selections and the cursor stay sharp. Toggle fullscreen to see the background turn fully opaque, then switch back. |
-| Tile Zen and Chromium, then maximize Chromium | Type in the address bar and right-click a link. The text stays visible and both popups keep their shadows without black rectangles. Check the link menu in fullscreen and again after returning to the tiled layout. |
-| Move focus away from Folio or OmaWrite | The whole window is 85% opaque when focused and 90% when unfocused. Fullscreen windows are 100% opaque. |
-| Run `~/.local/bin/omarchy-launch-screensaver force` | Luna Wing flaps three times in a 12-second loop. Press a key, click, scroll or move the mouse to exit. |
+| Open a window | Grow from 96% to full size over 240 ms. Fade in over the first 140 ms. |
+| Close it | Shrink to 97% and fade out over 160 ms. |
+| Tile a second window | Reflow the layout over 180 ms. |
+| Switch focus | Change the border over 120 ms. Morrow uses amethyst `#BF9BFF` and inactive `rgba(595959aa)` at Omarchy’s default 2 px. |
+| Switch workspaces | Slide horizontally by 6% with a 220 ms crossfade. The wallpaper and bar stay in place. |
 
-## Install and remove
+The [full installer](../../README.md#install) includes this profile. For maintenance, run `python3 -B extras/motion/install.py` from a checkout with the Morrow base theme installed. Use `--remove` to remove just the window profile. The opening film belongs to the wallpaper collection.
 
-Use the `morrow` base theme and run the commands from the root of a full repository checkout. The reference setup uses Omarchy 4.6.3-1, Hyprland 0.57.2 with Lua configuration, Foot 1.28, Python 3.11+, GSettings and Quickshell.
+The installer checks the proposed configuration with `Hyprland --verify-config`, saves a backup under `~/.local/state/omarchy/backups/morrow-motion.*` and adds a marked block to `~/.config/hypr/looknfeel.lua`. In a running session it reloads the configuration and checks for errors. A failed reload restores the previous profile. The checker retries once if Hyprland exits on SIGSEGV before reporting a parsing result.
 
-The window profile works on its own. For the screensaver, install [Desktop Identity](../identity/README.md). If you already have it, the motion installer refreshes only the screensaver files that Desktop Identity manages.
+The profile reads the active theme whenever Hyprland loads its configuration. Other themes keep their own rules. To turn off motion, use Omarchy’s **Animations** setting. The profile also checks Hyprland’s global animation setting and the GSettings key `org.gnome.desktop.interface enable-animations` on reload. It leaves the bar, gestures, wallpaper selection, intro preference and unlock animation alone.
 
-```sh
-python3 -B extras/motion/install.py
-```
+## Transparency
 
-The installer validates the proposed configuration with `Hyprland --verify-config` and backs up your files under `~/.local/state/omarchy/backups/morrow-motion.*` before changing them. In a running Hyprland session, it reloads the configuration and checks `hyprctl configerrors`. If the reload fails, it restores the previous profile. Run the same command again to update.
+Open a new Foot window after installing or upgrading. Omarchy can refresh a running terminal’s colors and alpha, but Foot reads its alpha mode and blur request at launch.
 
-If the checker exits on SIGSEGV before it reports a parsing result, the installer retries once. A configuration error or a second failure stops setup before it changes your files. The error message includes the checker’s output and exit status.
+- **Transparent.** Foot draws its default background at 86% opacity with dark blur. Its window stays at 100% compositor opacity. Text, selections and explicitly painted backgrounds stay solid. Omarchy’s Neovim transparency lets the editor use the terminal background. A custom editor background stays opaque. For btop, use Omarchy’s `theme_background = true` and the `current` theme. The dedicated btop window also has solid padding.
+- **Blur.** On the Glassy dock profile, Hyprland uses size 4, two passes and brightness 0.75. A black-to-white edge behind Foot at scale 1 measured about 8.5 px of Gaussian blur in the 8 px CSS study’s units. Sizes 3 and 5 measured about 6.4 and 10.5 px. Morrow keeps those settings under Omarchy’s control. Foot uses a denser 94% background when blur is off, unavailable, brighter than 0.75 or disabled in the generated Foot colors.
+- **Opaque and Glassy.** Omarchy controls both modes. Morrow removes its Foot block and leaves the window opacity rules to Omarchy. A personal alpha or alpha mode in the generated theme file takes precedence. The default Foot profile includes that file.
+- **Maximize and fullscreen.** In Transparent mode, compositor opacity returns to 100% while applications retain their own alpha channel for address suggestions and menus. Morrow limits the [Hyprland rule](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/) `force_rgbx` to terminal buffers in these states, the dedicated btop terminal and recognized authentication windows. On return to tiling, ordinary Foot windows recover their background alpha.
 
-**Open a new Foot window once** to load the background color matching mode. Omarchy updates colors and alpha in existing terminals.
+## One Shadow
 
-To remove Cinematic Motion, run the command below. It removes the Morrow block from `~/.config/hypr/looknfeel.lua` and the alpha settings that Morrow manages. Desktop Identity stays installed. Luna Wing runs independently of window animations.
+Omarchy pairs [A Single Shadow](../../backgrounds/00-a-single-shadow.webp) with its [silent 4K intro](../../backgrounds/intros/00-a-single-shadow.mp4) by directory and filename stem. The eight other stills have no clips. Omarchy Shell and OWE handle playback and return to the WebP. A fresh selection advances to *The Black Ribbon* with `omarchy theme bg next`. A saved selection survives a refresh or theme switch.
 
-```sh
-python3 -B extras/motion/install.py --remove
-```
+Use `omarchy theme bg intro disable` to show the still immediately, or `omarchy theme bg intro enable` to allow playback again. Omarchy also skips the intro when Hyprland animations are off. The separate [The Third Turn](../lock/dial/third-turn.mp4) scene belongs to Moon Dial.
 
-## How the profile respects your settings
+### Rebuild and check the intro
 
-- **Theme.** When Hyprland loads its configuration, the profile in `~/.config/omarchy/morrow/motion/` reads the active theme name. Other themes keep their own rules and color files. When you switch back to Morrow or change window modes, Hyprland syncs Foot automatically after reloading. No extra daemon or shortcut is needed.
-- **Transparency.** Choose **Transparent** for Morrow’s effects. Omarchy controls **Opaque** and **Glassy**. In Transparent mode, Foot sets its own background alpha. The sync script validates the proposed configuration with `foot -C` before updating a single marked block in `~/.local/state/omarchy/current/theme/foot.ini`. Your own alpha settings in that file take precedence. As in the default Omarchy setup, your main Foot configuration must include the active theme’s color file.
-- **Blur.** The profile uses your existing system blur settings. The reference setup uses the Glassy dock with a blur radius of 4, two passes and brightness set to 0.75. For readability, Foot increases background opacity to 94% if system blur is off, if Foot does not request blur, or if blur brightness exceeds 0.75. The profile leaves blur off if you disabled it.
-- **Maximized and fullscreen windows.** Hyprland applies 100% window opacity while preserving the transparency that apps use for menus and address suggestions. Morrow forces opaque buffers only for terminals in these two modes and for recognized password and authentication windows in any mode.
-- **Reduced motion.** The profile follows Omarchy’s **Animations** setting. If you change `org.gnome.desktop.interface enable-animations` directly through GSettings, run `hyprctl reload` so Hyprland reads the new value. The screensaver checks it on every launch. Reduced motion shows a still Luna Wing. Compact mode shows a static wordmark.
-- **Desktop.** Your wallpaper, intro, wallpaper transitions, idle timeout, Stay Awake setting, menu, dock and gestures stay as configured.
-
-## Verification
+The packaged clip is ready to play. Rebuilding requires Python 3.11+, Pillow with WebP support and FFmpeg with libx264. Run from the repository root. The renderer only reads the shipped master and replaces the MP4 after encoding succeeds.
 
 ```sh
+python3 -B extras/motion/intro.py
 python3 -B -m unittest discover -s extras/motion -vb
-python3 -B -m unittest discover -s extras/identity -v
 lua extras/motion/test_profile.lua
-QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -platform offscreen -input extras/identity/test_luna_wing.qml
-hyprctl configerrors
-foot -C
+python3 -B extras/test_theme.py -v
+python3 -B extras/test_setup.py -v
 ```
 
-Rendering tests ran in a separate Hyprland session on headless Sway at 1366 × 768 and scale 1. Each wallpaper was center-cropped to fill the display behind an empty Foot window with its cursor hidden. The tests compared Aurelorn’s text colors against every background pixel in the inner 1340 × 742 area of the compositor capture.
+[The renderer](intro.py) keeps the original camera and illustration fixed. The light falls at the dancers’ feet, follows the shadow to the left and traces the luna wing as the hall brightens. The gold reflection reaches the linked hands and the knight’s shoulder before fading. Frames 90–95 at 24 fps use the original RGB pixels. A keyframe begins this final quarter second. The movie uses H.264, limited-range BT.709 and 4:2:0 chroma.
 
-At 80% background opacity with blur, *Path of Roots* had the lowest contrast of the nine wallpapers. Warm Ivory measured 10.01∶1, Antique Gold 5.72∶1, comments 4.27∶1 and Burnt Copper 3.88∶1. Comments can be harder to read over bright areas. Against a white backdrop, comments measured 3.59∶1. See the [terminal contrast results](../../COMPATIBILITY.md#terminal-contrast) for the 4K measurements and the fallback without blur.
+[The clip tests](test_intro.py) require FFmpeg and FFprobe to check the stream, the moving highlights and the decoded hold. They check all six frame hashes and compare the image and four local regions to the WebP. The encoded frame can differ slightly from the source, especially along fine gold lines. [Theme tests](../test_theme.py) run the packaged Omarchy commands with a temporary home and stubbed desktop IPC. They verify the nine original hashes, the single pairing, intro preferences, saved choices and wraparound.
 
-See the Hyprland 0.57 documentation for [animations](https://wiki.hypr.land/0.57.0/configuring/core/animations/), [window rules](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/) and [blur settings](https://wiki.hypr.land/0.57.0/configuring/core/config-options/).
+[Installer tests](../test_setup.py) use a simulated desktop. The upgrade from `4d09449` forces a failure after the new profile loads, checks the restored Foot settings and plugin order, then retries the upgrade and removes the package. The test compares the bar settings and Moon Dial unlock movie with the previous version.
+
+### Desktop checks
+
+Use a disposable session with separate home, XDG directories, D-Bus, Wayland, compositor IPC and test input. The reference run used Omarchy 4.6.3-1, Hyprland 0.57.2, Foot 1.28 and OWE 0.2.20 at 1366 × 768 and 1920 × 1080, scale 1.
+
+1. Inspect `hyprctl -j animations` and `hyprctl configerrors`. Open two windows, change focus, switch workspaces and close each window. Check Foot, Neovim and btop in Transparent mode. Toggle Opaque, Glassy and reduced motion, then restore the original settings.
+2. Maximize Chromium beside a tiled editor. Type in the address bar and open a link’s context menu. Inspect text and shadows. Repeat the context menu in fullscreen and both popups after returning to tiling. Check that Foot becomes solid in both enlarged states.
+3. Start OWE and the shell with the first wallpaper selected. Check `owe status` for a successful intro and the return to the shell. Record the final hold through the switch to the still. Compare fixed landmarks and brightness away from the bar and dock. Advance to *The Black Ribbon*.
+4. Repeat with intros disabled, animations disabled and a damaged clip in the disposable copy. Check that the WebP remains usable and the next selection succeeds. Switch themes, return and remove Motion to verify the previous settings.
+
+### Reference measurements
+
+The production render used Python 3.14.10, Pillow 13.0.0 and FFmpeg 9.1. Its six decoded hold frames were identical to one another. Against the original WebP, the BT.709 conversion in the clip test gave a mean absolute RGB error of 0.915 on a 0–255 scale and a PSNR of 45.44 dB. Encoder versions and decoder rounding can affect these figures.
+
+| Nested output | Handoff samples | Largest mean RGB change between samples | Best alignment |
+| --- | ---: | ---: | --- |
+| 1366 × 768 | 303 | 0.540 / 255 | No shift |
+| 1920 × 1080 | 252 | 0.389 / 255 | No shift |
+
+The capture started when OWE selected the renderer. The comparison used samples from 4.25 seconds through the return to the shell. For brightness, sample every other pixel, crop to the middle 9–88% of the screen height, resize to 160 × 70 and average absolute RGB differences between successive captures. For alignment, compare the hold and still against the final capture at offsets of up to one sampled pixel in each direction, excluding the bar and dock. Capture intervals varied. These measurements cover the nested sessions only.

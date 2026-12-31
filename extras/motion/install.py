@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install or remove Morrow Cinematic Motion for this Omarchy user."""
+"""Install or remove Morrow Luna Lace motion for this Omarchy user."""
 import argparse
 import filecmp
 import hashlib
@@ -106,7 +106,7 @@ dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
                       else f"exit code {result.returncode}")
             raise RuntimeError(
                 f"Hyprland --verify-config did not confirm the proposed configuration ({status}). "
-                "Cinematic Motion left your files unchanged.\n" + result.stdout)
+                "Luna Lace motion left your files unchanged.\n" + result.stdout)
 
 
 def write_look(data):
@@ -138,17 +138,20 @@ def install(remove=False):
     if not changed:
         foot.sync()
         return
-    BACKUPS.mkdir(parents=True, exist_ok=True)
-    backup = Path(tempfile.mkdtemp(dir=BACKUPS, prefix="morrow-motion."))
-    if not os.getenv("MORROW_BACKUP_DIR"):
-        print(f"Backup: {backup}", flush=True)
-    shutil.copy2(LOOK, backup)
-    if DEST.exists():
-        shutil.copytree(DEST, backup / "motion")
-    if foot.INI.is_file():
-        shutil.copy2(foot.INI, backup)
-    if saver:
-        shutil.copytree(IDENTITY, backup / "identity", symlinks=True)
+    # Full upgrades stage the existing profile in update_integrations().
+    staged = os.getenv("MORROW_BACKUP_DIR") and DEST.exists() and not remove
+    if not staged or before != after or saver:
+        BACKUPS.mkdir(parents=True, exist_ok=True)
+        backup = Path(tempfile.mkdtemp(dir=BACKUPS, prefix="morrow-motion."))
+        if not os.getenv("MORROW_BACKUP_DIR"):
+            print(f"Backup: {backup}", flush=True)
+        shutil.copy2(LOOK, backup)
+        if DEST.exists():
+            shutil.copytree(DEST, backup / "motion")
+        if foot.INI.is_file():
+            shutil.copy2(foot.INI, backup)
+        if saver:
+            shutil.copytree(IDENTITY, backup / "identity", symlinks=True)
 
     DEST.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=DEST.parent) as tmp:
@@ -178,19 +181,19 @@ def install(remove=False):
                 old.rename(DEST)
             if LOOK.read_bytes() == after and before != after:
                 write_look(before)
+            foot.restore()
             hypr_check(reload=True)
-            foot.sync(remove=not DEST.exists())
             raise
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check paths and the motion block without writing")
-    parser.add_argument("--remove", action="store_true", help="Remove only Cinematic Motion")
+    parser.add_argument("--remove", action="store_true", help="Remove only Luna Lace motion")
     args = parser.parse_args()
     if args.check:
         check_paths()
         updated(LOOK.read_bytes(), args.remove)
         sys.exit(0)
     install(args.remove)
-    print("Cinematic Motion removed." if args.remove else "Cinematic Motion installed.")
+    print("Luna Lace motion removed." if args.remove else "Luna Lace motion installed.")

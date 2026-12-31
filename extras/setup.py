@@ -15,6 +15,7 @@ from identity import legacy_bar
 from identity.desktop.settings import CLONES
 from lock import provider
 from lock.build import fingerprint, runtime_name
+from motion import foot
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTRAS = ROOT / "extras"
@@ -261,7 +262,8 @@ def update_integrations():
     was_active = (STATE / "morrow-identity.json").is_file()
     apps = ("terminal", "applications")
     active = current() == "morrow"
-    generated = (private, *plugins, *legacy_bar.old_widgets(),
+    motion = PACKAGES["motion"]
+    generated = (private, motion, *plugins, *legacy_bar.old_widgets(),
                  *(PACKAGES[name] for name in apps), DATA / "icons/Morrow")
     alias = HOME / ".local/share/icons/Morrow"
     new_alias = not os.path.lexists(alias) and alias != generated[-1]
@@ -283,12 +285,21 @@ def update_integrations():
             # restoring the previous hooks. Leave personal profiles in place.
             changed = [name for name in apps if PACKAGES[name] in saved
                        and fingerprint(PACKAGES[name]) != fingerprint(saved[PACKAGES[name]])]
+            motion_changed = motion in saved and fingerprint(motion) != fingerprint(saved[motion])
+            if motion_changed:
+                package("motion", "--check")
             for name in changed:
                 package(name, "--check", "--remove")
                 run(sys.executable, "-B", EXTRAS / name / "activate.py", "--remove")
             if saved:
                 package("identity", "--check", "--remove")
-            if private in saved:
+            # Deactivating and re-adding unchanged panels reorders the user's
+            # plugins on an otherwise unrelated Motion upgrade failure.
+            reset_identity = private in saved and (not was_active or any(
+                path.exists() != (path in saved) or
+                (path in saved and fingerprint(path) != fingerprint(saved[path]))
+                for path in (private, *plugins)))
+            if reset_identity:
                 run(sys.executable, "-B", private / "activate.py", "--remove")
                 for path in plugins:
                     if path not in saved and (path / ".morrow-generated").is_file():
@@ -302,9 +313,13 @@ def update_integrations():
                         path.rename(old.with_name("failed"))
                     old.rename(path)
             if active:
+                if motion_changed:
+                    foot.restore()
+                    if os.getenv("HYPRLAND_INSTANCE_SIGNATURE"):
+                        run("hyprctl", "reload")
                 for name in changed:
                     run(sys.executable, "-B", PACKAGES[name] / "activate.py")
-            if private in saved:
+            if reset_identity:
                 run("omarchy-shell", "shell", "rescanPlugins")
                 if was_active:
                     run(sys.executable, "-B", private / "activate.py")
