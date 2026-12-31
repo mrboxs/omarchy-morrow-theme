@@ -15,7 +15,7 @@
 
 ## Install or update
 
-Install the base theme as `morrow` first. Run the following command from the root of a full checkout. The installer requires Python 3.11 or later and uses the directory layout of Omarchy 4.6.3-1.
+The [Full install](../../README.md#2-full-install) includes these integrations. To add them separately, install the [base theme](../../README.md#1-omarchy-install) as `morrow` and run the following command from the repository root. The installer requires Python 3.11 or later and uses the directory layout of Omarchy 4.6.3-1.
 
 ```sh
 python3 -B extras/applications/install.py
@@ -48,7 +48,7 @@ bash ~/.config/omarchy/hooks/post-boot.d/95-morrow-applications
 
 When you switch themes, the hook removes Morrow’s blocks and added snippets. Omarchy generates a new Qt palette. The local Chromium theme file stays in the Morrow theme directory.
 
-To remove the integrations, run the installer with `--remove`.
+Use [Full removal](../../README.md#2-full-removal) to remove Morrow and its integrations together. To remove only the application integrations, run the installer with `--remove`.
 
 ```sh
 python3 -B extras/applications/install.py --remove

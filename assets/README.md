@@ -1,6 +1,12 @@
 # Morrow assets
 
-Omarchy reads the [palette](../colors.toml) and [wallpapers](../backgrounds/) from their standard locations. Run all commands from the repository root.
+The [Omarchy install](../README.md#1-omarchy-install) supplies the [palette](../colors.toml), wallpapers, opening film, Shell colors and static artwork. The [Full install](../README.md#2-full-install) also builds the cursors and activates Moon Dial, the animated Luna Wing screensaver and the Fastfetch profile. Run the checks below from the repository root.
+
+## Updating and keeping personal artwork
+
+Keep personal backgrounds in `~/.config/omarchy/backgrounds/morrow/` so they survive updates and removal. Both methods share the theme directory. [Update](../README.md#update) the same way you installed Morrow. Omarchy can replace the entire directory on a fresh install.
+
+Use `omarchy theme refresh` to reload the active theme without advancing the wallpaper. When you [switch away and back](../README.md#switch-back), Omarchy remembers the chosen file. Full also restores your previous cursor and screensaver settings when you leave Morrow. Use [Full removal](../README.md#2-full-removal) to clean up generated assets and hooks.
 
 ## The Third Turn
 
@@ -8,7 +14,8 @@ The longer arc follows the knight. The shorter one ends before the fairy complet
 
 | Use | Artwork |
 | --- | --- |
-| Lock screen and About | [The Third Turn](brand/morrow-symbol.svg) and [ASCII logo](../about.txt) |
+| Symbol and About | [The Third Turn](brand/morrow-symbol.svg) and [ASCII logo](../about.txt) |
+| Lock screen | [Moon Dial hall](../extras/lock/dial/hall.png), [clock](../extras/lock/dial/MoonDial.qml) and [The Third Turn unlock animation](../extras/lock/dial/third-turn.mp4) |
 | Lettering | [Wordmark](brand/morrow-wordmark.svg), [horizontal logo on dark](brand/morrow-horizontal.svg) and [ink on light](brand/morrow-horizontal-ink.svg) |
 | Icons | [Small symbol for 16–32 px](brand/morrow-small.svg) and [app icon](brand/morrow-app-icon.svg) |
 | Luna Lace | [Storybook cover](brand/morrow-storybook.png), [divider](brand/luna-lace-divider.svg) and [corner](brand/luna-lace-corner.svg) |
@@ -60,7 +67,7 @@ With Pillow installed, run `python3 -B extras/identity/test_identity.py -v` to c
 | 8 | 08 | [The Third Turn](../backgrounds/07-the-third-turn.webp) |
 | 9 | 09 | [The Second Day](../backgrounds/08-the-second-day.webp) |
 
-[One Shadow](../backgrounds/intros/00-a-single-shadow.mp4) opens the first wallpaper. The [renderer and verification steps](../extras/motion/README.md#rebuild-and-check-the-intro) use only the bundled WebP. The unlock animation [The Third Turn](../extras/lock/dial/third-turn.mp4) is a separate asset.
+[One Shadow](../backgrounds/intros/00-a-single-shadow.mp4) opens the first wallpaper. The [renderer and verification steps](../extras/motion/README.md#rebuild-and-check-the-intro) use only the bundled WebP. [The Third Turn](../extras/README.md#lock-screen) plays after a successful unlock with Full.
 
 Keep the original WebP files intact. Run `python3 -B extras/test_theme.py -v` to check their names, dimensions and production SHA-256 digests. On Omarchy the same suite checks the first scene, wraparound and saved selections in a temporary profile.
 

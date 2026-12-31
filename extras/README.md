@@ -1,21 +1,36 @@
 # Morrow integrations
 
-The [full installer](../README.md#install) coordinates theme changes and rollback. Use the [full uninstaller](../README.md#uninstall) for cleanup. The component commands below are for maintenance.
+| Method | Install | Update | Remove |
+| --- | --- | --- | --- |
+| 1. Omarchy | [Base theme](../README.md#1-omarchy-install) | [Update Git themes](../README.md#1-omarchy-update) | [Remove the base theme](../README.md#1-omarchy-removal) |
+| 2. Full | [Theme and integrations](../README.md#2-full-install) | [Update and rerun setup](../README.md#2-full-update) | [Restore settings and remove Morrow](../README.md#2-full-removal) |
 
-## Inherited components
+The Omarchy command activates the standard theme files. Full also installs the integrations in this guide. Use the individual component commands only for maintenance. After running Full, use its uninstaller even if you have switched themes.
 
-| Decision | Scope |
+## Installed files
+
+Both methods use `~/.config/omarchy/themes/morrow`. Run Full setup and removal in an unlocked Omarchy session. Keep the previous lock provider installed and leave the following files in place until cleanup finishes.
+
+| Location | Purpose |
 | --- | --- |
-| Keep | The component builders, native lock service, reversible overlays and regression tests. Neovim and VS Code share One Dark’s token roles and font styles with Morrow’s colors. |
-| Adapt | Morrow owns its theme directory, hooks, journals, backup names, terminal data, cursor theme and plugin IDs. The identity hook borrows a recognized Aurelorn screensaver link only while Morrow is active. |
-| Replace later | The inherited gallery and release documentation remain reference material. |
-| Retire | The Aurelorn wallpaper set and intro, shared installer targets, shared plugin IDs and the assumption that only the native lock can be restored. |
+| `~/.local/state/omarchy/morrow-install.json` | Full records which theme to restore, hashes of managed files and which Shell layout sections existed before setup. |
+| `~/.local/state/omarchy/morrow-*.json` | The integrations use their own records to restore the lock provider, desktop and application settings. |
+| `~/.config/omarchy/morrow/` and `~/.local/share/morrow/terminal/` | Private configuration, renderers and terminal profiles. The terminal directory follows `XDG_DATA_HOME` when set. |
+| `~/.config/omarchy/hooks/` and `~/.config/omarchy/plugins/` | Full installs Morrow’s theme and boot hooks alongside its Shell plugins. |
 
-The [early hook](49-morrow-leave) releases Morrow's settings before Aurelorn's hooks run. The [late hook](lock/99-morrow-lock) selects the lock after the dock and shell views settle. The lock transition goes through the native service so only one provider owns authentication at a time. The previous plugin and its settings are recorded in `~/.local/state/omarchy/morrow-lock.json` during activation.
+**Installed Git clone.** Run the installer and uninstaller from that clone. If you used Omarchy to install the base theme, select the theme you want back on removal, then run the existing `install` script to add Full.
 
-Run `python3 -B extras/test_theme.py -v` to check the base theme. The tests use the packaged Omarchy renderer, wallpaper commands and Hyprland configuration checker. The shell IPC and icon refresh commands are stubbed. The installer refreshes a valid selection and lets Omarchy choose again if a bundled wallpaper has been removed.
+**Separate source checkout.** When the theme directory is absent, `./install` copies the distribution files there and keeps Git history in your source checkout. Update the source checkout and rerun `./install` from it. Use `./uninstall` there or run the installed uninstaller. Removing the installed copy leaves the source checkout intact. If the destination already contains a Git clone, setup directs you to that clone.
 
-Run `python3 -B extras/test_setup.py -v` from the repository root. The coexistence tests extract Morrow's initial import from local Git history (`e6e4044`) and use temporary profiles, packaged Omarchy templates and simulated desktop commands. Upgrade tests start from the base theme (`ff4fab2`), desktop identity (`19fb324`), desktop (`0fa1310`, `894ba47`) and applications (`4d09449`). They check the saved provider, native lock service and removal of the previous bar integration. These cases skip when the required commit is missing.
+## Switching and recovery
+
+When you [switch away](../README.md#switch-back), the [early hook](49-morrow-leave) releases Morrow’s settings before the next theme’s hooks run. On return, the [late hook](lock/99-morrow-lock) selects Moon Dial after the dock and Shell views settle. The lock transition goes through Omarchy’s native service. The previous provider and its settings live in `~/.local/state/omarchy/morrow-lock.json`.
+
+When switching from Aurelorn, Morrow recognizes Aurelorn’s screensaver link and saves its target. If the shell still points to Aurelorn’s generated prompt, Morrow reads the original Starship configuration. The [coexistence tests](test_setup.py) check that Aurelorn regains its own settings, cursor, Fastfetch profile and lock provider.
+
+If setup stops at a conflict, copy your edits outside the managed path. Review the reported files and keep any recovery directory that setup prints. Once the conflict is resolved, retry the same operation. Full saves a changed theme checkout under `~/.local/state/omarchy/backups/morrow-local.*/theme` during removal. See the [recovery notes](../COMPATIBILITY.md#switching-and-recovery) and [lock checks](#lock-screen).
+
+## Component guides
 
 | Guide | What you can set up and restore |
 | --- | --- |
@@ -23,7 +38,7 @@ Run `python3 -B extras/test_setup.py -v` from the repository root. The coexisten
 | [Terminal and developer experience](terminal/README.md) | Starship, Neovim, [VS Code](#vs-code), Lazygit, btop, tmux, FZF and Herdr |
 | [Luna Lace motion](motion/README.md) | Window animations, Foot transparency, reduced motion and the *One Shadow* intro |
 | [Application ecosystem](applications/README.md) | Spotify, Discord, Zen, Chromium, Obsidian, GTK and Qt |
-| [Assets](../assets/README.md) | The Full Story wallpapers and inherited artwork |
+| [Assets](../assets/README.md) | The Full Story wallpapers, Moon Dial artwork, Luna Wing and cursors |
 
 ## Fastfetch
 
@@ -42,7 +57,7 @@ bash "$HOME/.config/omarchy/hooks/theme-set.d/55-morrow-fastfetch" morrow
 fastfetch
 ```
 
-Use `MORROW_ASCII=1 fastfetch` for plain glyphs or `NO_COLOR=1 fastfetch` to turn off colors. The hook saves your previous profile at `~/.config/fastfetch/.pre-morrow.jsonc`. To uninstall, switch to another theme so the hook can restore that profile. Then remove only the `55-morrow-fastfetch` hook you installed above.
+Use `MORROW_ASCII=1 fastfetch` for plain glyphs or `NO_COLOR=1 fastfetch` to turn off colors. The hook saves your previous profile at `~/.config/fastfetch/.pre-morrow.jsonc`. [Full removal](../README.md#2-full-removal) handles the hook and profile. If you installed just Fastfetch manually, switch to another theme so the hook can restore your profile. Then remove only the `55-morrow-fastfetch` hook you installed above.
 
 ## Lock screen
 
@@ -77,3 +92,9 @@ Notification senders can use the `--image` option to display a [check mark](../n
 icons="$HOME/.local/state/omarchy/current/theme/notifications"
 omarchy notification send -u normal --image "$icons/success.svg" "Download complete" "A Single Shadow is in your Downloads folder."
 ```
+
+## Verification
+
+Run the [theme and installer checks](../COMPATIBILITY.md#run-the-checks) from the repository root. The theme suite uses Omarchy’s packaged renderer and wallpaper commands. The installer suite runs real component scripts in temporary homes with simulated desktop services.
+
+The coexistence tests use the initial Aurelorn import (`e6e4044`) from local Git history. Upgrade cases use `ff4fab2`, `19fb324`, `0fa1310`, `894ba47` and `4d09449`. The suite skips cases whose commits are missing. The [desktop report](../COMPATIBILITY.md#installation-and-removal) covers the separate clean installation and two upgrade runs with live desktop services.

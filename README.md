@@ -2,14 +2,14 @@
 
 *The day we left unwritten.*
 
-> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers), [desktop identity](extras/identity/README.md) and Luna Lace for [desktop motion](extras/motion/README.md), [development tools](extras/terminal/README.md) and [applications](extras/applications/README.md).
-
 <p align="center">
   <img src="assets/brand/morrow-storybook.png" width="100%" alt="Morrow · The Third Turn framed by Luna Lace">
 </p>
 
 <p align="center">
   <a href="#install"><strong>Install</strong></a>
+  &nbsp;&nbsp; <a href="#update">Update</a>
+  &nbsp;&nbsp; <a href="#remove">Remove</a>
   &nbsp;&nbsp; <a href="#desktop-showcase">Screenshots</a>
   &nbsp;&nbsp; <a href="#color-palette">Palette</a>
   &nbsp;&nbsp; <a href="#custom-cursors">Cursors</a>
@@ -88,7 +88,7 @@ Foot and Ghostty use `bright_foreground` for both the cursor and ANSI 15, so bri
   <img src="assets/cursors/Morrow-Cursors.svg" width="100%" alt="Morrow’s 28 cursors for pointing, selection, navigation, drag and drop, moving and resizing.">
 </picture>
 
-The [full install](#install) adds 28 designs at 24, 32 and 48 px for XCursor and Hyprcursor. A gold pulse crosses the wings of **Busy** while you wait. **Progress** keeps a small hourglass beside the arrow when you can still interact with the app. See the [cursor mappings](extras/identity/README.md#cursor-mappings).
+The [full install](#2-full-install) adds 28 designs at 24, 32 and 48 px for XCursor and Hyprcursor. A gold pulse crosses the wings of **Busy** while you wait. **Progress** keeps a small hourglass beside the arrow when you can still interact with the app. See the [cursor mappings](extras/identity/README.md#cursor-mappings).
 
 ## Wallpapers
 
@@ -102,9 +102,91 @@ Run `omarchy theme bg next` to advance. Use `omarchy theme refresh` to reload wi
 
 ## Install
 
-Use the local checkout containing the Morrow installer. The original import at `e6e4044` still targets Aurelorn. To test the lifecycle in a temporary home without connecting to an active desktop, run `python3 -B extras/test_setup.py -v`.
+Choose one method. Both install Morrow in `~/.config/omarchy/themes/morrow`. Use the same method to [update](#update) or [remove](#remove) it.
 
-The full [installer](install) requires an unlocked Omarchy session, Hyprland Lua, Omarchy Shell, Python 3.11+, Pillow, Git, jq, GSettings and Foot. From this checkout, `./install` installs to `~/.config/omarchy/themes/morrow`. Keep `~/.local/state/omarchy/morrow-install.json` and the integration journals for removal.
+| What you get | [1. Omarchy](#1-omarchy-install) | [2. Full](#2-full-install) |
+| --- | :---: | :---: |
+| Shell and terminal colors, VS Code, btop and Chromium palettes | ✓ | ✓ |
+| Nine 4K wallpapers, the *One Shadow* intro and static ASCII artwork | ✓ | ✓ |
+| Moonlit Arch menu and launcher, custom dock, notifications and volume display | — | ✓ |
+| Moon Dial lock screen, Luna Wing animation and 28 cursors | — | ✓ |
+| Fastfetch, window motion, terminal tools and [app integrations](#setup-guides) | — | ✓ |
+
+### 1. Omarchy install
+
+Omarchy replaces the existing Morrow directory. Back up local edits first. If you already use Full, follow [Full update](#2-full-update).
+
+```sh
+omarchy theme install https://github.com/mrboxs/omarchy-morrow-theme.git
+```
+
+### 2. Full install
+
+Run the [installer](install) from an unlocked Omarchy desktop with Hyprland Lua and Omarchy Shell running. You’ll need Git, Python 3.11+, Pillow (`python-pillow`), jq, GSettings and Foot.
+
+```sh
+git clone https://github.com/mrboxs/omarchy-morrow-theme.git ~/.config/omarchy/themes/morrow &&
+  ~/.config/omarchy/themes/morrow/install
+```
+
+**Already installed with Omarchy?** Switch to the theme you want Full to restore on removal, then run `~/.config/omarchy/themes/morrow/install` from the existing clone. Full records that choice when it activates Morrow.
+
+If you keep a separate source checkout, run `./install` there instead of cloning again. See [how Full manages the installed copy](extras/README.md#installed-files). Reopen terminals and apps after setup.
+
+## Update
+
+### 1. Omarchy update
+
+Omarchy updates **all user-installed Git themes**.
+
+```sh
+omarchy theme update
+```
+
+If Morrow is active, run `omarchy theme refresh` to apply the changes without advancing the wallpaper.
+
+### 2. Full update
+
+Run this in an unlocked session. Setup activates Morrow, updates its integrations and picks up new app profiles.
+
+```sh
+git -C ~/.config/omarchy/themes/morrow pull --ff-only &&
+  ~/.config/omarchy/themes/morrow/install
+```
+
+For a separate source checkout, run `git pull --ff-only && ./install` there. Full remembers which theme to restore on removal. If Morrow is active, setup keeps the selected wallpaper unless the update removed that file.
+
+Upgrading from the old Morrow bar restores your previous bar settings and removes the obsolete widgets and accent hook.
+
+## Switch back
+
+Run `omarchy theme list` to see your themes. Use `omarchy theme set "Tokyo Night"` to switch away and `omarchy theme set morrow` to return. Full releases its active settings on the way out and reapplies them on return. Both methods keep Morrow installed.
+
+<a name="uninstall"></a>
+
+## Remove
+
+**If you ran the Full installer, use [Full removal](#2-full-removal).** Omarchy’s built-in command deletes the checkout, including the uninstaller, and leaves Full’s hooks and plugins behind.
+
+### 1. Omarchy removal
+
+Use this command only for the base theme. Back up local edits and remove any [components](extras/README.md#component-guides) you added manually.
+
+```sh
+omarchy theme remove morrow
+```
+
+Omarchy 4.6.3-1 switches to Tokyo Night if Morrow is active. Otherwise, your current theme stays selected.
+
+### 2. Full removal
+
+Keep the installed directory and [installation records](extras/README.md#installed-files) in place. Run the [uninstaller](uninstall) while the desktop is unlocked.
+
+```sh
+~/.config/omarchy/themes/morrow/uninstall
+```
+
+If Morrow is active, Full restores the recorded theme or falls back to the Omarchy default. If another theme is active, it stays selected. Full checks the lock provider, removes its integrations and saves a modified checkout under `~/.local/state/omarchy/backups/morrow-local.*/theme`. Reopen terminals and apps to load the restored settings.
 
 ## Integrations
 
@@ -124,31 +206,13 @@ The full installer configures compatible apps and profiles it finds on your syst
 | [Motion](extras/motion/README.md) | Window transitions, terminal opacity and reduced motion |
 | [Applications](extras/applications/README.md) | Spotify, Vesktop, Zen, Chromium, Obsidian, GTK and Qt |
 
-## Update
-
-Run `./install` again from the updated checkout. Reinstalling while Morrow is active keeps your current wallpaper and preserves the original theme choice for removal. If the update removed the selected wallpaper from the collection, Omarchy picks the first available image.
-
-Upgrading from a version with Morrow bar widgets restores the previous bar settings and removes the old Morrow widgets and accent hook. Keep the installation journals in place until the upgrade finishes.
-
-## Switch back
-
-Run `omarchy theme list` to find your previous theme. For example, `omarchy theme set "Tokyo Night"` switches to Tokyo Night.
-
-Switching keeps the integrations installed for your next visit. To remove everything, use [Uninstall](#uninstall).
-
-## Uninstall
-
-Use `./uninstall` from this checkout or `~/.config/omarchy/themes/morrow/uninstall` from the installed copy in an unlocked session. Leave the installed directory in place until cleanup finishes.
-
-If Morrow is active, the [uninstaller](uninstall) restores the previous theme or falls back to the Omarchy default. If another theme is active, it stays selected. The uninstaller checks the active lock provider before removing Morrow's plugin. It preserves a modified checkout under `~/.local/state/omarchy/backups/morrow-local.*/theme`.
-
 ## Compatibility
 
 The [compatibility report](COMPATIBILITY.md) covers installation, upgrades and removal on Omarchy 4.6.3-1 with Hyprland 0.57.2, including coexistence with Aurelorn. See the [application test results](COMPATIBILITY.md#applications) for limits on Spotify and Discord. If setup reports a conflict, save your edits and follow the [recovery steps](COMPATIBILITY.md#switching-and-recovery) before retrying.
 
 ## Credits and license
 
-Morrow is a theme by [mrboxs](https://github.com/mrboxs) for [Omarchy](https://omarchy.org/). See the [asset guide](assets/README.md) for the wallpaper collection and inherited artwork.
+Morrow is a theme by [mrboxs](https://github.com/mrboxs) for [Omarchy](https://omarchy.org/). The [asset guide](assets/README.md) covers The Third Turn, the desktop gallery, cursors and wallpaper collection.
 
 This repository does not specify a license for the code or artwork.
 

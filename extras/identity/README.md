@@ -17,7 +17,7 @@
 
 ## Install
 
-Install the base theme as `morrow` with [colors.toml](../../colors.toml) and [screensaver.txt](../../screensaver.txt) from this version. Select Papercraft in Omarchy to use the icon palette. The THPM Branding integration can also read the ASCII artwork from `screensaver.txt`.
+The [Full install](../../README.md#2-full-install) includes desktop identity. To add it separately, install the [base theme](../../README.md#1-omarchy-install) as `morrow` with [colors.toml](../../colors.toml) and [screensaver.txt](../../screensaver.txt) from this version. Select Papercraft in Omarchy to use the icon palette. The THPM Branding integration can also read the ASCII artwork from `screensaver.txt`.
 
 Run the installer from the root of the full repository in an active Omarchy session. The reference setup uses Omarchy 4.6.3-1, Hyprland, Quickshell, Python 3.11 or later, Pillow (`python-pillow`), GSettings and jq.
 
@@ -59,7 +59,7 @@ On Wayland, Qt 6.12 maps `UpArrowCursor` to `n-resize`. You’ll also see a sing
 
 ## Update or remove
 
-Use the [full installer](../../README.md#update) when upgrading from a release that changed your bar. It also retires the old theme hook.
+Use the [Full update](../../README.md#2-full-update) when upgrading from a release that changed your bar. It also retires the old theme hook. To remove all integrations and the base theme together, use [Full removal](../../README.md#2-full-removal).
 
 On a fresh profile without `~/.config/omarchy/shell.json`, the installer starts from Omarchy’s packaged defaults. When you switch away, it removes the generated file only if the restored settings still match those defaults. Your subsequent edits stay in place.
 

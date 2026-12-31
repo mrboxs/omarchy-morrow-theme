@@ -1,10 +1,12 @@
 # Morrow compatibility
 
-[Install](README.md#install) · [Update](README.md#update) · [Switching and recovery](#switching-and-recovery) · [Run the checks](#run-the-checks)
+[Install](README.md#install) · [Update](README.md#update) · [Remove](README.md#remove) · [Switching and recovery](#switching-and-recovery) · [Run the checks](#run-the-checks)
 
 **Tested 31 December 2026 and 1 January 2027.** Removing Morrow [`3f9a899`](https://github.com/mrboxs/omarchy-morrow-theme/commit/3f9a89908c389ff74e9cbbeebae422b179b11c0b) restored the previous desktop in all three profiles. The Nord profile retained a copy of Morrow’s VS Code palette after removal. [Signed-in application checks](#checks-still-open) remain open for Spotify and Discord.
 
 ## Installation and removal
+
+These three runs used the [Full installer](README.md#2-full-install) and [Full uninstaller](README.md#2-full-removal). The [Omarchy method](README.md#1-omarchy-install) loads the base theme without installing Morrow’s hooks or Shell plugins.
 
 All three profiles ran **Omarchy 4.6.3-1** with **Hyprland 0.57.2-12.1** (Lua), Omarchy Shell on Quickshell 0.3.2.r7.g2b4501a-15, Qt 6.12.1 and OWE 0.2.20-2. Each used a virtual 1366 × 768 output at 1× inside Sway. Bubblewrap isolated the home directory, XDG paths, processes, D-Bus, Wayland sockets and network. The installer used live desktop IPC.
 
@@ -65,9 +67,19 @@ The 1 January [After Hours screenshot](assets/previews/entertainment.webp) shows
 | Discord via Vesktop | The hook added and removed QuickCSS in a sample profile. The screenshot shows the title bar, Friends tab and direct message list. [Offline tests](extras/applications/test_styles.py) covered mentions, replies and role colors. | Check an open conversation, mentions, replies, role colors and long server names in the signed-in client. |
 | Full application switch | The other application checks used reopened clients or isolated tools. | Repeat Morrow → another theme → Morrow with both clients signed in. |
 
+## README commands
+
+On 1 January 2027, all six [install](README.md#install), [update](README.md#update) and [remove](README.md#remove) blocks ran in temporary home directories. A local Git mirror supplied `7bcd475` and `de66d60` for the update. These checks covered the commands and local files. The [desktop runs](#installation-and-removal) above covered live Shell behavior.
+
+| Method | What the checks confirmed |
+| --- | --- |
+| Omarchy | The packaged CLI ran headless. Installation staged nine wallpapers without Morrow hooks or plugins. Running `omarchy theme refresh` after the update preserved a personal wallpaper. Removing active Morrow selected Tokyo Night. Updating and removing inactive Morrow left Nord selected. |
+| Full | The installer ran against [simulated desktop services](extras/test_setup.py). Updating kept Gruvbox as the return theme. Removal restored Gruvbox and the native lock. |
+| Omarchy to Full | The existing clone accepted Full after a switch to Nord. Removing Full while Tokyo Night was active left it selected and backed up the edited checkout. |
+
 ## Switching and recovery
 
-- **Switch or remove.** [Switch themes](README.md#switch-back) to keep Morrow installed. Run [`./uninstall`](README.md#uninstall) while unlocked to remove it. If another theme is active, it stays selected. Keep the installed directory, `~/.local/state/omarchy/morrow-install.json` and the integration journals until cleanup finishes.
+- **Switch or remove.** [Switch themes](README.md#switch-back) to keep Morrow installed. Use [Omarchy removal](README.md#1-omarchy-removal) only for the base theme. For Full, run the [uninstaller](README.md#2-full-removal) while unlocked. If another theme is active, it stays selected. Keep the installed directory, `~/.local/state/omarchy/morrow-install.json` and the integration journals until cleanup finishes.
 - **Local edits.** If setup reports a conflict, save your changes outside the managed file or block. Review the reported path and restore the original managed content before retrying. Keep any recovery directory the installer prints. The uninstaller moves a modified checkout to `~/.local/state/omarchy/backups/morrow-local.*/theme`.
 - **Lock provider.** If a provider fails to load, follow the [lock recovery notes](extras/README.md#lock-screen). Automatic recovery requires Hyprland to confirm that the session is unlocked. Keep the previous provider installed until the switch succeeds.
 - **Configuration checks.** `Hyprland --verify-config` exited with SIGSEGV once during the clean install, once during the older Morrow install on Ethereal and once during Aurelorn setup. Each automatic retry succeeded. The running compositor reported no configuration errors at any of the 25 checkpoints.

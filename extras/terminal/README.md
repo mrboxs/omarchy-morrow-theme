@@ -24,7 +24,7 @@ Use a Nerd Font for the crescent and branch icons. Run `export MORROW_ASCII=1` f
 
 ## Install
 
-Install the base theme as `morrow`. Run the installer from the root of the full repository on Omarchy with Python 3.11 or later. It uses the Omarchy 4.6.3-1 configuration layout. Keep your existing Starship initialization in Zsh and your Aether v3 and Snacks setup in LazyVim.
+The [Full install](../../README.md#2-full-install) includes the terminal integrations. To add them separately, install the [base theme](../../README.md#1-omarchy-install) as `morrow`. Run the command below from the repository root with Python 3.11 or later. It uses the Omarchy 4.6.3-1 configuration layout. Keep your existing Starship initialization in Zsh and your Aether v3 and Snacks setup in LazyVim.
 
 ```sh
 python3 -B extras/terminal/install.py
@@ -43,7 +43,7 @@ Run the installer again after updating the integration or changing your Starship
 
 When you switch away from Morrow, the hook restores tmux and Herdr settings that still match the values Morrow applied. While the theme is active, Herdr’s restore data lives in `~/.local/state/omarchy/morrow-terminal-herdr.json`.
 
-To remove the optional integrations, run the command below, then open a new terminal and restart Neovim. The base theme and btop colors remain available.
+Use [Full removal](../../README.md#2-full-removal) to remove Morrow and its integrations together. To remove only the terminal integrations, run the command below, then open a new terminal and restart Neovim. The base theme and btop colors remain available.
 
 ```sh
 python3 -B extras/terminal/install.py --remove

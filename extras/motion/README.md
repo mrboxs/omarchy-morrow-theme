@@ -12,7 +12,7 @@
 | Switch focus | Change the border over 120 ms. Morrow uses amethyst `#BF9BFF` and inactive `rgba(595959aa)` at Omarchy’s default 2 px. |
 | Switch workspaces | Slide horizontally by 6% with a 220 ms crossfade. The wallpaper and bar stay in place. |
 
-The [full installer](../../README.md#install) includes this profile. For maintenance, run `python3 -B extras/motion/install.py` from a checkout with the Morrow base theme installed. Use `--remove` to remove just the window profile. The opening film belongs to the wallpaper collection.
+The [full installer](../../README.md#2-full-install) includes this profile. For maintenance, run `python3 -B extras/motion/install.py` from a checkout with the Morrow base theme installed. Use `--remove` to remove just the window profile. Both install methods include the opening film with the wallpapers.
 
 The installer checks the proposed configuration with `Hyprland --verify-config`, saves a backup under `~/.local/state/omarchy/backups/morrow-motion.*` and adds a marked block to `~/.config/hypr/looknfeel.lua`. In a running session it reloads the configuration and checks for errors. A failed reload restores the previous profile. The checker retries once if Hyprland exits on SIGSEGV before reporting a parsing result.
 
