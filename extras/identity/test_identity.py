@@ -1,4 +1,5 @@
 """Check the desktop hooks and the cursor build without touching a live session."""
+import hashlib
 import io
 import json
 import os
@@ -7,8 +8,10 @@ import shutil
 from struct import unpack_from
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree
 from zipfile import ZipFile
 
 from PIL import Image
@@ -17,8 +20,40 @@ import activate
 from apps import build as apps
 from cursors import build as cursors
 
+ROOT = Path(__file__).resolve().parents[2]
+OMARCHY = activate.SHELL_DEFAULTS.parents[2]
+
 
 class AppIcons(unittest.TestCase):
+    @unittest.skipUnless((OMARCHY / "icons/papercraft").is_dir(), "Needs Omarchy Papercraft")
+    def test_borrowed_light_templates(self):
+        palette = tomllib.loads((ROOT / "colors.toml").read_text())
+        roles = ("main", "main_end", "mark", "paper", "body", "edge", "ink", "shadow", "contrast")
+        self.assertEqual([palette["icon_" + k] for k in roles],
+                         ["#8D58FF", "#FFE2A7", "#FFE2A7", "#3C2659", "#382853",
+                          "#997CC4", "#EDE6F2", "#120E22", "#F6EBFE"])
+        home = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="morrow papercraft ")))
+        templates, icons = OMARCHY / "icons/papercraft", home / "icons"
+        icons.mkdir()
+        subprocess.run([OMARCHY / "bin/omarchy-theme-set-templates", "--icons", ROOT, icons, templates],
+                       check=True, env={"HOME": home, "OMARCHY_PATH": OMARCHY, "PATH": f"{OMARCHY}/bin:/usr/bin"})
+        self.assertEqual({p.name for p in icons.glob("*.svg")}, {p.stem for p in templates.glob("*.svg.tpl")})
+        for path in icons.glob("*.svg"):
+            self.assertNotIn("{{", path.read_text(), path.name)
+        svg = ElementTree.parse(icons / "omarchy-terminal.svg")
+        gradient = svg.findall(".//{*}linearGradient[@id='main']/{*}stop")
+        self.assertEqual([s.get("stop-color").upper() for s in gradient], ["#8D58FF", "#FFE2A7"])
+
+    def test_tint_without_developer_tools(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        with patch.object(apps, "QSB", root / "missing"):
+            apps.build_tint(root)
+        shader = "icon-tint.frag.qsb"
+        self.assertEqual((root / shader).read_bytes(), (apps.HERE / shader).read_bytes())
+        qml = (root / "IconTint.qml").read_text()
+        for stop in ("#261639", "#7046DF", "#AB77ED", "#FFDD82", "#FFF0A8"):
+            self.assertIn(stop, qml)
+
     def test_only_known_images_are_tinted(self):
         source = "  Image {\n    id: icon\n    mipmap: true\n  }\n"
         extra = "  Image {\n    id: banner\n  }\n"
@@ -198,13 +233,21 @@ class Hooks(unittest.TestCase):
 
 
 class CursorFormats(unittest.TestCase):
+    def test_final_pixel_masters(self):
+        # Covers the transparent Default orbit and the right-cuff revision of
+        # Pointer, Grab and Grabbing at all sizes, before premultiplication.
+        files = sorted(cursors.ASSETS.glob("*/*.png"))
+        self.assertEqual(len(files), 84)
+        digest = hashlib.sha256(b"".join(path.read_bytes() for path in files)).hexdigest()
+        self.assertEqual(digest, "ab7ca0a7575e7d3defe8f44ef7ebefe7df5c48cc3fe499c1e47b69f7e41e553a")
+
     def test_artwork_and_hotspots(self):
         artwork = cursors.artwork()
         self.assertEqual(len(artwork), 28)
         badges = {"Context Menu", "Progress", "Help", "Copy", "Alias", "No Drop", "DND Ask"}
         for index, size in enumerate(cursors.SIZES):
             seen = set()
-            tip = {24: (2, 2), 32: (3, 2), 48: (4, 3)}[size]
+            tip = {24: (1, 1), 32: (1, 1), 48: (2, 2)}[size]
             images = {name: list(cursors.frames(name, data, static=True))[index][0]
                       for name, data in artwork.items()}
             upper = (0, 0, size, size // 3)
@@ -215,13 +258,17 @@ class CursorFormats(unittest.TestCase):
                     left, top, right, bottom = alpha.getbbox()
                     self.assertGreaterEqual(min(left, top, size - right, size - bottom), 1)
                     hotspot = tuple(artwork[name]["hot"][str(size)])
-                    self.assertGreaterEqual(alpha.getpixel(hotspot), 240)
+                    self.assertGreaterEqual(alpha.getpixel(hotspot), 207)
                     if name == "Default" or name in badges:
                         self.assertEqual(hotspot, tip)
                         # The badges must never shift or redraw the upper part of the arrow.
                         self.assertEqual(image.crop(upper).tobytes(), reference)
                     elif name == "Up Arrow":
-                        self.assertEqual(hotspot, (size // 2, round(size / 12)))
+                        self.assertEqual(hotspot, (size // 2, tip[1]))
+                    elif name == "Pointer":
+                        self.assertEqual(hotspot, (size * 3 // 8, tip[1]))
+                    elif name in ("Busy", "Grab", "Grabbing"):
+                        self.assertEqual(hotspot, (size // 2, size // 2))
                     seen.add(image.tobytes())
             self.assertEqual(len(seen), 28)
 
@@ -240,6 +287,7 @@ class CursorFormats(unittest.TestCase):
                     self.assertNotIn(name, hnames)
                     hnames[name] = path.stem
             self.assertEqual(xnames, hnames)
+            self.assertEqual(len(xnames), 28 + 136 + 1)  # plus the hidden cursor
 
             # Independent expectations for all Wayland v2 shapes and Qt aliases.
             roles = {
@@ -316,9 +364,9 @@ class CursorFormats(unittest.TestCase):
             root = Path(temp)
             cursors.build(root, static=False)
             for shape, data in cursors.artwork().items():
-                primary = cursors.SHAPES[shape].split()[0]
+                primary = data["primary"]
                 binary = (root / "cursors" / primary).read_bytes()
-                count = 54 if shape == "Hourglass" else 1
+                count = 16 if shape == "Busy" else 1
                 self.assertEqual(unpack_from("<4s8xI", binary), (b"Xcur", 3 * count))
                 with ZipFile(root / "hyprcursors" / (primary + ".hlc")) as archive:
                     entries = archive.read("meta.hl").decode().splitlines()
@@ -328,17 +376,24 @@ class CursorFormats(unittest.TestCase):
                         hot = data["hot"][str(size)]
                         self.assertEqual([round(float(meta["hotspot_" + a]) * size)
                                           for a in ("x", "y")], hot)
+                        master = Image.open(cursors.ASSETS / str(size) / (primary + ".png"))
+                        variants = set()
                         for frame in range(count):
                             index = i * count + frame
-                            delay = (20 if frame % 27 else 2080) if count > 1 else 0
+                            delay = 100 if count > 1 else 0
                             name = f"{index:03d}.png"
                             self.assertEqual(sizes[index], f"{size},{name}" + (f",{delay}" if delay else ""))
                             offset, = unpack_from("<I", binary, 24 + 12 * index)
                             header = unpack_from("<5I", binary, offset + 16)
                             self.assertEqual(header, (size, size, *hot, delay))
                             png = Image.open(io.BytesIO(archive.read(name)))
+                            if frame == 0:
+                                self.assertEqual(png.tobytes(), master.tobytes())
+                            self.assertEqual(png.getchannel("A").tobytes(), master.getchannel("A").tobytes())
+                            variants.add(png.tobytes())
                             pixels = png.convert("RGBa").tobytes("raw", "BGRa")
                             self.assertEqual(binary[offset + 36:offset + 36 + len(pixels)], pixels)
+                        self.assertEqual(len(variants), count)
 
 
 if __name__ == "__main__":

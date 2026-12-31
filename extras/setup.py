@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from lock import provider
@@ -39,6 +39,7 @@ FASTFETCH = HOOKS / "55-morrow-fastfetch"
 FILES = {
     PROFILE / "about.txt": ROOT / "about.txt",
     PROFILE / "colors.toml": ROOT / "colors.toml",
+    PROFILE / "artwork.json": EXTRAS / "fastfetch/artwork.json",
     PROFILE / "config.jsonc": EXTRAS / "fastfetch/config.jsonc",
     PROFILE / "render.py": EXTRAS / "fastfetch/render.py",
     SHIBUMI: EXTRAS / SHIBUMI.name,
@@ -56,6 +57,8 @@ DIRECTORIES = (
     APP_CONFIG / "nvim/lua/plugins", APP_CONFIG / "nvim/lua", APP_CONFIG / "nvim",
     APP_CONFIG / "fish/conf.d", APP_CONFIG / "fish",
 )
+if DATA != HOME / ".local/share":
+    DIRECTORIES += (HOME / ".local/share/icons",)
 
 
 def run(*args):
@@ -118,6 +121,38 @@ def fingerprint(folder):
     return digest.hexdigest()
 
 
+OLD_MARK = "aurelorn-symbol-gold.svg"
+NEW_MARK = "morrow-symbol.svg"
+
+
+@contextmanager
+def update_mark(receipt):
+    # The stage 02 clone embeds the old filename. Change only that reference
+    # and the asset, and put both back if the installation fails.
+    old = LOCK / OLD_MARK
+    if not old.is_file() or receipt.get("lock") != fingerprint(LOCK):
+        yield
+        return
+    provider.require_unlocked()
+    view = LOCK / "LockView.qml"
+    with tempfile.TemporaryDirectory(dir=LOCK.parent, prefix=".morrow-") as tmp:
+        saved = Path(tmp)
+        shutil.copy2(view, saved / view.name)
+        (saved / "new.qml").write_text(view.read_text().replace(OLD_MARK, NEW_MARK))
+        shutil.copy2(ROOT / "assets/brand" / NEW_MARK, saved / NEW_MARK)
+        (saved / NEW_MARK).rename(LOCK / NEW_MARK)
+        try:
+            (saved / "new.qml").replace(view)
+            old.rename(saved / OLD_MARK)
+            yield
+        except BaseException:
+            if (saved / OLD_MARK).exists():
+                (saved / OLD_MARK).rename(old)
+            (saved / view.name).replace(view)
+            (LOCK / NEW_MARK).unlink()
+            raise
+
+
 def check_lock(receipt, removing):
     provider.require_unlocked()
     provider.current()
@@ -130,6 +165,12 @@ def check_lock(receipt, removing):
     with tempfile.TemporaryDirectory() as tmp:
         candidate = Path(tmp) / "morrow.lock"
         run(EXTRAS / "lock/install", "--build", candidate)
+        if (LOCK / OLD_MARK).is_file() and receipt.get("lock") == fingerprint(LOCK):
+            # Check the previous clone against this machine's native service.
+            (candidate / NEW_MARK).unlink()
+            shutil.copy2(LOCK / OLD_MARK, candidate)
+            view = candidate / "LockView.qml"
+            view.write_text(view.read_text().replace(NEW_MARK, OLD_MARK))
         if LOCK.exists() and fingerprint(candidate) != fingerprint(LOCK):
             raise RuntimeError(f"Preserving a different lock plugin in {LOCK}")
 
@@ -189,6 +230,43 @@ def install_files():
             new.replace(path)
     for hook in (SHIBUMI, FASTFETCH):
         run("bash", hook, "morrow")
+
+
+@contextmanager
+def update_identity():
+    # A failed upgrade must not leave a new renderer without its artwork or
+    # mix generations of the saver, dock and cursors. Stage next to each target
+    # so restoration is a rename even with XDG data on a different filesystem.
+    generated = (PACKAGES["identity"], CONFIG / "plugins/morrow.dock", DATA / "icons/Morrow")
+    alias = HOME / ".local/share/icons/Morrow"
+    new_alias = not os.path.lexists(alias) and alias != generated[-1]
+    with ExitStack() as stack:
+        saved = {}
+        for path in (*generated, *FILES):
+            if not path.exists() or (path in FILES and digest(path) == digest(FILES[path])):
+                continue
+            tmp = stack.enter_context(tempfile.TemporaryDirectory(dir=path.parent, prefix=".morrow-"))
+            saved[path] = Path(tmp) / "previous"
+            if path in FILES:
+                shutil.copy2(path, saved[path])
+            else:
+                shutil.copytree(path, saved[path], symlinks=True)
+        try:
+            yield
+        except BaseException:
+            if saved:
+                package("identity", "--check", "--remove")
+            for path, old in saved.items():
+                if path in FILES:
+                    if path.is_file() and not path.is_symlink() and digest(path) == digest(FILES[path]):
+                        old.replace(path)
+                elif not path.exists() or fingerprint(path) != fingerprint(old):
+                    if path.exists():
+                        path.rename(old.with_name("failed"))
+                    old.rename(path)
+            if new_alias and alias.is_symlink() and alias.readlink() == generated[-1]:
+                alias.unlink()
+            raise
 
 
 def remove_files(paths):
@@ -364,7 +442,7 @@ def install(receipt, backup):
     added = []
     had_lock = LOCK.exists()
     try:
-        with prepare_theme(receipt):
+        with prepare_theme(receipt), update_mark(receipt), update_identity():
             select("morrow")
             install_files()
             for name, location in PACKAGES.items():

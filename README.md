@@ -1,9 +1,11 @@
 # Morrow
 
-> **Development checkout.** The [installer](#install), [palette](#color-palette) and [wallpapers](#wallpapers) are for Morrow. The banner, screenshots, cursor artwork and [compatibility report](COMPATIBILITY.md) still show the Aurelorn starting point. See the [integration notes](extras/README.md) for the current scope and isolated tests.
+*The day we left unwritten.*
+
+> **Development checkout.** Morrow includes the [installer](#install), [palette](#color-palette), [wallpapers](#wallpapers) and [desktop identity](extras/identity/README.md). The desktop gallery, theme picker screenshot and [compatibility report](COMPATIBILITY.md) still show the Aurelorn starting point.
 
 <p align="center">
-  <img src="assets/brand/aurelorn-preview.png" width="100%" alt="Aurelorn · Forest &amp; Antique Gold">
+  <img src="assets/brand/morrow-storybook.png" width="100%" alt="Morrow · The Third Turn framed by Luna Lace">
 </p>
 
 <p align="center">
@@ -19,7 +21,7 @@ Morrow is a dark theme for [Omarchy](https://omarchy.org/). Nine 4K wallpapers t
 
 ## Desktop showcase
 
-The screenshots use sample data. Select any image to open it at full size.
+These Aurelorn reference screenshots use sample data. Select any image to open it at full size.
 
 <table>
   <tr>
@@ -64,7 +66,7 @@ The screenshots use sample data. Select any image to open it at full size.
   </tr>
 </table>
 
-<p align="center"><img src="assets/brand/divider.svg" width="224" alt=""></p>
+<p align="center"><img src="assets/brand/luna-lace-divider.svg" width="224" alt=""></p>
 
 ## Color palette
 
@@ -74,12 +76,9 @@ Foot and Ghostty use `bright_foreground` for both the cursor and ANSI 15, so bri
 
 ## Custom cursors
 
-<picture>
-  <source media="(max-width: 760px)" srcset="assets/previews/cursors-mobile.svg">
-  <img src="assets/previews/cursors.svg" width="100%" alt="A gold compass beside 28 Aurelorn cursors for pointing, selection, navigation, drag and drop, moving and resizing.">
-</picture>
+<img src="assets/cursors/Morrow-Cursors.svg" width="100%" alt="Morrow’s 28 cursors for pointing, selection, navigation, drag and drop, moving and resizing.">
 
-The [full install](#install) adds 28 designs at 24, 32 and 48 px for XCursor and Hyprcursor. **Hourglass** turns while you wait. **Progress** keeps the arrow beside a small hourglass when you can still interact with the app. See the [cursor mappings](extras/identity/README.md#cursor-mappings).
+The [full install](#install) adds 28 designs at 24, 32 and 48 px for XCursor and Hyprcursor. A gold pulse crosses the wings of **Busy** while you wait. **Progress** keeps a small hourglass beside the arrow when you can still interact with the app. See the [cursor mappings](extras/identity/README.md#cursor-mappings).
 
 ## Wallpapers
 
@@ -87,7 +86,7 @@ The [full install](#install) adds 28 designs at 24, 32 and 48 px for XCursor and
 
 Run `omarchy theme bg next` to advance. Use `omarchy theme refresh` to reload without changing your wallpaper. Selecting the active theme again also advances the sequence. Omarchy remembers your choice when you switch away and return.
 
-<p align="center"><img src="assets/brand/divider.svg" width="224" alt=""></p>
+<p align="center"><img src="assets/brand/luna-lace-divider.svg" width="224" alt=""></p>
 
 ## Install
 
@@ -100,7 +99,7 @@ The full [installer](install) requires an unlocked Omarchy session, Hyprland Lua
 The full installer configures compatible apps and profiles it finds on your system. Install third-party apps, client mods and Shibumi separately if you want to use them.
 
 - **Menu and Apps.** Press <kbd>Super</kbd> + <kbd>Space</kbd> for the menu or <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd> for Apps. Select [Papercraft](extras/identity/README.md#app-icon-tint) for icon tinting. Roman numerals need Shibumi V1’s numeric workspace widget.
-- **Terminal.** Run [`fastfetch`](extras/README.md#fastfetch) in a terminal at least 110 columns wide to see the High Gate beside your system details.
+- **Terminal.** Run [`fastfetch`](extras/README.md#fastfetch) at 110 columns or wider for the full **Winged Oath** illustration. Open Omarchy’s **About** window to see **The Third Turn**.
 - **Music and chat.** Spotify needs Spicetify with the Omarchy theme. Discord styling needs Vesktop with QuickCSS and `vencord.theme.css` enabled. Check the [application requirements](extras/applications/README.md#application-requirements-and-limitations) for these clients, Zen and Obsidian.
 
 ### Setup guides
@@ -110,7 +109,7 @@ The full installer configures compatible apps and profiles it finds on your syst
 | [Shell](extras/README.md) | Fastfetch, the lock screen symbol, Shibumi V1 accents and notification icons |
 | [Desktop identity](extras/identity/README.md) | Cursors, screensaver, launcher, dock and workspace labels |
 | [Terminal and editor](extras/terminal/README.md) | Moonwatch for Starship, Neovim, Lazygit, tmux, FZF and Herdr |
-| [Motion](extras/motion/README.md) | Window transitions, terminal opacity, fireflies and reduced motion |
+| [Motion](extras/motion/README.md) | Window transitions, terminal opacity and reduced motion |
 | [Applications](extras/applications/README.md) | Spotify, Vesktop, Zen, Chromium, Obsidian, GTK and Qt |
 
 ## Update

@@ -132,7 +132,7 @@ def install(remove=False):
         or not filecmp.cmp(p, IDENTITY / "screensaver" / p.name, shallow=False)
         for p in assets.iterdir())
     if not remove and not IDENTITY.is_dir():
-        print("Desktop Identity is absent. Install it to enable the fireflies.")
+        print("Desktop Identity is absent. Install it to enable the Luna Wing screensaver.")
 
     changed = remove or saver or not DEST.exists() or digest(SOURCE) != digest(DEST) or before != after
     if not changed:

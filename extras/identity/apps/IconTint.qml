@@ -1,12 +1,12 @@
 import QtQuick
-import qs.Commons as Commons
 
+// Borrowed Light uses its own five stops, independent of the shell palette.
 ShaderEffect {
   property var source
-  property color forest: Commons.Color.background
-  property color sage: Commons.Color.muted
-  property color gold: Commons.Color.accent
-  property color highlight: Commons.Color.warning
-  property color ivory: Commons.Color.foreground
+  property color shadow: "#261639"
+  property color violet: "#7046DF"
+  property color amethyst: "#AB77ED"
+  property color highlight: "#FFDD82"
+  property color ivory: "#FFF0A8"
   fragmentShader: Qt.resolvedUrl("icon-tint.frag.qsb")
 }

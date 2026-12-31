@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <title>Aurelorn</title>
-  <rect width="256" height="256" rx="57.6" fill="#101918"/>
-  <g transform="translate(35.84 31.84) scale(0.72)" fill-rule="evenodd">
-    <path id="symbol" fill="#C5A167" d="M128 8 C148 65 174 118 204 160 V208 Q204 230 232 240 H164 Q176 232 176 216 V210 Q176 177 128 144 Q80 177 80 210 V216 Q80 232 92 240 H24 Q52 230 52 208 V160 C82 118 108 65 128 8Z M128 56 Q115 90 98 122 H158 Q141 90 128 56Z"/>
-  </g>
-</svg>

@@ -2,17 +2,18 @@
 
 Omarchy reads the [palette](../colors.toml) and [wallpapers](../backgrounds/) from their standard locations. Run all commands from the repository root.
 
-## The High Gate
+## The Third Turn
+
+The longer arc follows the knight. The shorter one ends before the fairy completes the turn. Their shared point of light is the North Star.
 
 | Use | Artwork |
 | --- | --- |
-| Lock screen plugin | [Antique Gold symbol](brand/aurelorn-symbol-gold.svg) |
-| README | [Forest & Antique Gold banner](brand/aurelorn-preview.png) and [lake journal divider](brand/divider.svg) |
-| Wordmarks | [Logo for dark backgrounds](brand/aurelorn-horizontal-primary.svg) and [logo for light backgrounds](brand/aurelorn-horizontal-forest.svg) |
-| Icons | [Small symbol for 16–32 px](brand/aurelorn-symbol-small-gold.svg) and [app icon](brand/aurelorn-app.svg) |
-| Profile and social media | [1024 px avatar](brand/aurelorn-avatar-1024.png) and [1280 × 640 social preview](brand/aurelorn-preview.png) |
-
-The [desktop gallery](../README.md#desktop-showcase) and the Omarchy theme picker share the [workspace screenshot](../preview.png).
+| Lock screen and About | [The Third Turn](brand/morrow-symbol.svg) and [ASCII logo](../about.txt) |
+| Lettering | [Wordmark](brand/morrow-wordmark.svg), [horizontal logo on dark](brand/morrow-horizontal.svg) and [ink on light](brand/morrow-horizontal-ink.svg) |
+| Icons | [Small symbol for 16–32 px](brand/morrow-small.svg) and [app icon](brand/morrow-app-icon.svg) |
+| Luna Lace | [Storybook cover](brand/morrow-storybook.png), [divider](brand/luna-lace-divider.svg) and [corner](brand/luna-lace-corner.svg) |
+| Terminal | [The Third Turn and The Winged Oath](../extras/fastfetch/artwork.json) in 23 and 43 columns |
+| Screensaver | [Luna Wing still](../screensaver.txt) and [animation](../extras/identity/screensaver/LunaWing.js) |
 
 ## Color palette
 
@@ -20,7 +21,7 @@ The [desktop gallery](../README.md#desktop-showcase) and the Omarchy theme picke
 
 ## Desktop previews
 
-The gallery loads [832 × 468 thumbnails](previews/thumbs/). Each one links to the full-size PNG or lossless WebP. The lock screen measures 1366 × 768 and the other seven screenshots measure 1920 × 1080.
+The Aurelorn reference gallery loads [832 × 468 thumbnails](previews/thumbs/). Each one links to the full-size PNG or lossless WebP. The lock screen measures 1366 × 768 and the other seven screenshots measure 1920 × 1080.
 
 | View | Full-size screenshots |
 | --- | --- |
@@ -33,11 +34,11 @@ The screenshots use sample data. When updating the gallery, replace personal det
 
 ## Cursors
 
-The [wide showcase](previews/cursors.svg) and [mobile showcase](previews/cursors-mobile.svg) group the cursors by task. The hourglass rests for 2.08 seconds, then turns 180° in 0.52 seconds. Both previews keep it still when the viewer requests reduced motion.
+Compare all 28 shapes on the [cursor sheet](cursors/Morrow-Cursors.svg). The [cursor builder](../extras/identity/cursors/build.py) reads 84 transparent PNGs in three sizes, [24 px](cursors/24/), [32 px](cursors/32/) and [48 px](cursors/48/). The [cursor map](cursors/cursor-map.json) connects each PNG to its aliases and its slot in [hotspots.json](cursors/hotspots.json). Each pair measures the click point from the top left in pixels.
 
-Compare all 28 shapes on the [cursor sheet](cursors/Aurelorn-Cursors.svg). The [cursor builder](../extras/identity/cursors/build.py) reads 84 transparent PNGs in three sizes, [24 px](cursors/24/), [32 px](cursors/32/) and [48 px](cursors/48/). Each filename matches a canonical name in `SHAPES`. In [hotspots.json](cursors/hotspots.json), each `[x, y]` pair gives the click point in pixels from the top-left corner at that size.
+The Busy animation starts on the supplied still. The pulse changes only the color of the wings. The silhouette and hotspot stay fixed.
 
-With Pillow installed, run `python3 -B extras/identity/test_identity.py -v` to check XCursor and Hyprcursor output, aliases, hotspots and hourglass timing. See [Desktop identity](../extras/identity/README.md) for installation instructions.
+With Pillow installed, run `python3 -B extras/identity/test_identity.py -v` to check XCursor and Hyprcursor output, aliases, hotspots and Busy timing. See [Desktop identity](../extras/identity/README.md) for installation instructions.
 
 ## Wallpapers
 

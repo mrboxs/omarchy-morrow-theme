@@ -19,7 +19,7 @@ if text.count(anchor) != 1 or "import qs.Commons as Commons" not in text:
     sys.exit("The installed LockView has changed. Check the layout before updating.")
 view.write_text(text.replace(anchor, mark.read_text() + anchor))
 PY
-  cp "$here/../../assets/brand/aurelorn-symbol-gold.svg" "$dest/"
+  cp "$here/../../assets/brand/morrow-symbol.svg" "$dest/"
   cmp "$base/Service.qml" "$dest/Service.qml"
   omarchy plugin validate "$dest"
 }

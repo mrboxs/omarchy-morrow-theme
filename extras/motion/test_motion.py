@@ -183,7 +183,7 @@ class SaverUpdate(unittest.TestCase):
             for _ in range(2):
                 subprocess.check_call(command, cwd=source, env=env)
             self.assertTrue(os.access(link, os.X_OK))
-            self.assertTrue((saver / "Fireflies.qml").exists())
+            self.assertTrue((saver / "LunaWing.qml").exists())
             self.assertEqual((package / "default.theme").read_text(), "my theme")
             (saver / "shell.qml").write_text("custom")
             self.assertNotEqual(subprocess.run(command, cwd=source, env=env,

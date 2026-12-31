@@ -7,7 +7,7 @@
       height: 96
       visible: inputField.y >= 144 && root.width >= 128
           && Commons.Color.pick("lock.morrow-symbol", "false") === "true"
-      source: visible ? Qt.resolvedUrl("aurelorn-symbol-gold.svg") : ""
+      source: visible ? Qt.resolvedUrl("morrow-symbol.svg") : ""
       sourceSize: Qt.size(192, 192)
       fillMode: Image.PreserveAspectFit
     }

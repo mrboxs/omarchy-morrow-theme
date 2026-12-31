@@ -1,6 +1,6 @@
 # Morrow · Cinematic motion
 
-[Integrations](../README.md) · [Hyprland profile](motion.lua) · [Foot background](foot.py) · [Fireflies](../identity/screensaver/Fireflies.qml)
+[Integrations](../README.md) · [Hyprland profile](motion.lua) · [Foot background](foot.py) · [Luna Wing](../identity/screensaver/LunaWing.qml)
 
 ## Try it on your desktop
 
@@ -11,7 +11,7 @@
 | Switch workspaces I → II → I | Windows slide 6% over 220 ms. The bar and wallpaper stay still. The special workspace console still enters from above and exits below. |
 | Open Neovim or Herdr in a new Foot window | With the blur settings below, the Deep Forest background is 80% opaque. Text, selections and the cursor stay sharp. Toggle fullscreen to see the background turn fully opaque, then switch back. |
 | Move focus away from Folio or OmaWrite | The whole window is 85% opaque when focused and 90% when unfocused. Fullscreen windows are 100% opaque. |
-| Run `~/.local/bin/omarchy-launch-screensaver force` | At 1366 × 768, seven fireflies drift on each side of the High Gate in a 12-second loop. Press a key, click, scroll or move the mouse to exit. |
+| Run `~/.local/bin/omarchy-launch-screensaver force` | Luna Wing flaps three times in a 12-second loop. Press a key, click, scroll or move the mouse to exit. |
 
 ## Install and remove
 
@@ -29,7 +29,7 @@ If the checker exits on SIGSEGV before it reports a parsing result, the installe
 
 **Open a new Foot window once** to load the background color matching mode. Omarchy updates colors and alpha in existing terminals.
 
-To remove Cinematic Motion, run the command below. It removes the Morrow block from `~/.config/hypr/looknfeel.lua` and the alpha settings that Morrow manages. Desktop Identity stays installed. Its screensaver keeps the original sweep of gold light without the fireflies.
+To remove Cinematic Motion, run the command below. It removes the Morrow block from `~/.config/hypr/looknfeel.lua` and the alpha settings that Morrow manages. Desktop Identity stays installed. Luna Wing runs independently of window animations.
 
 ```sh
 python3 -B extras/motion/install.py --remove
@@ -40,7 +40,7 @@ python3 -B extras/motion/install.py --remove
 - **Theme.** When Hyprland loads its configuration, the profile in `~/.config/omarchy/morrow/motion/` reads the active theme name. Other themes keep their own rules and color files. When you switch back to Morrow or change window modes, Hyprland syncs Foot automatically after reloading. No extra daemon or shortcut is needed.
 - **Transparency.** Choose **Transparent** for Morrow’s effects. Omarchy controls **Opaque** and **Glassy**. In Transparent mode, Foot sets its own background alpha. The sync script validates the proposed configuration with `foot -C` before updating a single marked block in `~/.local/state/omarchy/current/theme/foot.ini`. Your own alpha settings in that file take precedence. As in the default Omarchy setup, your main Foot configuration must include the active theme’s color file.
 - **Blur.** The profile uses your existing system blur settings. The reference setup uses the Glassy dock with a blur radius of 4, two passes and brightness set to 0.75. For readability, Foot increases background opacity to 94% if system blur is off, if Foot does not request blur, or if blur brightness exceeds 0.75. The profile leaves blur off if you disabled it. Recognized password managers and fullscreen windows use opaque buffers.
-- **Reduced motion.** The profile follows Omarchy’s **Animations** setting. If you change `org.gnome.desktop.interface enable-animations` directly through GSettings, run `hyprctl reload` so Hyprland reads the new value. The screensaver checks it on every launch. Reduced motion and compact mode show a static gate or wordmark. Fewer fireflies appear as the sides narrow, leaving at least 24 px of space around the logo.
+- **Reduced motion.** The profile follows Omarchy’s **Animations** setting. If you change `org.gnome.desktop.interface enable-animations` directly through GSettings, run `hyprctl reload` so Hyprland reads the new value. The screensaver checks it on every launch. Reduced motion shows a still Luna Wing. Compact mode shows a static wordmark.
 - **Desktop.** Your wallpaper, intro, wallpaper transitions, idle timeout, Stay Awake setting, menu, dock and gestures stay as configured.
 
 ## Verification
@@ -49,7 +49,7 @@ python3 -B extras/motion/install.py --remove
 python3 -B -m unittest discover -s extras/motion -vb
 python3 -B -m unittest discover -s extras/identity -v
 lua extras/motion/test_profile.lua
-QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -platform offscreen -input extras/motion/test_fireflies.qml
+QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -platform offscreen -input extras/identity/test_luna_wing.qml
 hyprctl configerrors
 foot -C
 ```

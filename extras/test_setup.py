@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "e6e40441e78faf0b9255c5c8f7e82209fc7ad241"  # Morrow's initial import
+BASE_THEME = "ff4fab23c8b9c1a1c2fadaba2b5ada98e46f9465"
 
 # Model the theme switch, including the hooks Omarchy calls before returning
 # when OMARCHY_THEME_WAIT=1. Never contact a user's IPC socket or running apps.
@@ -183,17 +184,48 @@ class Setup(unittest.TestCase):
         subprocess.run(["omarchy", "theme", "set", name], env=self.env, cwd=self.home, check=True)
         self.assert_no_hook_errors()
 
-    def aurelorn(self):
+    def extract_import(self, revision):
         # Exercise the real, unmodified predecessor from THIS repo. No sibling
         # checkout, network, personal profiles or desktop IPC are involved.
-        if subprocess.run(["git", "cat-file", "-e", BASE], cwd=ROOT, env=self.env, check=False,
+        if subprocess.run(["git", "cat-file", "-e", revision], cwd=ROOT, env=self.env, check=False,
                           stderr=subprocess.DEVNULL).returncode:
-            self.skipTest("Coexistence requires Morrow's initial commit e6e4044")
+            self.skipTest(f"Needs Morrow commit {revision}")
         with tempfile.TemporaryFile() as archive:
-            subprocess.run(["git", "archive", BASE], cwd=ROOT, env=self.env, stdout=archive, check=True)
+            subprocess.run(["git", "archive", revision], cwd=ROOT, env=self.env, stdout=archive, check=True)
             archive.seek(0)
             with tarfile.open(fileobj=archive) as source:
                 source.extractall(self.home / "source", filter="data")
+
+    def test_upgrade_from_base_theme(self):
+        self.extract_import(BASE_THEME)
+        self.call_script(self.home / "source/install")
+        lock = self.omarchy / "plugins/morrow.lock"
+        original = (lock / "Service.qml").read_bytes()
+        self.assertTrue((lock / "aurelorn-symbol-gold.svg").is_file())
+        self.call_script("install")
+        self.assertFalse((lock / "aurelorn-symbol-gold.svg").exists())
+        self.assertEqual((lock / "morrow-symbol.svg").read_bytes(), (ROOT / "assets/brand/morrow-symbol.svg").read_bytes())
+        self.assertEqual((lock / "Service.qml").read_bytes(), original)
+        self.assert_provider("morrow.lock")
+        self.assertTrue((self.profile.resolve().parent / "artwork.json").is_file())
+        self.call_script("uninstall")
+        self.restored()
+
+    def test_failed_identity_upgrade_restores_base_theme(self):
+        self.extract_import(BASE_THEME)
+        self.call_script(self.home / "source/install")
+        self.switch("nord")
+        fault = self.put("refuse-lock", "")
+        before = self.snapshot()
+        self.assertIn("Restoring the previous theme", self.call_script("install", success=False))
+        self.assert_snapshot(before)
+        self.assert_provider("omarchy.lock")
+        fault.unlink()
+        self.call_script("uninstall", installed=True)
+        self.restored()
+
+    def aurelorn(self):
+        self.extract_import(BASE)
         plugin = ".config/omarchy/plugins/hancore.shibumi.workspaces/"
         self.put(plugin + "manifest.json", json.dumps({
             "id": "hancore.shibumi.workspaces", "schemaVersion": 1, "version": "1",
@@ -379,6 +411,9 @@ id: numberMarker
         self.env.update(XDG_DATA_HOME=str(self.home / "data"), XDG_CONFIG_HOME=str(self.home / "prefs"))
         personal = self.put("prefs/fastfetch/config.jsonc", "# keep")
         self.call_script("install")
+        alias = self.home / ".local/share/icons/Morrow"
+        self.assertEqual(alias.readlink(), self.home / "data/icons/Morrow")
+        self.assertTrue((alias / "hyprcursors/wait.hlc").is_file())
         self.assertTrue((self.home / "data/morrow/terminal/active").is_file())
         self.assertTrue((self.home / "prefs/nvim/lua/plugins/morrow-terminal.lua").is_symlink())
         self.assertEqual(personal.readlink(), self.omarchy / "morrow/fastfetch/config.jsonc")
@@ -386,6 +421,7 @@ id: numberMarker
         self.call_script("uninstall")
         self.restored()
         self.assertFalse(self.shell.exists())
+        self.assertFalse(alias.is_symlink())
         self.assertEqual(personal.read_text(), "# keep")
 
     def test_user_replacements_survive_uninstall(self):

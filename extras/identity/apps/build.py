@@ -28,23 +28,14 @@ def tint_icons(qml, dock, ids):
 
 
 def build_tint(target):
-    for name in ("MorrowIcon.qml", "Papercraft.qml"):
+    for name in ("MorrowIcon.qml", "Papercraft.qml", "IconTint.qml"):
         shutil.copyfile(HERE / name, target / name)
     if QSB.is_file():
         subprocess.run([QSB, "--qt6", HERE / "icon-tint.frag", "-o", target / "icon-tint.frag.qsb"],
                        check=True)
-        shutil.copyfile(HERE / "IconTint.qml", target / "IconTint.qml")
     else:
-        # Qt Quick Effects ships with Omarchy even without the shader tools.
-        (target / "IconTint.qml").write_text("""import QtQuick.Effects
-import qs.Commons as Commons
-
-MultiEffect {
-  colorization: 1
-  colorizationColor: Commons.Color.warning
-  brightness: 0.06
-}
-""")
+        # The same shader for machines without the Qt developer tools.
+        shutil.copyfile(HERE / "icon-tint.frag.qsb", target / "icon-tint.frag.qsb")
 
 
 def build(target):
