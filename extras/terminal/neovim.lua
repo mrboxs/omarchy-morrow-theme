@@ -59,7 +59,53 @@ local function syntax(hl)
   hl["@tag.delimiter.tsx"] = { fg = "#5E7C8E" }
 end
 
+-- Keep the existing signs, folds, click targets and relative line numbers.
+-- Only wrap the stock column. A personal statuscolumn takes precedence.
+local stock = "%!v:lua.LazyVim.statuscolumn()"
+local decorated = "%!v:lua.MorrowStatusColumn()"
+-- LazyReload can re-evaluate this spec while the decorated column is live.
+local function enabled()
+  return vim.g.morrow_lace_active == true
+end
+
+local function replace_column(from, to)
+  -- The global value seeds new windows. Existing splits have local copies.
+  if vim.go.statuscolumn == from then vim.go.statuscolumn = to end
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    if vim.wo[win].statuscolumn == from then vim.wo[win].statuscolumn = to end
+  end
+end
+
+local function refresh()
+  vim.g.morrow_lace_active = vim.g.colors_name == "aether" and active() or nil
+  local column = vim.go.statuscolumn
+  if enabled() and (column == stock or column == "") then
+    vim.g.morrow_previous_column = column
+    _G.MorrowStatusColumn = function()
+      local base = column == stock and LazyVim.statuscolumn() or "%s%l"
+      if vim.bo.buftype ~= "" or not (vim.wo.number or vim.wo.relativenumber) then
+        return column == stock and base or "%s"
+      end
+      local n = vim.v.lnum
+      if vim.v.virtnum == 0 and n == vim.fn.line(".") then
+        return base .. "%#CursorLineNr#◆%* "
+      end
+      local edge = n == 1 and "╭" or n == vim.fn.line("$") and "╰" or "│"
+      return base .. "%#MorrowRail#" .. edge .. "%* "
+    end
+    replace_column(column, decorated)
+  elseif not enabled() and vim.g.morrow_previous_column then
+    replace_column(decorated, vim.g.morrow_previous_column)
+    vim.g.morrow_previous_column = nil
+    _G.MorrowStatusColumn = nil
+  end
+end
+
 local function aether(_, opts)
+  vim.api.nvim_create_autocmd("ColorScheme", {
+    group = vim.api.nvim_create_augroup("MorrowLace", { clear = true }),
+    callback = refresh,
+  })
   local previous = opts.on_highlights
   opts.on_highlights = function(hl, colors)
     if previous then
@@ -67,18 +113,85 @@ local function aether(_, opts)
     end
     if active() then
       syntax(hl)
+      for _, name in ipairs({ "Normal", "NormalNC" }) do
+        if type(hl[name]) == "table" then
+          hl[name].fg = hl.Delimiter.fg -- preserve Aether's transparency and dimming
+        end
+      end
       hl.Cursor = { bg = colors.cursor, fg = colors.bg }
       hl.lCursor = "Cursor"
       hl.CursorIM = "Cursor"
-      hl.CursorLine = { bg = colors.lighter_bg }
-      hl.Visual = { bg = colors.selection, fg = colors.fg }
-      hl.VisualNOS = "Visual"
+      -- Keep syntax foregrounds visible under both cursor and Visual mode.
+      hl.CursorLine = { bg = "#2C223E" }
+      hl.Visual = { bg = "#2F1C57" }
+      hl.VisualNOS = { bg = "#403454" }
+      hl.LineNr = { fg = "#978DAB", bg = "#1B162A" }
+      hl.SignColumn = "LineNr"
+      hl.CursorLineNr = { fg = colors.accent, bg = "#3B2F51", bold = true }
+      hl.MorrowRail = { fg = "#85729E", bg = "#1B162A" }
+      hl.MorrowThread = { fg = "#786597" }
+      hl.MorrowGem = { fg = "#FFE2A7" }
+      hl.TabLine = { fg = "#BAAECC", bg = "#171423" }
+      hl.TabLineFill = "TabLine"
+      hl.TabLineSel = { fg = colors.accent, bg = colors.bg, bold = true }
+      hl.BufferLineBufferSelected = "TabLineSel"
+      hl.BufferLineIndicatorSelected = "TabLineSel"
+      hl.StatusLine = "TabLine"
+      hl.StatusLineNC = "TabLine"
+      hl.NormalFloat = { fg = colors.fg, bg = "#241D35" }
+      hl.FloatBorder = { fg = colors.magenta, bg = "#241D35" }
+      hl.FloatTitle = { fg = colors.accent, bg = "#241D35", bold = true }
       hl.PmenuSel = { bg = colors.selection, fg = colors.fg }
       hl.PmenuMatchSel = { bg = colors.selection, fg = colors.accent }
       hl.BlinkCmpMenuSelection = "PmenuSel"
       hl.BlinkCmpLabelMatch = { fg = colors.accent }
       hl.DiagnosticUnderlineError = { sp = colors.bright_red, underline = true }
     end
+  end
+end
+
+local function lualine(_, opts)
+  opts.options = opts.options or {}
+  local theme = opts.options.theme
+  opts.options.theme = function()
+    local base = type(theme) == "function" and theme() or theme
+    if vim.g.colors_name ~= "aether" or not active() then
+      return base or "auto"
+    end
+    local function background(section)
+      local bg = type(base) == "table" and vim.tbl_get(base, "normal", section, "bg")
+      return type(bg) == "string" and bg:lower() == "none" and bg or "#171423"
+    end
+    local gold = { fg = "#FFE2A7", bg = "#171423", gui = "bold" }
+    return {
+      normal = { a = gold, b = { fg = "#DBC1FF", bg = background("b") },
+                 c = { fg = "#EDE6F2", bg = background("c") } },
+      visual = { a = { fg = "#A3E6EE", bg = "#171423", gui = "bold" } },
+    }
+  end
+  -- Add to the user's sections so diagnostics, Git and position stay live.
+  local sections = opts.sections or {}
+  if sections.lualine_a and sections.lualine_a[1] == "mode" then
+    table.insert(sections.lualine_a, 1, {
+      function() return "◈" end, cond = enabled, padding = { left = 1, right = 0 }, separator = "",
+    })
+  end
+  if sections.lualine_b then
+    table.insert(sections.lualine_b, {
+      function() return "%#MorrowThread#─%#MorrowGem#◇%#MorrowThread#─%*" end,
+      cond = enabled, padding = 0,
+    })
+  end
+  if sections.lualine_y then
+    table.insert(sections.lualine_y, 1, {
+      function()
+        local ft = vim.bo.filetype
+        local names = { typescript = vim.o.columns < 55 and "TS" or "TypeScript",
+                        typescriptreact = "TSX", lua = "Lua" }
+        return (names[ft] or ft) .. "  ◇"
+      end,
+      cond = enabled,
+    })
   end
 end
 
@@ -126,4 +239,5 @@ end
 return {
   { "omacom/aether.nvim", name = "aether", optional = true, opts = aether },
   { "folke/snacks.nvim", optional = true, opts = snacks },
+  { "nvim-lualine/lualine.nvim", optional = true, opts = lualine },
 }

@@ -10,10 +10,11 @@ except ImportError:
 
 
 SOURCE = Path(__file__).resolve().parent
-GOLD = 'rgb(197, 161, 103)'
-FOREST = 'rgb(16, 25, 24)'
-SELECT = 'rgb(45, 72, 66)'
-IVORY = 'rgb(244, 235, 214)'
+GOLD = 'rgb(255, 226, 167)'
+INK = 'rgb(31, 26, 47)'
+SELECT = 'rgb(72, 53, 98)'
+LAVENDER = 'rgb(191, 155, 255)'
+MENTION = 'rgb(65, 48, 71)'
 
 
 @unittest.skipUnless(sync_playwright and shutil.which("chromium"), "Needs Playwright and Chromium")
@@ -44,31 +45,55 @@ class Selectors(unittest.TestCase):
 
     def check_selection(self, selector):
         self.check(selector, "background-color", SELECT)
-        self.check(selector, "box-shadow", "none")
+        self.check(selector, "box-shadow", f"{LAVENDER} 3px 0px 0px 0px inset, rgb(128, 97, 169) 0px 0px 0px 1px inset")
 
     def test_zen_new_tab_on_light_desktop(self):
         self.scene("zen/morrow.css", """
           <div id="main-window">
+            <div class="tabbrowser-tab" visuallyselected><div class="tab-stack">
+              <div class="tab-background"></div><div class="tab-content"><span class="tab-label">Tab</span></div>
+            </div></div>
+            <div class="urlbarView-row" selected><span class="urlbarView-title">Suggestion</span></div>
             <button id="tabs-newtab-button" in-urlbar="true">New Tab</button>
             <div id="urlbar"><div class="urlbar-background"></div></div>
           </div>""", "#urlbar { color-scheme: light; }")
-        self.check_selection("#tabs-newtab-button")
-        self.check("#tabs-newtab-button", "color", IVORY)
+        for selector in ("#tabs-newtab-button", ".tab-background", ".urlbarView-row"):
+            self.check_selection(selector)
+        for selector in (".urlbarView-title", ".tab-label"):
+            self.check(selector, "color", GOLD)
+        self.check("#tabs-newtab-button", "color", GOLD)
         self.check("#urlbar", "color-scheme", "dark")
-        self.check(".urlbar-background", "background-color", "rgb(11, 18, 17)")
+        self.check(".urlbar-background", "background-color", "rgb(26, 21, 40)")
         self.page.locator("#main-window").evaluate("el=>el.setAttribute('privatebrowsingmode','temporary')")
         self.check("#urlbar", "color-scheme", "light")
+        self.page.locator("#main-window").evaluate("""el=>{
+          el.removeAttribute('privatebrowsingmode'); el.setAttribute('zen-little-window','true')
+        }""")
+        self.check(".tab-background", "box-shadow", "none")
 
     def test_music(self):
         self.scene("spotify/user.css", """
           <div class="encore-dark-theme">
+            <div id="Desktop_LeftSidebar_Id" style="width:197px"></div>
+            <div class="main-view-container">
+              <div class="main-entityHeader-backgroundColor"></div>
+              <div class="main-trackList-trackListRow main-trackList-active" id="playing">
+                <span class="main-trackList-rowTitle">Playing</span>
+              </div>
+              <div class="main-trackList-trackListRow" id="paused"></div>
+            </div>
             <div data-testid="now-playing-bar">
+              <button data-testid="control-button-queue" aria-pressed="true">Queue</button>
               <button data-testid="control-button-playpause">
                 <span class="encore-button-primary__inner">Play</span>
               </button>
               <div class="progress-bar"></div>
             </div>
-            <div id="Desktop_PanelContainer_Id"><div aria-colcount="3">
+            <div id="Desktop_PanelContainer_Id" style="width:291px">
+            <div class="main-trackList-queuePanelTracklist">
+              <div id="queued" class="main-trackList-trackListRow main-trackList-active"></div>
+            </div>
+            <div aria-colcount="3">
               <div id="traits-list-row-3">
                 <div data-encore-id="listRowTitle"
                      class="encore-internal-color-text-bright-accent">Song</div>
@@ -76,16 +101,57 @@ class Selectors(unittest.TestCase):
             </div></div>
           </div>""", ".encore-dark-theme { --boxsmarchy-accent: ivory; }")
         self.check(".encore-button-primary__inner", "background-color", GOLD)
-        self.check(".encore-button-primary__inner", "color", FOREST)
-        self.check(".progress-bar", "--fg-color", "#C5A167")
-        self.check_selection("#traits-list-row-3")
-        self.check("[data-encore-id]", "color", IVORY)
-        self.check(".encore-dark-theme", "--boxsmarchy-accent", "#C5A167")
+        self.check(".encore-button-primary__inner", "color", INK)
+        self.check(".progress-bar", "--fg-color", "#FFE2A7")
+        for selector in ("#traits-list-row-3", "#playing", "#queued"):
+            self.check_selection(selector)
+        self.check("#paused", "box-shadow", "none")
+        self.check(".main-trackList-rowTitle", "color", GOLD)
+        self.check("[data-testid=control-button-queue]", "color", GOLD)
+        self.check("[data-testid=now-playing-bar]", "background-color", "rgb(43, 34, 63)")
+        self.check("#Desktop_LeftSidebar_Id", "width", "197px")
+        self.check("#Desktop_PanelContainer_Id", "width", "291px")
+        self.assertIn("data:image/svg+xml", self.page.locator(".main-entityHeader-backgroundColor")
+                      .evaluate("el=>getComputedStyle(el).backgroundImage"))
+        self.page.locator("button[data-testid=control-button-playpause]").evaluate("el=>el.disabled=true")
+        self.check(".encore-button-primary__inner", "background-color", "rgba(0, 0, 0, 0)")
+        self.check("[data-encore-id]", "color", GOLD)
+        self.check(".encore-dark-theme", "--boxsmarchy-accent", "#FFE2A7")
+        self.page.emulate_media(contrast="more")
+        self.check(".encore-dark-theme", "--boxsmarchy-accent", "ivory")
+
+    def test_playlist_header_layers(self):
+        # The 1.3 client renders either one dynamic layer or two static layers.
+        self.scene("spotify/user.css", """
+          <div class="encore-dark-theme"><div class="main-view-container">
+            <div data-testid="entity-header" class="main-entityHeader-containerNormal">
+              <div id="dynamic" data-seamless-gradient="true" style="--background-base:black"></div>
+              <div class="main-entityHeader-contentWrapper">Story</div>
+            </div>
+            <div data-testid="entity-header" class="main-entityHeader-containerNormal">
+              <div id="solid" style="background-color:black"></div><div id="shade"></div>
+              <div class="main-entityHeader-contentWrapper">Chapters</div>
+            </div>
+            <div data-testid="entity-header" class="main-entityHeader-container">
+              <div id="art"></div><div class="main-entityHeader-contentWrapper">Cover</div>
+            </div>
+          </div></div>""")
+        for selector in ("#dynamic", "#solid"):
+            self.assertIn("data:image/svg+xml", self.page.locator(selector)
+                          .evaluate("el=>getComputedStyle(el).backgroundImage"))
+        for selector in ("#art", "#shade"):
+            self.check(selector, "background-image", "none")
+        self.page.emulate_media(forced_colors="active")
+        self.check("#dynamic", "background-image", "none")
 
     def test_chat(self):
         self.scene("discord/quickCss.css", """
           <div id="app-mount">
-            <div class="sidebarList_abc">
+            <div class="sidebarList_abc" style="width:165px">
+              <div class="header_abc" style="display:flex">
+                <div class="name_xyz">The Knight and the Fairy in the Realm of Borrowed Light</div>
+                <button style="flex:none">Menu</button>
+              </div>
               <div class="modeSelected_abc"><a class="link_abcd" aria-current="page">chat</a></div>
             </div>
             <div class="privateChannels_abc"><div class="selected_abc">DM</div></div>
@@ -101,17 +167,22 @@ class Selectors(unittest.TestCase):
             [class*="mentioned_"]::before { content: ""; background-color: gold !important; width: 2px; }
           """)
         self.page.locator("input").focus()
+        self.check(".name_xyz", "text-overflow", "ellipsis")
+        self.assertTrue(self.page.locator(".name_xyz").evaluate("el=>el.scrollWidth>el.clientWidth"))
+        self.assertTrue(self.page.locator(".header_abc").evaluate("el=>el.scrollWidth===el.clientWidth"))
+        self.assertIn("data:image/svg+xml", self.page.locator(".name_xyz")
+                      .evaluate("el=>getComputedStyle(el, '::after').backgroundImage"))
         for selector in (".link_abcd", ".selected_abc"):
             self.check_selection(selector)
-        self.check(".mentioned_def", "background-color", SELECT)
+        self.check(".mentioned_def", "background-color", MENTION)
         self.check(".mentioned_def", "box-shadow", f"{GOLD} 2px 0px 0px 0px inset")
         self.assertEqual(self.page.locator(".mentioned_def").evaluate(
             "el => getComputedStyle(el, '::before').content"), "none")
-        self.check("[role=tab]", "color", FOREST)
+        self.check("[role=tab]", "color", INK)
         self.check("[role=tab]", "background-color", GOLD)
-        self.check(".mention", "background-color", SELECT)
-        self.check(".members_333", "background-color", "rgb(25, 39, 37)")
-        self.check(".scrollableContainer_abc", "outline-color", GOLD)
+        self.check(".mention", "background-color", "rgb(99, 80, 107)")
+        self.check(".members_333", "background-color", "rgb(39, 31, 56)")
+        self.check(".scrollableContainer_abc", "outline-color", LAVENDER)
 
     def test_chat_reply_highlight(self):
         self.scene("discord/quickCss.css", """
@@ -139,24 +210,27 @@ class Selectors(unittest.TestCase):
             .messageContent_abc, time { color: white; }
           """)
         for selector in ("#incoming", "#outgoing", "#self", "#other"):
-            background = SELECT if selector == "#incoming" else "rgba(0, 0, 0, 0)"
+            background = MENTION if selector == "#incoming" else "rgba(0, 0, 0, 0)"
             edge = f"{GOLD} 2px 0px 0px 0px inset" if selector == "#incoming" else "none"
             self.check(selector, "background-color", background)
             self.check(selector, "box-shadow", edge)
             self.page.locator(selector).hover()
             self.check(selector, "background-color", GOLD)
-            self.check(selector, "box-shadow", f"{SELECT} 2px 0px 0px 0px inset")
+            self.check(selector, "box-shadow", f"{LAVENDER} 2px 0px 0px 0px inset")
             if selector == "#incoming":
-                self.check(".messageContent_abc", "color", FOREST)
-                self.check("time", "color", FOREST)
+                self.check(".messageContent_abc", "color", INK)
+                self.check("time", "color", INK)
                 self.check(".username_abc", "color", "rgb(255, 255, 0)")
             self.page.locator(".ordinary").hover()
             self.check(selector, "background-color", background)
             self.check(selector, "box-shadow", edge)
         for selector in (".replying_abc", "[data-flash] section"):
             self.check(selector, "background-color", GOLD)
-            self.check(selector, "box-shadow", f"{SELECT} 2px 0px 0px 0px inset")
+            self.check(selector, "box-shadow", f"{LAVENDER} 2px 0px 0px 0px inset")
         self.check(".ordinary", "box-shadow", "none")
+        self.page.emulate_media(forced_colors="active")
+        self.check("#incoming", "box-shadow", "none")
+        self.check("#app-mount", "--morrow-ribbon", "")
 
     def test_chat_titlebar(self):
         self.scene("discord/quickCss.css", """
@@ -193,19 +267,25 @@ class Selectors(unittest.TestCase):
             <div class="markdown-preview-view markdown-rendered"><h1>Book</h1><blockquote>Quote</blockquote></div>
             <div class="markdown-source-view"><span class="cm-header-1">Title</span></div>
             <div class="nav-file-title is-active">Active</div>
+            <div class="markdown-preview-view"><hr></div><div class="is-live-preview"><hr></div>
             <span class="search-result-file-matched-text">word</span>
           </body>""", """
             .theme-dark { --text-title-h1: red }
             .markdown-rendered h1, .cm-header-1 { color: var(--text-title-h1) }
-            .markdown-rendered blockquote { border-left: 3px solid #C5A167 }
+            .markdown-rendered blockquote { border-left: 3px solid #FFE2A7 }
           """)
         self.check("h1", "color", GOLD)
         self.check(".cm-header-1", "color", GOLD)
-        self.check(".nav-file-title", "color", IVORY)
+        self.check(".nav-file-title", "color", GOLD)
         self.check_selection(".nav-file-title")
-        self.check("blockquote", "background-color", SELECT)
-        self.check("blockquote", "border-left-width", "0px")
-        self.check(".search-result-file-matched-text", "color", FOREST)
+        self.check("blockquote", "background-color", "rgb(55, 41, 79)")
+        self.check("blockquote", "border-left-width", "2px")
+        self.check(".search-result-file-matched-text", "color", INK)
         self.check(".search-result-file-matched-text", "background-color", GOLD)
+        for rule in self.page.locator("hr").all():
+            self.assertIn("data:image/svg+xml", rule.evaluate("el=>getComputedStyle(el,'::after').backgroundImage"))
+        self.page.emulate_media(contrast="more")
+        self.check("body", "--morrow-accent", "")
+        self.page.emulate_media(contrast="no-preference")
         self.page.evaluate("document.body.className = 'theme-light'")
-        self.check("body", "--morrow-gold", "")
+        self.check("body", "--morrow-accent", "")

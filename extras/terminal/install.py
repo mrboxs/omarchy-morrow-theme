@@ -29,7 +29,7 @@ SOURCE = Path(__file__).resolve().parent
 THEME = OMARCHY / "themes/morrow"
 HOOK = "65-morrow-terminal"
 ASSETS = (
-    HOOK, "activate.py", "herdr.py", "herdr.toml", "starship.py", "terminal.zsh",
+    HOOK, "activate.py", "herdr.py", "herdr.toml", "starship.py", "luna-lace.toml", "terminal.zsh",
     "fzf.opts", "fzf-file.opts", "fzf-preview", "terminal.fish",
     "tmux.sh", "neovim.lua", "lazygit.yml",
 )

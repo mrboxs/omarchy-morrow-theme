@@ -53,19 +53,19 @@ host="#{?$small,,#{=16:host_short} }"
 # Lowercase hex keeps the colours literal even after format expansion.
 {
   style s status-position top
-  style s status-style 'bg=#192725,fg=#e0dbcb'
+  style s status-style 'bg=#2e2542,fg=#ede6f2'
   style s status-left-length 30
   style s status-right-length 50
-  style s status-left "#[bg=#c5a167,fg=#101918,bold] $session #[default] "
-  style s status-right "#[fg=#ddbd70,bold]$modes#[fg=#96ada0,nobold]$host"
+  style s status-left "#[bg=#bf9bff,fg=#1f1a2f,bold] $session #[default] "
+  style s status-right "#[fg=#ffe2a7,bold]$modes#[fg=#bfb4d0,nobold]$host"
   style w window-status-format " $index $name "
   style w window-status-current-format " $index $name "
-  style w window-status-style 'fg=#becbbc'
-  style w window-status-current-style 'fg=#ddbd70,bold'
-  style w pane-border-style 'fg=#527773'
-  style w pane-active-border-style 'fg=#c5a167'
-  style w mode-style 'bg=#2d4842,fg=#f4ebd6'
-  style s message-style 'bg=#192725,fg=#e0dbcb'
-  style s message-command-style 'bg=#192725,fg=#ddbd70'
-  style w clock-mode-colour '#c5a167'
+  style w window-status-style 'fg=#bfb4d0'
+  style w window-status-current-style 'fg=#ffe2a7,bg=#483562,bold'
+  style w pane-border-style 'fg=#a68acd'
+  style w pane-active-border-style 'fg=#bf9bff'
+  style w mode-style 'bg=#483562,fg=#ffe2a7'
+  style s message-style 'bg=#2e2542,fg=#ede6f2'
+  style s message-command-style 'bg=#2e2542,fg=#ffe2a7'
+  style w clock-mode-colour '#bf9bff'
 } | tmux -N source-file -

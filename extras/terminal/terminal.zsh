@@ -27,6 +27,29 @@ _morrow_environment() {
     profile=starship.toml
     (( COLUMNS && COLUMNS < 76 )) && profile=starship-compact.toml
     [[ ${MORROW_ASCII:-0} == 1 ]] && profile=starship-ascii.toml
+    local leaf=${PWD:t} label limit=28 ellipsis=…
+    [[ $profile == starship-ascii.toml ]] && ellipsis=...
+    if [[ $profile != starship.toml ]]; then
+      label=$leaf
+      # Leave room for a branch, two Git counts, a runtime and a failed command.
+      (( COLUMNS > 0 && COLUMNS < 60 )) && limit=$(( COLUMNS - 42 ))
+      (( limit > 16 )) && limit=16
+      (( limit < 5 + ${#ellipsis} )) && limit=$(( 5 + ${#ellipsis} ))
+    else
+      label=${PWD:h:t}/$leaf
+      (( COLUMNS >= 76 && COLUMNS < 86 )) && limit=$(( COLUMNS - 58 ))
+    fi
+    if [[ $PWD != "$HOME" && ${#label} -gt $limit ]]; then
+      profile=${profile%.toml}-short.toml
+      if (( ${#leaf} + ${#ellipsis} < limit )); then
+        export MORROW_SHORT_PATH="$ellipsis/$leaf"
+      else
+        export MORROW_SHORT_PATH="$ellipsis${leaf: -$((limit - ${#ellipsis}))}"
+      fi
+      [[ -w $PWD ]] || export MORROW_SHORT_PATH+=" ro"
+    else
+      unset MORROW_SHORT_PATH
+    fi
   fi
   [[ $profile != ${_morrow_profile-} ]] || return 0
   typeset -g _morrow_profile=$profile
@@ -69,6 +92,7 @@ _morrow_environment() {
     [[ -n $FZF_CTRL_T_OPTS ]] || unset FZF_CTRL_T_OPTS
   fi
   if [[ $profile == off ]]; then
+    unset MORROW_SHORT_PATH
     if [[ ${MORROW_TERMINAL_DIR-} == "$dir" ]]; then
       unset MORROW_TERMINAL_DIR
     fi

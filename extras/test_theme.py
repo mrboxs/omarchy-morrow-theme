@@ -43,6 +43,33 @@ def contrast(first, second):
 
 
 class BaseTheme(unittest.TestCase):
+    def test_luna_lace_syntax(self):
+        standard = json.loads((ROOT / "vscode-theme.json").read_text())
+        variant = json.loads(subprocess.check_output(
+            [sys.executable, "-B", ROOT / "extras/vscode-one-dark.py"]))
+        rules, semantic = standard["tokenColors"], standard["semanticTokenColors"]
+        self.assertEqual((len(rules), len(semantic)), (19, 26))
+        self.assertTrue(standard["semanticHighlighting"])
+        self.assertEqual(sum(len(r["scope"]) for r in rules), 46)
+        # Frozen from the approved syntax reference, independent of UI colors.
+        reference = json.dumps([rules, semantic], sort_keys=True).encode()
+        self.assertEqual(hashlib.sha256(reference).hexdigest(),
+                         "a20f75c5e2811a38681d05415ece3d8078222b78ed1dd4a9e70b8bac644aa58f")
+        self.assertEqual(variant["name"], "Morrow Luna Lace · One Dark")
+        self.assertEqual(variant["semanticTokenColors"], semantic)
+        self.assertEqual(variant["colors"], standard["colors"])
+        self.assertEqual(standard["colors"]["editor.foreground"], "#E0DBCB")
+        self.assertEqual(standard["colors"]["tab.activeForeground"], "#FFE2A7")
+        extra = []
+        for old, new in zip(rules, variant["tokenColors"], strict=True):
+            self.assertEqual(old["settings"], new["settings"])
+            count = len(old["scope"])
+            self.assertEqual(old["scope"], new["scope"][:count])
+            extra.extend(new["scope"][count:])
+        self.assertEqual(len(set(extra)), 34)
+        self.assertIn("source keyword", extra)
+        self.assertIn("text storage.type", extra)
+
     def test_production_stills(self):
         directory = ROOT / "backgrounds"
         self.assertEqual(sorted(p.name for p in directory.iterdir()), list(STILLS))
@@ -139,9 +166,47 @@ class OmarchyTheme(unittest.TestCase):
         self.assertIn('selection = "#3D3352"', nvim)
         self.assertIn('cursor = "#FFE2A7"', nvim)
         code = json.loads((self.theme / "vscode-theme.json").read_text())["colors"]
-        self.assertEqual(code["editor.selectionBackground"], "#3D3352")
+        self.assertEqual(code["editor.selectionBackground"], "#33264B")
         self.assertEqual(code["terminal.selectionBackground"], "#DBC1FF")
         self.assertEqual(code["terminal.selectionForeground"], "#1F1A2F")
+
+    def test_editor_and_browser_switch(self):
+        # Exercise Omarchy's local extension writer without starting an editor
+        # or asking for privileged changes to the machine's browser policies.
+        commands = self.home / "bin"
+        for name in ("cksum", "cut"):
+            (commands / name).symlink_to("/usr/bin/" + name)
+        for name in ("omarchy-toggle-enabled", "omarchy-cmd-present", "omarchy-theme-set-vscode"):
+            (commands / name).symlink_to(OMARCHY / "bin" / name)
+        (commands / "code").symlink_to("/usr/bin/false")
+        settings = self.home / ".config/Code/User/settings.json"
+        settings.parent.mkdir(parents=True)
+        user = '''{
+  // Keep my personal settings and the trailing comma.
+  "workbench.colorTheme": "Omarchy",
+  "editor.fontSize": 16,
+  "editor.tokenColorCustomizations": {"textMateRules": [
+    {"scope":["keyword"], "settings":{"fontStyle":"italic"}}
+  ]},
+}
+'''
+        settings.write_text(user)
+        extension = self.home / ".vscode/extensions/omarchy-theme/themes/omarchy-color-theme.json"
+        for slug in ("morrow", "ethereal", "morrow"):
+            self.command("omarchy", "theme", "set", slug)
+            self.command("omarchy-theme-set-vscode")
+            self.assertEqual(settings.read_text(), user)
+            self.assertEqual(extension.read_bytes(), (self.theme / "vscode-theme.json").read_bytes())
+            self.assertEqual(extension.read_bytes() == (ROOT / "vscode-theme.json").read_bytes(), slug == "morrow")
+            rgb = (self.theme / "chromium.theme").read_text().strip()
+            self.assertEqual(rgb == "31,26,47", slug == "morrow")
+            hex_color = self.command("bash", "-c",
+                                     'source "$OMARCHY_PATH/install/helpers/browser-policy.sh"; '
+                                     'browser_policy_theme_hex "$1"', "_", rgb)
+            self.assertEqual(hex_color == "#1f1a2f", slug == "morrow")
+            if slug == "ethereal":
+                user = user.replace("16,", "17,")
+                settings.write_text(user)
 
     def test_window_borders(self):
         config = self.home / "check.lua"

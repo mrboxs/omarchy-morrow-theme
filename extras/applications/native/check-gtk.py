@@ -44,10 +44,10 @@ def probe(version):
         buttons.append(button)
     rows, row = Gtk.ListBox(), Gtk.ListBoxRow()
     if version == 4:
-        row.set_child(Gtk.Label(label="The Dusk Gate"))
+        row.set_child(Gtk.Label(label="The Third Turn"))
         rows.append(row)
     else:
-        row.add(Gtk.Label(label="The Dusk Gate"))
+        row.add(Gtk.Label(label="The Third Turn"))
         rows.add(row)
     add(rows)
     rows.select_row(row)
@@ -58,7 +58,7 @@ def probe(version):
     loop = GLib.MainLoop()
     GLib.timeout_add(500, loop.quit)
     loop.run()
-    for widget, expected in zip([*buttons, row], [(16, 25, 24), (7, 13, 12), (244, 235, 214)]):
+    for widget, expected in zip([*buttons, row], [(31, 26, 47), (31, 26, 47), (255, 226, 167)]):
         color = (widget.get_color() if version == 4 else
                  widget.get_style_context().get_color(widget.get_state_flags()))
         actual = tuple(round(x * 255) for x in (color.red, color.green, color.blue))

@@ -37,7 +37,7 @@ class Profiles(unittest.TestCase):
         for text in ("", "[keys]\nfoo=1\n", PERSONAL, PERSONAL + "\n"):
             merged, state = herdr.apply(text, STYLE)
             self.assertEqual(herdr.restore(merged, state)[0], text)
-            changed = merged.replace('accent = "#C5A167"', 'accent = "green"')
+            changed = merged.replace('accent = "#FFE2A7"', 'accent = "green"')
             result, edits = herdr.restore(changed, state)
             self.assertEqual(edits, {("ui", "accent")})
             self.assertEqual(tomllib.loads(result)["ui"]["accent"], "green")
@@ -46,11 +46,15 @@ class Profiles(unittest.TestCase):
         palette = tomllib.loads((HERE.parents[1] / "colors.toml").read_text())
         text = (HERE.parents[1] / "btop.theme").read_text()
         colors = dict(re.findall(r'theme\[(\w+)\]="(#[0-9A-F]{6})"', text))
-        self.assertTrue(set(colors.values()) <= set(palette.values()))
-        self.assertEqual(colors["selected_fg"], palette["bright_foreground"])
-        for key in ("cpu", "process"):
-            self.assertEqual([colors[key + "_" + part] for part in ("start", "mid", "end")],
-                             [palette["divider"], palette["dark_foreground"], palette["accent"]])
+        self.assertEqual(len(colors), 56)
+        self.assertEqual(colors["selected_fg"], palette["accent"])
+        self.assertEqual(colors["selected_bg"], "#483562")
+        self.assertEqual(colors["followed_bg"], palette["magenta"])
+        self.assertEqual(colors["followed_fg"], palette["background"])
+        self.assertEqual(colors["proc_follow_bg"], colors["followed_bg"])
+        self.assertEqual(colors["temp_end"], palette["red"])
+        self.assertEqual([colors["cpu_" + part] for part in ("start", "mid", "end")],
+                         ["#795EA7", palette["magenta"], palette["accent"]])
 
 
 class Installer(unittest.TestCase):
@@ -94,7 +98,7 @@ class Installer(unittest.TestCase):
             self.assertEqual(path.read_text().count("# >>> Morrow terminal"), 1)
         self.assertTrue((self.home / ".zshrc").is_symlink())
         merged = tomllib.loads(self.profile.read_text())
-        self.assertEqual(merged["ui"]["accent"], "#C5A167")
+        self.assertEqual(merged["ui"]["accent"], "#FFE2A7")
         self.assertFalse(merged["ui"]["pane_gaps"])
         self.assertEqual(merged["keys"]["prefix"], "ctrl+space")
         self.name.write_text("other\n")
@@ -105,7 +109,7 @@ class Installer(unittest.TestCase):
         self.assertEqual(self.profile.read_text(), PERSONAL)
         self.name.write_text("morrow\n")
         self.command("bash", self.hook)
-        self.profile.write_text(self.profile.read_text().replace('accent = "#C5A167"', 'accent = "red"'))
+        self.profile.write_text(self.profile.read_text().replace('accent = "#FFE2A7"', 'accent = "red"'))
         self.zsh.write_text(self.zsh.read_text() + "# edited\n")
         self.install("--remove")
         self.assertEqual(self.profile.read_text(), PERSONAL.replace('"blue"', '"red"'))
@@ -161,6 +165,85 @@ class Installer(unittest.TestCase):
         """)
         self.assertEqual(result.stdout.count("--color="), 1)
         self.assertEqual(result.stdout.splitlines()[-1], "--cycle")
+
+    @unittest.skipUnless(shutil.which("zsh") and shutil.which("starship"), "requires Zsh and Starship")
+    def test_long_components_and_user_modules(self):
+        source = self.put(".config/starship.toml", """
+[python]
+symbol = "Py "
+[env_var.LACE_TEST]
+format = "[$env_value ](blue)"
+[custom.badge]
+when = true
+command = "echo BADGE"
+format = "[$output ](red)"
+""")
+        before = source.read_bytes()
+        self.put("projects/" + "long" * 18 + "-wings/main.py", "")
+        self.env.update(STARSHIP_SHELL="sh", LACE_TEST="ENV")
+        self.install()
+        result = self.command("zsh", "-ic", """
+          cd projects/long*
+          for width in 48 60 75 76 80 48; do
+            COLUMNS=$width
+            _morrow_environment
+            starship prompt --terminal-width "$width" -s 2
+            MORROW_ASCII=1
+            _morrow_environment
+            starship prompt --terminal-width "$width" -s 0
+            unset MORROW_ASCII
+          done
+          cd ~
+          _morrow_environment
+          [[ -z $MORROW_SHORT_PATH && ${STARSHIP_CONFIG:t} == starship-compact.toml ]]
+        """)
+        self.assertNotIn("WARN", result.stderr)
+        lines = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout).strip().splitlines()
+        self.assertEqual(len(lines), 24)
+        for i, width in enumerate((48, 60, 75, 76, 80, 48)):
+            first, prompt, plain, ascii_prompt = lines[4 * i:4 * i + 4]
+            for status in (first, plain):
+                self.assertEqual(len(status), width, status)
+                for word in ("wings", "Py ", "BADGE", "ENV"):
+                    self.assertEqual(status.count(word), 1)
+            self.assertEqual("" in first, width >= 76)
+            self.assertTrue(first.endswith("× 2"))
+            self.assertEqual(prompt.strip(), "╰─◈")
+            self.assertTrue(plain.isascii() and plain.endswith("ok"))
+            self.assertEqual(ascii_prompt.strip(), "+->")
+        self.assertEqual(source.read_bytes(), before)
+
+    @unittest.skipUnless(all(shutil.which(app) for app in ("git", "zsh", "starship")), "requires Git, Zsh and Starship")
+    def test_long_directory_in_dirty_repo(self):
+        self.put(".config/starship.toml", '[python]\nsymbol = " "\n')
+        self.command("git", "init", "-q", "-b", "feat/luna-lace", "repo")
+        self.put("repo/note", "original")
+        self.command("git", "-C", "repo", "add", "note")
+        self.command("git", "-C", "repo", "-c", "user.name=Sample", "-c", "user.email=test@example.invalid",
+                     "commit", "-qm", "Initial")
+        self.put("repo/note", "changed")
+        self.put("repo/" + "long" * 12 + "-wings/main.py", "")
+        self.env.update(STARSHIP_SHELL="sh")
+        self.install()
+        result = self.command("zsh", "-ic", """
+            cd repo/long*
+            for width in 48 60 75 76 80; do
+              for mode in 0 1; do
+                COLUMNS=$width MORROW_ASCII=$mode
+                _morrow_environment
+                starship prompt -w "$width" -s 127 -d 3000
+              done
+            done
+        """)
+        lines = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout).strip().splitlines()
+        self.assertEqual(len(lines), 20)
+        for i, width in enumerate((48, 60, 75, 76, 80)):
+            for top in lines[4*i:4*i+4:2]:
+                self.assertEqual(len(top), width, top)
+                self.assertIn("wings", top)
+                self.assertIn("~1 ?1", top)
+                self.assertIn("3s", top)
+                self.assertTrue(top.endswith("127"))
 
 
 if __name__ == "__main__":

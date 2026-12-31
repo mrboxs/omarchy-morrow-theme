@@ -227,6 +227,32 @@ class Setup(unittest.TestCase):
         self.call_script("uninstall")
         self.restored()
 
+    def test_upgrade_from_desktop_keeps_profiles(self):
+        self.extract_import("894ba47a51aa2ce75a75af5d0b5d113f1a8ffff0")
+        self.put(".config/vesktop/settings/settings.json",
+                 '{"enabledThemes":["vencord.theme.css"],"useQuickCss":true}')
+        css = self.put(".config/vesktop/settings/quickCss.css", "/* my CSS */\n")
+        herdr = self.put(".config/herdr/config.toml", '[ui]\naccent = "blue"\n')
+        self.call_script(self.home / "source/install")
+        service = self.lock_runtime()
+        css.write_text(css.read_text() + "/* after install */\n")
+        self.call_script("install")
+        self.assertEqual(self.lock_runtime(), service)
+        self.assertIn("--morrow-selected-text: #FFE2A7", css.read_text())
+        self.assertIn('accent = "#FFE2A7"', herdr.read_text())
+        self.assertEqual((self.theme / "chromium.theme").read_text().strip(), "31,26,47")
+        self.assertIn("╰─", (self.home / ".local/share/morrow/terminal/starship.toml").read_text())
+        self.switch("nord")
+        personal = "/* my CSS */\n/* after install */\n"
+        self.assertEqual(css.read_text(), personal)
+        self.assertEqual(herdr.read_text(), '[ui]\naccent = "blue"\n')
+        self.switch("morrow")
+        self.assertEqual(css.read_text().count("morrow-applications begin"), 1)
+        self.call_script("uninstall")
+        self.assertEqual(css.read_text(), personal)
+        self.assertEqual(herdr.read_text(), '[ui]\naccent = "blue"\n')
+        self.restored()
+
     def test_upgrade_from_identity_preserves_provider_and_service(self):
         self.extract_import("19fb32433144815e3ae20d67cc8a88d66f8ee344")
         original = self.bar_profile()

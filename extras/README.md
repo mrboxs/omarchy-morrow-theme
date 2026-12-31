@@ -8,7 +8,7 @@ The [full installer](../README.md#install) coordinates theme changes and rollbac
 | --- | --- |
 | Keep | The component builders, native lock service, reversible overlays and regression tests. Preserve the AURELORN syntax colors and font weights in Neovim, VS Code and the One Dark variant. |
 | Adapt | Morrow owns its theme directory, hooks, journals, backup names, terminal data, cursor theme and plugin IDs. The identity hook borrows a recognized Aurelorn screensaver link only while Morrow is active. |
-| Replace later | The inherited application styling, gallery and release documentation remain reference material. |
+| Replace later | The inherited gallery and release documentation remain reference material. |
 | Retire | The Aurelorn wallpaper set and intro, shared installer targets, shared plugin IDs and the assumption that only the native lock can be restored. |
 
 The [early hook](49-morrow-leave) releases Morrow's settings before Aurelorn's hooks run. The [late hook](lock/99-morrow-lock) selects the lock after the dock and shell views settle. The lock transition goes through the native service so only one provider owns authentication at a time. The previous plugin and its settings are recorded in `~/.local/state/omarchy/morrow-lock.json` during activation.
@@ -20,7 +20,7 @@ Run `python3 -B extras/test_setup.py -v` from the repository root. The coexisten
 | Guide | What you can set up and restore |
 | --- | --- |
 | [Desktop identity](identity/README.md) | Cursors, screensaver, menu, app launcher, dock, notifications and OSD |
-| [Terminal and developer experience](terminal/README.md) | Starship, Neovim, Lazygit, btop, tmux, FZF and Herdr |
+| [Terminal and developer experience](terminal/README.md) | Starship, Neovim, [VS Code](#vs-code), Lazygit, btop, tmux, FZF and Herdr |
 | [Cinematic motion](motion/README.md) | Window animations, transparency, blur and reduced motion |
 | [Application ecosystem](applications/README.md) | Spotify, Discord, Zen, Chromium, Obsidian, GTK and Qt |
 | [Assets](../assets/README.md) | The Full Story wallpapers and inherited artwork |
@@ -58,7 +58,7 @@ If a newly selected clone never registers its lock service, the installer checks
 
 ## VS Code
 
-Start with the [standard theme](../vscode-theme.json). If your own One Dark rules override bold tokens, the [compatibility script](vscode-one-dark.py) can generate a variant with more specific selectors. Keep the output separate from the source file.
+Omarchy loads the [standard Luna Lace theme](../vscode-theme.json). Its 19 TextMate rules cover 46 selectors and its 26 semantic rules keep the AURELORN token colors and font styles. If your own One Dark rules override bold tokens, the [compatibility script](vscode-one-dark.py) can generate a variant with more specific selectors. The variant adds 34 selectors. It leaves your settings and extensions in place.
 
 ```sh
 output=$(mktemp -d)

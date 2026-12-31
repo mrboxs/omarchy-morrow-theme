@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Moonwatch profiles without editing the user's Starship configuration."""
+"""Build Luna Lace profiles without editing the user's Starship configuration."""
 import copy
 import json
 import os
@@ -8,118 +8,76 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-GOLD = "#C5A167"
-GREEN = "#97B47E"
-BRIGHT_GREEN = "#BAD49C"
-RED = "#F19887"
-SAGE = "#96ADA0"
-YELLOW = "#DDBD70"
-IVORY = "#E0DBCB"
-TEAL = "#527773"
-CYAN = "#72B4A8"
+LACE = tomllib.loads(Path(__file__).with_name("luna-lace.toml").read_text())
 RUNTIMES = {
-    "bun": (" ", "#BECBBC"),
-    "golang": (" ", CYAN),
-    "java": (" ", SAGE),
-    "lua": (" ", "#80A6C0"),
-    "nodejs": (" ", GREEN),
-    "python": (" ", YELLOW),
-    "ruby": (" ", RED),
-    "rust": ("󱘗 ", "#E7A064"),
+    "bun": "bun", "golang": "go", "java": "java", "lua": "lua", "nodejs": "node",
+    "python": "py", "ruby": "rb", "rust": "rs", "package": "pkg",
 }
-PROFILES = ("starship.toml", "starship-compact.toml", "starship-ascii.toml")
+LAYOUTS = ("starship.toml", "starship-compact.toml", "starship-ascii.toml")
+PROFILES = LAYOUTS + tuple(name.replace(".toml", "-short.toml") for name in LAYOUTS)
 
 
 def profile(source, compact=False, ascii_only=False):
     """Retain enabled modules, private custom commands, palettes and font symbols."""
     config = copy.deepcopy(source)
-    # $all keeps personal modules on the left. Starship sizes the rule to
-    # the remaining space on the first line, including in narrow panes.
-    moon = "" if ascii_only else f"[ ]({YELLOW})"
-    diamond = "* " if ascii_only else ("◆ " if compact else " ◆ ")
+    # Keep $all in the left half for the user's other tools and custom modules.
+    # Starship excludes modules already named in format and right_format.
+    start = "[+- ](#786597)" if ascii_only else "[╭─ ](#786597)"
+    if not compact:
+        start += "[  ](#FFE2A7)"
+    divider = "[* ](#FFE2A7)" if ascii_only else "[◇ ](#FFE2A7)"
+    if not compact:
+        divider = "[─](#786597)[◇](#FFE2A7)[─ ](#786597)"
     config["format"] = (
-        moon + "$directory$git_branch$git_commit$git_state$git_status$all"
-        f"$fill[{diamond}]({GOLD})$cmd_duration$time$status$character"
+        start + "$directory$git_branch$git_commit$git_state$git_status$all"
+        + "$fill" + divider + "$cmd_duration$time$status$character"
     )
-    config.setdefault("add_newline", True)
-    config.setdefault("command_timeout", 500)
-    config.setdefault("fill", {}).update(disabled=False, symbol="-" if ascii_only else "─", style=TEAL)
-    config.setdefault("time", {}).update(disabled=False, format="[$time]($style) ",
-                                         style=YELLOW, time_format="%H:%M")
-    directory = config.setdefault("directory", {})
-    directory.setdefault("read_only", " 󰌾")
-    directory.update(
-        format="[$path]($style)[$read_only]($read_only_style) ",
-        style="bold " + IVORY, read_only_style=RED,
-        truncation_length=1 if compact else 2, truncate_to_repo=False,
-        truncation_symbol="" if compact else "…/",
-    )
-    branch = config.setdefault("git_branch", {})
-    branch.setdefault("symbol", " ")
-    # Budget for a personal label such as "branch " in place of the two-cell icon.
-    extra = max(0, len(branch["symbol"]) - 2)
-    branch.update(
-        format="[$symbol$branch(:$remote_branch)]($style) ", style=CYAN,
-        truncation_length=max(5, (6 if compact else 16) - extra),
-        truncation_symbol="." if ascii_only else "…",
-    )
-    commit = "$hash" if ascii_only else " $hash"
-    config.setdefault("git_commit", {}).setdefault("format", f"[{commit}]({SAGE}) ")
-    config.setdefault("git_state", {}).setdefault("format", f"[$state( $progress_current/$progress_total)]({RED}) ")
-    git = config.setdefault("git_status", {})
-    git.update(
-        format="([$staged$modified$untracked$deleted$conflicted$stashed"
-               "$renamed$typechanged$ahead_behind]($style))",
-        style=YELLOW, staged=f"[+$count]({BRIGHT_GREEN}) ", modified=f"[~$count]({YELLOW}) ",
-        untracked=f"[?$count]({SAGE}) ", deleted=f"[−$count]({RED}) ",
-        conflicted=f"[!$count](bold {RED}) ", stashed=f"[≡$count]({SAGE}) ",
-        renamed=f"[»$count]({CYAN}) ", typechanged="t$count ",
-        ahead="↑$count ", behind="↓$count ", diverged="↑$ahead_count ↓$behind_count ",
-    )
-    # Leave custom formats intact. Trim the stock "via"/"is" prefixes so there
-    # is room for the result even in a repo with several active runtimes.
-    for module, (symbol, color) in RUNTIMES.items():
-        options = config.setdefault(module, {})
-        options.setdefault("symbol", symbol)
-        options.setdefault("style", color)
-        suffix = "($virtualenv )" if module == "python" else ""
+    for key in ("command_timeout", "add_newline"):
+        config.setdefault(key, LACE[key])
+    for name in ("fill", "directory", "git_branch", "git_commit", "git_state", "git_status",
+                 "time", "cmd_duration", "status", "line_break", "character"):
+        options = config.setdefault(name, {})
+        for key, value in LACE[name].items():
+            if (name, key) in {("git_branch", "symbol"), ("directory", "read_only"),
+                               ("cmd_duration", "min_time")}:
+                options.setdefault(key, value)
+            else:
+                options[key] = value
+    if compact:
+        config["directory"].update(truncation_length=1, truncation_symbol="")
+        branch = config["git_branch"]
+        if "symbol" not in source.get("git_branch", {}):
+            branch["symbol"] = " "
+        branch["truncation_length"] = max(5, 9 - max(0, len(branch["symbol"]) - 2))
+        config["cmd_duration"]["format"] = "[$duration]($style) "
+
+    for name, label in RUNTIMES.items():
+        options = config.setdefault(name, {})
+        defaults = LACE.get(name, {})
+        suffix = "($virtualenv )" if name == "python" else ""
         options.setdefault("format", "[$symbol($version )" + suffix + "]($style)")
         options.setdefault("version_format", "${major}" if compact else "${major}.${minor}")
-    package = config.setdefault("package", {})
-    package.setdefault("format", "[$symbol$version]($style) ")
-    package.setdefault("symbol", "󰏗 ")
-    package.setdefault("style", SAGE)
-    package.setdefault("version_format", "${raw}")
-    duration = config.setdefault("cmd_duration", {})
-    duration.setdefault("min_time", 2000)
-    duration.update(format="[$duration]($style) " + ("" if compact else f"[· ]({TEAL})"), style=SAGE)
-    config.setdefault("status", {}).update(
-        disabled=False, format="[$symbol$status]($style) ", style="bold " + RED,
-        symbol="x " if ascii_only else "× ", success_symbol="",
-    )
-    # Put the break in character, so success is a green check, without a trailing 0.
-    config.setdefault("line_break", {})["disabled"] = True
-    prompt = ">" if ascii_only else "◈"
-    check = "ok" if ascii_only else "✓"
-    back = "<" if ascii_only else "❮"
-    config.setdefault("character", {}).update(
-        disabled=False, format="$symbol ",
-        success_symbol=f"[{check}]({GREEN})\n[{prompt}]({YELLOW})",
-        error_symbol=f"\n[{prompt}]({RED})",
-        vimcmd_symbol=f"\n[{back}]({YELLOW})",
-        vimcmd_visual_symbol=f"\n[{back} V]({CYAN})",
-        vimcmd_replace_symbol=f"\n[{back} R](#D9ADCA)",
-        vimcmd_replace_one_symbol=f"\n[{back} r](#D9ADCA)",
-    )
+        options.setdefault("symbol", defaults.get("symbol", label + " "))
+        options.setdefault("style", defaults.get("style", "#DBC1FF"))
+    config["character"].update(vimcmd_replace_symbol="\n[R](#A3E6EE)",
+                               vimcmd_replace_one_symbol="\n[r](#A3E6EE)")
     if ascii_only:
-        directory["read_only"] = " ro"
-        branch["symbol"] = ""
-        git.update(deleted=f"[-$count]({RED}) ", stashed=f"[=$count]({SAGE}) ",
-                   renamed=f"[r$count]({CYAN}) ", ahead="^$count ", behind="v$count ",
-                   diverged="^$ahead_count v$behind_count ")
-        for module in (*RUNTIMES, "package"):
-            if not config[module]["symbol"].isascii():
-                config[module]["symbol"] = module + " "
+        config["fill"]["symbol"] = "-"
+        config["directory"]["read_only"] = " ro"
+        config["git_branch"].update(symbol="", truncation_symbol=".")
+        config["git_status"].update(stashed="[=$count ](#B2A8C0)", ahead="^$count ",
+                                    behind="v$count ", diverged="^$ahead_count v$behind_count ")
+        config["status"]["symbol"] = "x "
+        config["character"].update(
+            success_symbol="[ok](#B7E5BD)\n[+-](#786597)[>](#FFE2A7)",
+            error_symbol="\n[+-](#786597)[>](#EF8D9F)", vimcmd_symbol="\n[<](#A3E6EE)",
+        )
+        for name, options in config.items():
+            if not isinstance(options, dict) or name in ("custom", "palettes", "env_var"):
+                continue
+            for key, value in options.items():
+                if key.endswith("symbol") and isinstance(value, str) and not value.isascii():
+                    options[key] = RUNTIMES.get(name, name) + " "
     return config
 
 
@@ -149,7 +107,18 @@ def generate(directory):
         source = default
     original = tomllib.loads(source.read_text()) if source.is_file() else {}
     for name in PROFILES:
-        cfg = profile(original, compact=name != PROFILES[0], ascii_only=name == PROFILES[2])
+        layout = name.replace("-short.toml", ".toml")
+        cfg = profile(original, compact=layout != LAYOUTS[0], ascii_only=layout == LAYOUTS[2])
+        if layout != name:
+            # Starship truncates by component count. Zsh can also cap the
+            # last component by width, without running a command per prompt.
+            cfg["directory"]["disabled"] = True
+            if layout != LAYOUTS[0]:
+                cfg["git_branch"]["truncation_length"] = 5
+            cfg["format"] = cfg["format"].replace("$directory", "${env_var.MORROW_SHORT_PATH}")
+            cfg.setdefault("env_var", {})["MORROW_SHORT_PATH"] = {
+                "format": "[$env_value]($style) ", "style": LACE["directory"]["style"],
+            }
         result = "".join(f"{literal(key)} = {literal(v)}\n" for key, v in cfg.items())
         tomllib.loads(result)
         with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as tmp:

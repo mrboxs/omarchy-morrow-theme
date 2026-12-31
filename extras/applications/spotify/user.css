@@ -1,119 +1,135 @@
-/* Append to the active Spicetify omarchy stylesheet. THPM owns color.ini. */
-@media (forced-colors: none) {
-  .encore-dark-theme {
-    --morrow-gold: #C5A167;
-    --morrow-pine: #192725;
-    --morrow-forest: #101918;
-    --morrow-selection: #2D4842;
-    --morrow-ivory: #F4EBD6;
-    --morrow-sage: #96ADA0;
-    --morrow-teal: #527773;
-
-    /* Existing local controls read Boxsmarchy aliases before Encore tokens. */
-    --boxsmarchy-accent: var(--morrow-gold);
-    --boxsmarchy-muted: var(--morrow-sage);
-    --boxsmarchy-selected: var(--morrow-selection);
-    --boxsmarchy-panel: var(--morrow-pine);
-    --spice-button: var(--morrow-gold);
-    --spice-button-active: #DDBD70;
-    --spice-rgb-button: 197, 161, 103;
-    --spice-rgb-button-active: 221, 189, 112;
-  }
-
-  /* Keep Spotify's resizable panel widths, zoom and responsive cover grid. */
-  .encore-dark-theme .Root.global-nav {
-    --panel-gap: 6px !important; /* Spotify sets the gap inline. */
-  }
-
-  .encore-dark-theme :is(#Desktop_LeftSidebar_Id, #Desktop_PanelContainer_Id,
-      [data-testid="now-playing-bar"], [data-testid="desktop-next-now-playing-bar"]) {
-    --background-base: var(--morrow-pine);
-    --text-bright-accent: var(--morrow-gold);
-    --essential-bright-accent: var(--morrow-gold);
-    --text-subdued: var(--morrow-sage);
-    background-color: var(--morrow-pine);
-    border-radius: 6px;
-  }
-
-  .encore-dark-theme .main-view-container {
-    background-color: var(--morrow-forest);
-  }
-
-  .encore-dark-theme #global-nav-bar :is(input[type="search"], input[role="combobox"]):focus-visible {
-    box-shadow: inset 0 0 0 2px var(--morrow-gold);
-  }
-
-  /* Play/pause is an inverted-light Encore button with its own inner span.
-     Restrict the change to transport controls so other white buttons stay white. */
-  .encore-dark-theme [data-testid="control-button-playpause"]:not(:disabled, [aria-disabled="true"]),
-  .encore-dark-theme [data-testid="control-button-playpause"]:not(:disabled, [aria-disabled="true"])
-      :is(.encore-inverted-light-set, [class*="button-primary__inner"]) {
-    --background-base: var(--morrow-gold);
-    --background-highlight: #DDBD70 !important;
-    --background-press: #DDBD70;
-    --text-base: var(--morrow-forest);
-    --essential-base: var(--morrow-forest);
-    color: var(--morrow-forest);
-  }
-
-  .encore-dark-theme [data-testid="control-button-playpause"]:not(:disabled, [aria-disabled="true"])
-      [class*="button-primary__inner"] {
-    background-color: var(--morrow-gold);
-    border-radius: 50%;
-  }
-
-  .encore-dark-theme [data-testid="control-button-playpause"]:enabled:hover
-      [class*="button-primary__inner"]:not([aria-disabled="true"]) {
-    background-color: #DDBD70;
-  }
-
-  .encore-dark-theme :is([data-testid="now-playing-bar"], [data-testid="desktop-next-now-playing-bar"])
-      .progress-bar {
-    --progress-bar-height: 4px;
-    --fg-color: var(--morrow-gold);
-    --is-active-fg-color: #DDBD70;
-    --bg-color: var(--morrow-teal);
-  }
-
-  .encore-dark-theme [data-testid="control-button-queue"]:is([aria-pressed="true"], [data-active="true"]) {
-    --text-bright-accent: var(--morrow-gold);
-    --essential-bright-accent: var(--morrow-gold);
-    color: var(--morrow-gold);
-  }
-
-  /* Active Now playing rows use a semantic title. Keep the legacy track list
-     fallback and avoid matching accent-coloured action buttons in Next up. */
-  .encore-dark-theme #Desktop_PanelContainer_Id
-      :is([aria-colcount="3"] [id^="traits-list-row-"]:has([data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent),
-          .main-trackList-queuePanelTracklist .main-trackList-trackListRow.main-trackList-active) {
-    --background-highlight: var(--morrow-selection);
-    --text-subdued: #BECBBC;
-    background-color: var(--morrow-selection);
-    color: var(--morrow-ivory);
-    border-radius: 4px;
-  }
-
-  .encore-dark-theme #Desktop_PanelContainer_Id
-      :is([aria-colcount="3"] [id^="traits-list-row-"] [data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent,
-          .main-trackList-queuePanelTracklist .main-trackList-active .main-trackList-rowTitle) {
-    color: var(--morrow-ivory);
-  }
-
-  .encore-dark-theme #Desktop_PanelContainer_Id [aria-colcount="3"] [id^="traits-list-row-"]
-      [data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent::before {
-    content: "";
-    display: inline-block;
-    width: 10px;
-    height: 12px;
-    margin-inline-end: 6px;
-    background: linear-gradient(var(--morrow-gold) 0 0) left center / 2px 50% no-repeat,
-                linear-gradient(var(--morrow-gold) 0 0) center / 2px 100% no-repeat,
-                linear-gradient(var(--morrow-gold) 0 0) right center / 2px 75% no-repeat;
-  }
-
-  .encore-dark-theme :is(#Desktop_PanelContainer_Id, [data-testid="now-playing-bar"],
-      [data-testid="desktop-next-now-playing-bar"]) :is(button, [role="tab"], [role="slider"]):focus-visible {
-    outline: 2px solid var(--morrow-gold);
-    outline-offset: 1px;
-  }
+/* Morrow · Luna Lace · Spotify desktop
+   Overlay for the Spicetify omarchy theme. Leave color.ini to THPM. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+ .encore-dark-theme {
+   --morrow-back: #110E1A;
+   --morrow-ink: #1F1A2F;
+   --morrow-panel: #29213C;
+   --morrow-player: #2B223F;
+   --morrow-active: #483562;
+   --morrow-marker: #FFE2A7;
+   --morrow-title: #FFE2A7;
+   --morrow-artist: #E0CEF9;
+   --morrow-gold: #FFE2A7;
+   --morrow-bright: #FFCB79;
+   --morrow-rail: #715691;
+   --morrow-fill: #FFE2A7;
+   --morrow-line: #58446F;
+   --morrow-focus: #BF9BFF;
+   --morrow-rim: inset 0 0 0 1px #644D83;
+   --morrow-radius: 9px;
+   --morrow-row: inset 3px 0 0 #BF9BFF, inset 0 0 0 1px #8061A9;
+   --morrow-head: radial-gradient(ellipse at 14% -10%, #5D437E 0%, #37274E 38%, #211B33 82%);
+   --morrow-playlist-title: #FFE2A7;
+   --morrow-lace: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iMTg0IiB2aWV3Qm94PSIwIDAgOTYwIDE4NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJNb3Jyb3cgwrcgTHVuYSBMYWNlIMK3IGRpdmlkZXIiPjx0aXRsZT5Nb3Jyb3cgwrcgTHVuYSBMYWNlIMK3IGRpdmlkZXI8L3RpdGxlPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNMTEgOTEgQzE0MSAxMDggMTgzIDQyIDI5MSA2MSBDMTkxIDYwIDE1NCAxMTcgMTEgOTFaIi8+CjxwYXRoIGZpbGw9IiNCRjlCRkYiIGQ9Ik05NDkgOTEgQzgxOSAxMDggNzc3IDQyIDY2OSA2MSBDNzY5IDYwIDgwNiAxMTcgOTQ5IDkxWiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjYgNzQgQzE0OCAxMTggMjE3IDQzIDMxOSA4MyBDMjEwIDUzIDE1MiAxMjkgMjYgNzRaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik05MzQgNzQgQzgxMiAxMTggNzQzIDQzIDY0MSA4MyBDNzUwIDUzIDgwOCAxMjkgOTM0IDc0WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMTE3IDk0IFExNDUgMTA3IDE3NyA4NCBRMTM5IDc5IDExNyA5NFoiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTg0MyA5NCBRODE1IDEwNyA3ODMgODQgUTgyMSA3OSA4NDMgOTRaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTQ1OCA4NiBDNDIzIDM2IDM2MiA4IDI5MiAyMiBDMzA4IDUyIDMzOCA5NSAzODMgOTMgUTQxOSA4OSA0NTggODZaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTUwMiA4NiBDNTM3IDM2IDU5OCA4IDY2OCAyMiBDNjUyIDUyIDYyMiA5NSA1NzcgOTMgUTU0MSA4OSA1MDIgODZaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik0yOTYgMjMgQzM0OSAzMCA0MTMgNDkgNDU2IDg0IEM0MDIgNTMgMzU0IDM3IDI5NiAyM1oiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTY2NCAyMyBDNjExIDMwIDU0NyA0OSA1MDQgODQgQzU1OCA1MyA2MDYgMzcgNjY0IDIzWiIvPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNMzI0IDQ5IEMzNjQgNzkgNDA3IDU5IDQ0OSA4NSBRMzY0IDg1IDMyNCA0OVoiLz4KPHBhdGggZmlsbD0iI0JGOUJGRiIgZD0iTTYzNiA0OSBDNTk2IDc5IDU1MyA1OSA1MTEgODUgUTU5NiA4NSA2MzYgNDlaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik0zNDkgNDcgUTM0OS45IDU0LjY1IDM1NSA1NiBRMzQ5LjkgNTcuMzUgMzQ5IDY1IFEzNDguMSA1Ny4zNSAzNDMgNTYgUTM0OC4xIDU0LjY1IDM0OSA0N1oiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTYxMSA0NyBRNjEwLjEgNTQuNjUgNjA1IDU2IFE2MTAuMSA1Ny4zNSA2MTEgNjUgUTYxMS45IDU3LjM1IDYxNyA1NiBRNjExLjkgNTQuNjUgNjExIDQ3WiIvPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNCRjlCRkYiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGQ9Ik00NTEgOTggQzQxNCA5OSAzODAgMTA2IDM1NiAxMDMgQzM2NSAxMzkgNDEwIDE0NiA0NTEgOThaIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0JGOUJGRiIgc3Ryb2tlLXdpZHRoPSIzLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTUwOSA5OCBDNTQ2IDk5IDU4MCAxMDYgNjA0IDEwMyBDNTk1IDEzOSA1NTAgMTQ2IDUwOSA5OFoiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTQ0NSAxMDEgQzM4MiAxODIgMzIxIDc5IDE2NiAxNDMgQzMwMiA5NyAzODMgMTY0IDQ0NSAxMDFaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik01MTUgMTAxIEM1NzggMTgyIDYzOSA3OSA3OTQgMTQzIEM2NTggOTcgNTc3IDE2NCA1MTUgMTAxWiIvPgo8cGF0aCBmaWxsPSIjQkY5QkZGIiBkPSJNNDI3IDEyMiBDMzcwIDIxMSAyNjAgMTA0IDEyMCAxMzQgQzI2MCA4OSAzNjYgMTk4IDQyNyAxMjJaIi8+CjxwYXRoIGZpbGw9IiNCRjlCRkYiIGQ9Ik01MzMgMTIyIEM1OTAgMjExIDcwMCAxMDQgODQwIDEzNCBDNzAwIDg5IDU5NCAxOTggNTMzIDEyMloiLz4KPHBhdGggZmlsbD0iI0ZGRTJBNyIgZD0iTTE0MC40IDE0OSBDMTQwLjQgMTQyLjg2ODIgMTQ5LjYgMTQyLjg2ODIgMTQ5LjYgMTQ5IEMxNDkuNiAxNTUuMTMxOCAxNDAuNCAxNTUuMTMxOCAxNDAuNCAxNDlaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik04MTkuNiAxNDkgQzgxOS42IDE0Mi44NjgyIDgxMC40IDE0Mi44NjgyIDgxMC40IDE0OSBDODEwLjQgMTU1LjEzMTggODE5LjYgMTU1LjEzMTggODE5LjYgMTQ5WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjQ3IDgyIEwyNjAgODYgTDI0NyA5MCBMMjM0IDg2WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNNzEzIDgyIEw3MDAgODYgTDcxMyA5MCBMNzI2IDg2WiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNMjUzIDMwIFEyNTQuNjggMzcuNiAyNjAgNDAgUTI1NC42OCA0Mi40IDI1MyA1MCBRMjUxLjMyIDQyLjQgMjQ2IDQwIFEyNTEuMzIgMzcuNiAyNTMgMzBaIi8+CjxwYXRoIGZpbGw9IiNGRkUyQTciIGQ9Ik03MDcgMzAgUTcwNS4zMTk5OTk5OTk5OTk5IDM3LjYgNzAwIDQwIFE3MDUuMzE5OTk5OTk5OTk5OSA0Mi40IDcwNyA1MCBRNzA4LjY4MDAwMDAwMDAwMDEgNDIuNCA3MTQgNDAgUTcwOC42ODAwMDAwMDAwMDAxIDM3LjYgNzA3IDMwWiIvPgo8cGF0aCBmaWxsPSIjRkZFMkE3IiBkPSJNNDgwIDQ4IFE0ODUuNSA4MS41Mzk5OTk5OTk5OTk5OSA1MDUgOTEgUTQ4NS41IDEwMC40NjAwMDAwMDAwMDAwMSA0ODAgMTM0IFE0NzQuNSAxMDAuNDYwMDAwMDAwMDAwMDEgNDU1IDkxIFE0NzQuNSA4MS41Mzk5OTk5OTk5OTk5OSA0ODAgNDhaIi8+CjxwYXRoIGZpbGw9IiNEQkMxRkYiIGQ9Ik00ODAgMjUgTDQ4NC42IDMyIEw0ODAgMzkgTDQ3NS40IDMyWiIvPgo8cGF0aCBmaWxsPSIjREJDMUZGIiBkPSJNNDgwIDE0MyBMNDg0LjYgMTUwIEw0ODAgMTU3IEw0NzUuNCAxNTBaIi8+Cjwvc3ZnPgo=");
+   --spice-main: var(--morrow-ink);
+   --spice-card: #392E51;
+   --spice-text: #EDE6F2;
+   --spice-subtext: #C7B9D6;
+   --spice-selected-row: var(--morrow-active);
+   --spice-player: var(--morrow-player);
+   --spice-sidebar: var(--morrow-panel);
+   --spice-button: var(--morrow-gold);
+   --spice-button-active: var(--morrow-bright);
+   --spice-rgb-button: 255,226,167;
+   --spice-rgb-button-active: 255,203,121;
+   --boxsmarchy-panel: var(--morrow-panel);
+   --boxsmarchy-accent: var(--morrow-gold);
+   --boxsmarchy-muted: var(--spice-subtext);
+   --boxsmarchy-selected: var(--morrow-active);
+   --boxsmarchy-line: var(--morrow-line);
+   --boxsmarchy-hover: color-mix(in srgb, var(--spice-card), white 6%);
+   --boxsmarchy-control-line: color-mix(in srgb,var(--morrow-line),white 18%);
+   --text-base: var(--spice-text);
+   --text-subdued: var(--spice-subtext);
+   --essential-subdued: var(--spice-subtext);
+   --text-bright-accent: var(--morrow-gold);
+   --essential-bright-accent: var(--morrow-gold);
+ }
+ .encore-dark-theme .Root.global-nav {
+   --panel-gap: 7px !important;
+   background-color: var(--morrow-back);
+ }
+ .encore-dark-theme :is(#Desktop_LeftSidebar_Id, #Desktop_PanelContainer_Id),
+ .encore-dark-theme :is(
+   [data-testid="now-playing-bar"],[data-testid="desktop-next-now-playing-bar"]){
+   background-color: var(--morrow-panel);
+   --background-base: var(--morrow-panel);
+   --text-bright-accent: var(--morrow-gold);
+   --essential-bright-accent: var(--morrow-gold);
+   --text-subdued: var(--spice-subtext);
+   border-radius: var(--morrow-radius);
+   box-shadow: var(--morrow-rim);
+ }
+ .encore-dark-theme :is([data-testid="now-playing-bar"],[data-testid="desktop-next-now-playing-bar"]){
+   background-color: var(--morrow-player);
+   --background-base: var(--morrow-player);
+ }
+ .encore-dark-theme .main-view-container {
+   background-color: var(--morrow-ink);
+   border-radius: var(--morrow-radius);
+ }
+ /* Newer clients hash the background class. Match the empty color layer
+    before the content wrapper, leaving artwork and video headers alone. */
+ .encore-dark-theme .main-view-container .main-entityHeader-backgroundColor,
+ .encore-dark-theme .main-view-container [data-testid="entity-header"].main-entityHeader-containerNormal
+   > div:first-child:empty:has(~ .main-entityHeader-contentWrapper) {
+   background: var(--morrow-lace) right 18px bottom 12px / min(25%,178px) auto no-repeat,
+               var(--morrow-head) !important;
+ }
+ .encore-dark-theme .main-entityHeader-title { color: var(--morrow-playlist-title); }
+ .encore-dark-theme .main-view-container .main-actionBarBackground-background { background: none !important; }
+ .encore-dark-theme #global-nav-bar :is(input[type="search"],input[role="combobox"]):focus-visible {
+   box-shadow: inset 0 0 0 2px var(--morrow-focus);
+ }
+ .encore-dark-theme [data-testid="control-button-playpause"]:not(:disabled,[aria-disabled="true"]),
+ .encore-dark-theme [data-testid="control-button-playpause"]:not(:disabled,[aria-disabled="true"])
+   :is(.encore-inverted-light-set,[class*="button-primary__inner"]),
+ .encore-dark-theme .main-view-container [data-testid="play-button"]:not(:disabled,[aria-disabled="true"])
+   [class*="button-primary__inner"] {
+   --background-base: var(--morrow-gold);
+   --background-highlight: var(--morrow-bright) !important;
+   --background-press: var(--morrow-bright);
+   --text-base: var(--morrow-ink);
+   --essential-base: var(--morrow-ink);
+   color: var(--morrow-ink);
+ }
+ .encore-dark-theme :is([data-testid="control-button-playpause"],[data-testid="play-button"]):not(:disabled,[aria-disabled="true"]) [class*="button-primary__inner"] {
+   background-color: var(--morrow-gold);
+   color: var(--morrow-ink);
+   border-radius: 50%;
+ }
+ .encore-dark-theme :is([data-testid="control-button-playpause"],[data-testid="play-button"]):enabled:hover:not([aria-disabled="true"]) [class*="button-primary__inner"] {background-color:var(--morrow-bright)}
+ .encore-dark-theme :is([data-testid="now-playing-bar"],[data-testid="desktop-next-now-playing-bar"]) .progress-bar {
+   --fg-color: var(--morrow-fill);
+   --is-active-fg-color: var(--morrow-bright);
+   --bg-color: var(--morrow-rail);
+   --progress-bar-height: 4px;
+ }
+ .encore-dark-theme [data-testid="control-button-queue"]:is([aria-pressed="true"],[data-active="true"]){color:var(--morrow-gold);--text-bright-accent:var(--morrow-gold)}
+ .encore-dark-theme :is(.main-view-container .main-trackList-trackListRow.main-trackList-active,
+     #Desktop_PanelContainer_Id .main-trackList-queuePanelTracklist .main-trackList-trackListRow.main-trackList-active,
+     #Desktop_PanelContainer_Id [aria-colcount="3"] [id^="traits-list-row-"]:has([data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent)) {
+   background-color: var(--morrow-active);
+   color: var(--morrow-title);
+   --background-highlight: var(--morrow-active);
+   --text-subdued: var(--morrow-artist);
+   --text-bright-accent: var(--morrow-title);
+   box-shadow: var(--morrow-row);
+   border-radius: 6px;
+ }
+ .encore-dark-theme :is(.main-trackList-active .main-trackList-rowTitle,
+    #Desktop_PanelContainer_Id [aria-colcount="3"] [id^="traits-list-row-"] [data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent) {color:var(--morrow-title)}
+ .encore-dark-theme #Desktop_PanelContainer_Id [aria-colcount="3"] [id^="traits-list-row-"] [data-encore-id="listRowTitle"].encore-internal-color-text-bright-accent::before {
+   content:"";
+   display:inline-block;
+   width:11px;
+   height:12px;
+   margin-inline-end:6px;
+   background:linear-gradient(var(--morrow-marker) 0 0) left center/2px 55% no-repeat,
+     linear-gradient(var(--morrow-marker) 0 0) center center/2px 100% no-repeat,
+     linear-gradient(var(--morrow-marker) 0 0) right center/2px 75% no-repeat;
+ }
+ .encore-dark-theme :is(#Desktop_PanelContainer_Id,[data-testid="now-playing-bar"],[data-testid="desktop-next-now-playing-bar"])
+ :is(button,[role="slider"],[role="tab"]):focus-visible {outline:2px solid var(--morrow-focus);outline-offset:1px}
 }

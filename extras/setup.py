@@ -252,14 +252,17 @@ def install_files():
 
 
 @contextmanager
-def update_identity():
+def update_integrations():
     # A failed upgrade must not leave a new renderer without its artwork or
     # mix generations of the saver, dock and cursors. Stage next to each target
     # so restoration is a rename even with XDG data on a different filesystem.
     plugins = [CONFIG / "plugins" / ("morrow." + name) for name in ("dock", *CLONES)]
     private = PACKAGES["identity"]
     was_active = (STATE / "morrow-identity.json").is_file()
-    generated = (private, *plugins, *legacy_bar.old_widgets(), DATA / "icons/Morrow")
+    apps = ("terminal", "applications")
+    active = current() == "morrow"
+    generated = (private, *plugins, *legacy_bar.old_widgets(),
+                 *(PACKAGES[name] for name in apps), DATA / "icons/Morrow")
     alias = HOME / ".local/share/icons/Morrow"
     new_alias = not os.path.lexists(alias) and alias != generated[-1]
     with ExitStack() as stack:
@@ -276,6 +279,13 @@ def update_identity():
         try:
             yield
         except BaseException:
+            # Release the new overlays with their own journal format before
+            # restoring the previous hooks. Leave personal profiles in place.
+            changed = [name for name in apps if PACKAGES[name] in saved
+                       and fingerprint(PACKAGES[name]) != fingerprint(saved[PACKAGES[name]])]
+            for name in changed:
+                package(name, "--check", "--remove")
+                run(sys.executable, "-B", EXTRAS / name / "activate.py", "--remove")
             if saved:
                 package("identity", "--check", "--remove")
             if private in saved:
@@ -291,6 +301,9 @@ def update_identity():
                     if path.exists():
                         path.rename(old.with_name("failed"))
                     old.rename(path)
+            if active:
+                for name in changed:
+                    run(sys.executable, "-B", PACKAGES[name] / "activate.py")
             if private in saved:
                 run("omarchy-shell", "shell", "rescanPlugins")
                 if was_active:
@@ -472,7 +485,7 @@ def install(receipt, backup):
     added = []
     had_lock = LOCK.exists()
     try:
-        with prepare_theme(receipt), update_lock(receipt), update_identity():
+        with prepare_theme(receipt), update_lock(receipt), update_integrations():
             with legacy_bar.pause_hooks():
                 select("morrow")
             install_files()
