@@ -39,13 +39,19 @@ for leaf, spec in pairs(expected) do
   a[leaf] = nil
 end
 assert(not next(a) and callbacks["config.reloaded"] and callbacks["hyprland.start"])
-local byMatch = {}
+local byMatch, fullscreen = {}, {}
 for _, rule in ipairs(rules) do
-  byMatch[rule.match.tag or rule.match.class or "fullscreen"] = rule
+  local group = rule.match.fullscreen and fullscreen or byMatch
+  group[rule.match.tag or rule.match.class or "all"] = rule
+  if rule.match.fullscreen and rule.force_rgbx then
+    assert(rule.match.tag == "terminal", "Maximized and fullscreen app popups need their alpha channel")
+  end
 end
-assert(byMatch.terminal.opacity == "1 override 1 override 1 override")
+local solid = "1 override 1 override 1 override"
+assert(byMatch.terminal.opacity == solid and not byMatch.terminal.force_rgbx)
 assert(byMatch["(folio|omawrite)"].opacity == "0.85 override 0.90 override 1 override")
-assert(byMatch.fullscreen.match.fullscreen and byMatch.fullscreen.force_rgbx)
+assert(fullscreen.all.opacity == solid and not fullscreen.all.force_rgbx)
+assert(fullscreen.terminal.force_rgbx)
 
 for _, mode in ipairs({ "window-opaque", "window-glassy" }) do
   local active, windows = profile("morrow", mode, false, true)

@@ -40,7 +40,10 @@ if not toggle("window-opaque") and not toggle("window-glassy") then
     match = { class = "(folio|omawrite)" },
     opacity = "0.85 override 0.90 override 1 override",
   })
-  hl.window_rule({ match = { fullscreen = true }, opacity = solid, force_rgbx = true })
+  -- Maximized windows match fullscreen too. Forcing RGBX also turns transparent
+  -- pixels around native menus and address suggestions black.
+  hl.window_rule({ match = { fullscreen = true }, opacity = solid })
+  hl.window_rule({ match = { tag = "terminal", fullscreen = true }, force_rgbx = true })
 end
 
 -- Never opt back into motion when the compositor or desktop has disabled it.
