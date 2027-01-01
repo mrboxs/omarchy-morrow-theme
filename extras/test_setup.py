@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "e6e40441e78faf0b9255c5c8f7e82209fc7ad241"  # Morrow's initial import
 BASE_THEME = "ff4fab23c8b9c1a1c2fadaba2b5ada98e46f9465"
 PREVIOUS_DESKTOP = "0fa13105b78cb3e59464b34b940e56ea26435691"
+PREVIOUS_MENU = "40db0da7a2c09edb90513067850b6e3e4f55f243"
 
 # Model the theme switch, including the hooks Omarchy calls before returning
 # when OMARCHY_THEME_WAIT=1. Never contact a user's IPC socket or running apps.
@@ -421,6 +422,45 @@ id: numberMarker
         self.call_script("uninstall")
         self.assert_bar_unchanged(original)
         self.assertEqual(personal.read_text(), "mine")
+
+    def test_upgrade_restores_moved_menu_and_keeps_other_panels(self):
+        self.extract_import(PREVIOUS_MENU)
+        original = {"plugins": [{"id": "omarchy.menu", "language": "en"}],
+                    "bar": {"layout": {"left": [{"id": "omarchy.menu"}], "right": []}}}
+        self.shell.write_text(json.dumps(original))
+        self.call_script(self.home / "source/install")
+        menu = self.omarchy / "plugins/morrow.menu"
+        current = json.loads(self.shell.read_bytes())
+        layout = current["bar"]["layout"]
+        button = layout["left"].pop()
+        self.assertEqual(button["id"], "morrow.menu")
+        layout["right"].append({**button, "option": "edited"})
+        self.shell.write_text(json.dumps(current))
+
+        personal = self.put(".config/omarchy/plugins/morrow.menu/notes", "keep")
+        before = self.snapshot()
+        self.assertIn("Preserving", self.call_script("install", success=False))
+        self.assert_snapshot(before)
+        personal.unlink()
+        self.call_script("install")
+        self.assertFalse(list(menu.rglob("BarWidget.qml")))
+        self.assertEqual(json.loads((menu / "manifest.json").read_bytes())["kinds"], ["menu"])
+        current = json.loads(self.shell.read_bytes())
+        self.assertEqual(current["bar"]["layout"]["right"], [{"id": "omarchy.menu", "option": "edited"}])
+        self.assertEqual(current["plugins"][0], original["plugins"][0])
+        self.assertIn({"id": "morrow.menu", "language": "en"}, current["plugins"])
+        self.assertNotIn("morrow.menu", current["cloneSourceRestores"])
+        self.assertNotIn("omarchy.menu", current["disabledPlugins"])
+        saved = json.loads((self.state / "morrow-identity.json").read_bytes())
+        self.assertNotIn("menuButton", saved)
+        self.assertEqual(saved["panels"], ["menu", "notifications", "osd"])
+        self.switch("nord")
+        self.switch("morrow")
+        self.assertEqual(json.loads(self.shell.read_bytes()), current)
+        self.call_script("uninstall", installed=True)
+        original["bar"]["layout"] = {"left": [], "right": [{"id": "omarchy.menu", "option": "edited"}]}
+        self.assertEqual(json.loads(self.shell.read_bytes()), original)
+        self.restored()
 
     def test_upgrade_retires_active_bar(self):
         self.extract_import(PREVIOUS_DESKTOP)

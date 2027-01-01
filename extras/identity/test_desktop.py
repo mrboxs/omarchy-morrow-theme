@@ -52,14 +52,17 @@ class Desktop(unittest.TestCase):
         self.assertEqual(self.config["bar"], before["bar"])
         self.assertEqual(self.config["plugins"][0], before["plugins"][0])
         self.assertEqual(self.saved["panels"], list(settings.CLONES))
+        self.assertEqual(self.config["plugins"][1], before["plugins"][1])
         self.assertIn({"id": "morrow.menu", "settings": {"language": "en"}}, self.config["plugins"])
+        self.assertNotIn("omarchy.menu", self.config["disabledPlugins"])
+        self.assertNotIn("morrow.menu", self.config["cloneSourceRestores"])
         active = deepcopy(self.config)
         settings.activate(self.config, self.plugins, self.saved)
         self.assertEqual(self.config, active)
         self.leave()
         self.assertEqual(self.config, before)
 
-    def test_menu_button_follows_its_slot_and_settings(self):
+    def test_native_menu_button_stays_in_place_and_keeps_edits(self):
         for button in ["omarchy.menu", {"id": "omarchy.menu", "option": "keep"}]:
             with self.subTest(button=button):
                 self.saved = {}
@@ -67,8 +70,8 @@ class Desktop(unittest.TestCase):
                 self.config = {"bar": {"layout": layout}, "plugins": []}
                 self.enter()
                 linked = layout["left"][0]
-                self.assertEqual(linked, "morrow.menu" if isinstance(button, str)
-                                 else {"id": "morrow.menu", "option": "keep"})
+                self.assertEqual(linked, button)
+                self.assertNotIn("menuButton", self.saved)
                 self.assertEqual(layout["left"][1], {"id": "omarchy.workspaces"})
                 layout["right"].append(layout["left"].pop(0))
                 if isinstance(linked, dict):
@@ -93,6 +96,33 @@ class Desktop(unittest.TestCase):
         self.config["bar"]["layout"]["left"].clear()
         self.leave()
         self.assertEqual(self.config["bar"]["layout"]["left"], [])
+
+    def test_old_menu_provider_releases_only_its_own_button(self):
+        for old, expected in [([], []), (["morrow.menu"], ["omarchy.menu"]),
+                              (["omarchy.menu"], ["omarchy.menu"]), (["personal.menu"], ["personal.menu"])]:
+            with self.subTest(old=old):
+                config = {"bar": {"layout": {"right": old}}, "plugins": [{"id": "morrow.menu"}],
+                          "disabledPlugins": ["omarchy.menu", "omarchy.osd"],
+                          "cloneSourceRestores": ["morrow.menu", "morrow.osd"]}
+                saved = {"panels": ["menu", "osd"]}
+                settings.restore_menu_button(config, saved)
+                settings.restore_menu_button(config, saved)
+                self.assertEqual(config["bar"]["layout"]["right"], expected)
+                self.assertEqual(config["plugins"], [{"id": "morrow.menu"}])
+                self.assertEqual(config["disabledPlugins"], ["omarchy.osd"])
+                self.assertEqual(config["cloneSourceRestores"], ["morrow.osd"])
+
+    def test_existing_menu_provider_keeps_its_button(self):
+        self.config["disabledPlugins"] = ["omarchy.menu"]
+        self.config["plugins"].append({"id": "personal.menu"})
+        self.config["cloneSourceRestores"] = ["personal.menu"]
+        self.config["bar"]["layout"]["left"].append({"id": "personal.menu"})
+        before = deepcopy(self.config)
+        self.enter()
+        self.assertNotIn("menu", self.saved["panels"])
+        self.assertEqual(self.config["bar"], before["bar"])
+        self.leave()
+        self.assertEqual(self.config, before)
 
     def test_custom_provider_and_user_changes_survive(self):
         self.config["disabledPlugins"] = ["omarchy.notifications"]
@@ -165,6 +195,12 @@ class Views(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         menu = build.clone("menu", root)
         build.menu(menu)
+        manifest = json.loads((menu / "manifest.json").read_bytes())
+        self.assertEqual(manifest["kinds"], ["menu"])
+        self.assertEqual(manifest["omarchy"]["clonedFrom"], "omarchy.menu")
+        self.assertEqual(manifest["entryPoints"], {"menu": "Menu.qml"})
+        self.assertNotIn("barWidget", manifest)
+        self.assertFalse((menu / "BarWidget.qml").exists())
         apps.build(root / "Apps")
         # The overlay covers the desktop. Only the decorated card is transparent.
         for path, scrim in [(menu / "Menu.qml", "root.scrim"),

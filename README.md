@@ -156,7 +156,7 @@ git -C ~/.config/omarchy/themes/morrow pull --ff-only &&
 
 For a separate source checkout, run `git pull --ff-only && ./install` there. Full remembers which theme to restore on removal. If Morrow is active, setup keeps the selected wallpaper unless the update removed that file.
 
-Upgrading from the old Morrow bar restores your previous bar settings and removes the obsolete widgets and accent hook.
+Full update restores the built-in Omarchy menu button in its current position and keeps Moonlit Arch as the menu panel. A removed button stays off the bar. Upgrading from the old Morrow bar also restores your previous bar settings and removes the obsolete widgets and accent hook.
 
 ## Switch back
 

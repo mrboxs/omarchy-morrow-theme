@@ -338,6 +338,13 @@ def clone(name, tmp):
         sys.exit(f"Unexpected source for {target.name}")
     manifest.setdefault("omarchy", {})["clonedFrom"] = manifest["id"]
     manifest.update(id=target.name, name="Morrow " + name.title())
+    if name == "menu":
+        # The built-in button calls omarchy.menu. The shell routes that
+        # call to this panel without needing a second widget in the bar.
+        manifest["kinds"] = ["menu"]
+        manifest["entryPoints"] = {"menu": manifest["entryPoints"]["menu"]}
+        manifest.pop("barWidget", None)
+        (target / "BarWidget.qml").unlink(missing_ok=True)
     (target / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return target
 

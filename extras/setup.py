@@ -252,6 +252,22 @@ def install_files():
     run("bash", FASTFETCH, "morrow")
 
 
+def restore_plugin_order(before):
+    # Re-enabling the old panels appends them after the lock provider.
+    # Repair order only when every entry and its settings still match.
+    if not before or not SHELL.is_file():
+        return
+    path = SHELL.resolve()
+    raw = path.read_bytes()
+    config = json.loads(raw)
+    for key in ("plugins", "disabledPlugins", "cloneSourceRestores"):
+        old, current = before.get(key), config.get(key)
+        if old and current and old != current and sorted(old, key=str) == sorted(current, key=str):
+            config[key] = old
+    if config != json.loads(raw):
+        save(config, path, raw)
+
+
 @contextmanager
 def update_integrations():
     # A failed upgrade must not leave a new renderer without its artwork or
@@ -260,6 +276,7 @@ def update_integrations():
     plugins = [CONFIG / "plugins" / ("morrow." + name) for name in ("dock", *CLONES)]
     private = PACKAGES["identity"]
     was_active = (STATE / "morrow-identity.json").is_file()
+    previous_shell = json.loads(SHELL.read_bytes()) if was_active and SHELL.is_file() else {}
     apps = ("terminal", "applications")
     active = current() == "morrow"
     motion = PACKAGES["motion"]
@@ -323,6 +340,7 @@ def update_integrations():
                 run("omarchy-shell", "shell", "rescanPlugins")
                 if was_active:
                     run(sys.executable, "-B", private / "activate.py")
+                    restore_plugin_order(previous_shell)
             if new_alias and alias.is_symlink() and alias.readlink() == generated[-1]:
                 alias.unlink()
             raise
