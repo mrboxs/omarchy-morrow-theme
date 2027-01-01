@@ -167,11 +167,11 @@ class Scene:
         return ImageChops.screen(scene, ImageChops.screen(light, reflections))
 
 
-def render():
-    scene = Scene()
-    VIDEO.parent.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=VIDEO.parent) as tmp:
-        candidate = Path(tmp) / VIDEO.name
+def encode(scene, video):
+    """Encode a wallpaper intro and hold its original 4K plate for the handoff."""
+    video.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=video.parent) as tmp:
+        candidate = Path(tmp) / video.name
         # Start the hold on a clean keyframe. The five identical references
         # need no further detail or chroma corrections.
         zones = f"{HOLD},{HOLD},q=10/{HOLD+1},{FRAMES-1},q=32"
@@ -196,7 +196,11 @@ def render():
                     encoder.stdin.write(frame.tobytes())
         if encoder.returncode:
             raise subprocess.CalledProcessError(encoder.returncode, command)
-        candidate.replace(VIDEO)
+        candidate.replace(video)
+
+
+def render():
+    encode(Scene(), VIDEO)
 
 
 if __name__ == "__main__":

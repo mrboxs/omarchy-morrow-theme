@@ -280,7 +280,8 @@ class Setup(unittest.TestCase):
         self.assertEqual(json.loads(self.shell.read_bytes())["bar"], bar)
         self.assertFalse((self.home / "bar-changed").exists())
         self.assertEqual(unlock.read_bytes(), previous)
-        for name in ("backgrounds/intros/00-a-single-shadow.mp4", "extras/motion/intro.py"):
+        for name in ("backgrounds/intros/00-a-single-shadow.mp4", "backgrounds/intros/01-the-black-ribbon.mp4",
+                     "extras/motion/intro.py", "extras/motion/ribbon.py"):
             self.assertEqual((self.theme / name).read_bytes(), (ROOT / name).read_bytes())
         self.call_script("uninstall", installed=True)
         self.restored()

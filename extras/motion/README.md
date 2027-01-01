@@ -1,6 +1,6 @@
 # Morrow · Luna Lace
 
-[Integrations](../README.md) · [Hyprland profile](motion.lua) · [Foot background](foot.py) · [Opening film](../../backgrounds/intros/00-a-single-shadow.mp4)
+[Integrations](../README.md) · [Hyprland profile](motion.lua) · [Foot background](foot.py) · [Wallpaper intros](#wallpaper-intros)
 
 ## Window motion
 
@@ -12,7 +12,7 @@
 | Switch focus | Change the border over 120 ms. Morrow uses amethyst `#BF9BFF` and inactive `rgba(595959aa)` at Omarchy’s default 2 px. |
 | Switch workspaces | Slide horizontally by 6% with a 220 ms crossfade. The wallpaper and bar stay in place. |
 
-The [full installer](../../README.md#2-full-install) includes this profile. For maintenance, run `python3 -B extras/motion/install.py` from a checkout with the Morrow base theme installed. Use `--remove` to remove just the window profile. Both install methods include the opening film with the wallpapers.
+The [full installer](../../README.md#2-full-install) includes this profile. For maintenance, run `python3 -B extras/motion/install.py` from a checkout with the Morrow base theme installed. Use `--remove` to remove just the window profile. Both install methods include the two opening films with the wallpapers.
 
 The installer checks the proposed configuration with `Hyprland --verify-config`, saves a backup under `~/.local/state/omarchy/backups/morrow-motion.*` and adds a marked block to `~/.config/hypr/looknfeel.lua`. In a running session it reloads the configuration and checks for errors. A failed reload restores the previous profile. The checker retries once if Hyprland exits on SIGSEGV before reporting a parsing result.
 
@@ -27,27 +27,46 @@ Open a new Foot window after installing or upgrading. Omarchy can refresh a runn
 - **Opaque and Glassy.** Omarchy controls both modes. Morrow removes its Foot block and leaves the window opacity rules to Omarchy. A personal alpha or alpha mode in the generated theme file takes precedence. The default Foot profile includes that file.
 - **Maximize and fullscreen.** In Transparent mode, compositor opacity returns to 100% while applications retain their own alpha channel for address suggestions and menus. Morrow limits the [Hyprland rule](https://wiki.hypr.land/0.57.0/configuring/core/rules/window-rules/) `force_rgbx` to terminal buffers in these states, the dedicated btop terminal and recognized authentication windows. On return to tiling, ordinary Foot windows recover their background alpha.
 
-## One Shadow
+## Wallpaper intros
 
-Omarchy pairs [A Single Shadow](../../backgrounds/00-a-single-shadow.webp) with its [silent 4K intro](../../backgrounds/intros/00-a-single-shadow.mp4) by directory and filename stem. The eight other stills have no clips. Omarchy Shell and OWE handle playback and return to the WebP. A fresh selection advances to *The Black Ribbon* with `omarchy theme bg next`. A saved selection survives a refresh or theme switch.
+Omarchy looks for a matching filename stem in the wallpaper’s `intros/` subdirectory. Omarchy Shell and OWE play the clip once and return to the WebP. On a fresh profile, `omarchy theme bg next` moves from *A Single Shadow* to *The Black Ribbon*. The remaining seven wallpapers are stills. A saved selection survives a refresh or theme switch.
+
+| Wallpaper | Silent 4K intro | Renderer |
+| --- | --- | --- |
+| [A Single Shadow](../../backgrounds/00-a-single-shadow.webp) | [One Shadow](../../backgrounds/intros/00-a-single-shadow.mp4) | [intro.py](intro.py) |
+| [The Black Ribbon](../../backgrounds/01-the-black-ribbon.webp) | [The Black Ribbon](../../backgrounds/intros/01-the-black-ribbon.mp4) | [ribbon.py](ribbon.py) |
 
 Use `omarchy theme bg intro disable` to show the still immediately, or `omarchy theme bg intro enable` to allow playback again. Omarchy also skips the intro when Hyprland animations are off. The separate [The Third Turn](../lock/dial/third-turn.mp4) scene belongs to Moon Dial.
 
-### Rebuild and check the intro
+### One Shadow
 
-The packaged clip is ready to play. Rebuilding requires Python 3.11+, Pillow with WebP support and FFmpeg with libx264. Run from the repository root. The renderer only reads the shipped master and replaces the MP4 after encoding succeeds.
+Light falls at the dancers’ feet, follows the shadow to the left and traces the luna wing as the hall brightens. The gold reflection reaches the linked hands and the knight’s shoulder before fading.
+
+### The Black Ribbon
+
+The moon and the campfire light the opening frame. A gust bends the flame and carries a single ember past the knight’s glove and gold braid. The two ends of the ribbon lift at different speeds while the knot stays fixed. The ember fades above the knot and the frayed hem falls back against the sleeve.
+
+### Rebuild and check the intros
+
+Both clips ship ready to play. Each renderer reads its own WebP and replaces only the matching MP4 after encoding succeeds. Run either renderer from the repository root with Python 3.11+, Pillow with WebP support and FFmpeg with libx264.
 
 ```sh
 python3 -B extras/motion/intro.py
+python3 -B extras/motion/ribbon.py
+```
+
+Run the checks from the same directory.
+
+```sh
 python3 -B -m unittest discover -s extras/motion -vb
 lua extras/motion/test_profile.lua
 python3 -B extras/test_theme.py -v
 python3 -B extras/test_setup.py -v
 ```
 
-[The renderer](intro.py) keeps the original camera and illustration fixed. The light falls at the dancers’ feet, follows the shadow to the left and traces the luna wing as the hall brightens. The gold reflection reaches the linked hands and the knight’s shoulder before fading. Frames 90–95 at 24 fps use the original RGB pixels. A keyframe begins this final quarter second. The movie uses H.264, limited-range BT.709 and 4:2:0 chroma.
+Both films keep the camera fixed. Frames 90–95 at 24 fps use the original RGB pixels. A keyframe begins this final quarter second. The shared encoder uses H.264, limited-range BT.709 and 4:2:0 chroma.
 
-[The clip tests](test_intro.py) require FFmpeg and FFprobe to check the stream, the moving highlights and the decoded hold. They check all six frame hashes and compare the image and four local regions to the WebP. The encoded frame can differ slightly from the source, especially along fine gold lines. [Theme tests](../test_theme.py) run the packaged Omarchy commands with a temporary home and stubbed desktop IPC. They verify the nine original hashes, the single pairing, intro preferences, saved choices and wraparound.
+[The clip tests](test_intro.py) use FFmpeg and FFprobe to check both streams, the moving highlights, the ribbon’s hem and the decoded holds. For each film they check all six frame hashes and compare the image and four local regions to the WebP. The encoded frame can differ slightly from the source, especially along fine gold lines. [Theme tests](../test_theme.py) run the packaged Omarchy commands with a temporary home and stubbed desktop IPC. They verify the nine original hashes, both intro pairings, intro preferences, saved choices and wraparound.
 
 [Installer tests](../test_setup.py) use a simulated desktop. The upgrade from `4d09449` forces a failure after the new profile loads, checks the restored Foot settings and plugin order, then retries the upgrade and removes the package. The test compares the bar settings and Moon Dial unlock movie with the previous version.
 
@@ -57,12 +76,19 @@ Use a disposable session with separate home, XDG directories, D-Bus, Wayland, co
 
 1. Inspect `hyprctl -j animations` and `hyprctl configerrors`. Open two windows, change focus, switch workspaces and close each window. Check Foot, Neovim and btop in Transparent mode. Toggle Opaque, Glassy and reduced motion, then restore the original settings.
 2. Maximize Chromium beside a tiled editor. Type in the address bar and open a link’s context menu. Inspect text and shadows. Repeat the context menu in fullscreen and both popups after returning to tiling. Check that Foot becomes solid in both enlarged states.
-3. Start OWE and the shell with the first wallpaper selected. Check `owe status` for a successful intro and the return to the shell. Record the final hold through the switch to the still. Compare fixed landmarks and brightness away from the bar and dock. Advance to *The Black Ribbon*.
+3. Start OWE and the shell with the first wallpaper selected. Check `owe status` for a successful intro and the return to the shell. Record the final hold through the switch to the still. Compare fixed landmarks and brightness away from the bar and dock. Advance to *The Black Ribbon* and repeat the playback check. Advance again to confirm *The Northern Watch* opens as a still.
 4. Repeat with intros disabled, animations disabled and a damaged clip in the disposable copy. Check that the WebP remains usable and the next selection succeeds. Switch themes, return and remove Motion to verify the previous settings.
 
 ### Reference measurements
 
-The production render used Python 3.14.10, Pillow 13.0.0 and FFmpeg 9.1. Its six decoded hold frames were identical to one another. Against the original WebP, the BT.709 conversion in the clip test gave a mean absolute RGB error of 0.915 on a 0–255 scale and a PSNR of 45.44 dB. Encoder versions and decoder rounding can affect these figures.
+Each clip’s six decoded hold frames were identical to one another. The BT.709 conversion in the clip test gave the following results against each original WebP. Encoder versions and decoder rounding can affect these figures.
+
+| Intro | Mean absolute RGB error (0–255) | PSNR |
+| --- | ---: | ---: |
+| One Shadow | 0.915 | 45.44 dB |
+| The Black Ribbon | 0.954 | 44.52 dB |
+
+The original *One Shadow* desktop test used Python 3.14.10, Pillow 13.0.0 and FFmpeg 9.1 for the production render.
 
 | Nested output | Handoff samples | Largest mean RGB change between samples | Best alignment |
 | --- | ---: | ---: | --- |

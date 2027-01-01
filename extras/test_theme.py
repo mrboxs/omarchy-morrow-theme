@@ -14,7 +14,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OMARCHY = Path("/usr/share/omarchy")
-INTRO = Path("intros/00-a-single-shadow.mp4")
+INTROS = {
+    "00-a-single-shadow.webp": Path("intros/00-a-single-shadow.mp4"),
+    "01-the-black-ribbon.webp": Path("intros/01-the-black-ribbon.mp4"),
+}
 # Seven Years Earlier, in playback order. No design directory is needed to run the tests.
 STILLS = {
     "00-a-single-shadow.webp": "f3c51baba3e60f2c02d1332acdbbd641d39d4e907c3e4cd301633a600f44aa88",
@@ -97,9 +100,10 @@ class BaseTheme(unittest.TestCase):
         directory = ROOT / "backgrounds"
         self.assertEqual(sorted(p.name for p in directory.iterdir()), [*STILLS, "intros"])
         self.assertFalse((directory / "intros").is_symlink())
-        self.assertEqual(list((directory / "intros").iterdir()), [directory / INTRO])
-        self.assertFalse((directory / INTRO).is_symlink())
-        self.assertTrue((directory / INTRO).is_file())
+        self.assertCountEqual((directory / "intros").iterdir(), [directory / clip for clip in INTROS.values()])
+        for clip in INTROS.values():
+            self.assertFalse((directory / clip).is_symlink())
+            self.assertTrue((directory / clip).is_file())
         for name, digest in STILLS.items():
             with self.subTest(name=name):
                 path = directory / name
@@ -255,14 +259,21 @@ end
             if position:
                 self.command("omarchy", "theme", "bg", "next")
             self.assertEqual(self.link.resolve(strict=True), self.theme / "backgrounds" / name)
-            expected = str(self.theme / "backgrounds" / INTRO) if name == "00-a-single-shadow.webp" else ""
+            expected = str(self.theme / "backgrounds" / INTROS[name]) if name in INTROS else ""
             self.assertEqual(self.command("omarchy-theme-bg-boot-intro", "--resolve-only"), expected)
             self.assertEqual(self.command("omarchy-theme-bg-boot-intro", "--resolve-enabled"), expected)
 
     def test_intro_preferences(self):
-        selected = self.theme / "backgrounds/00-a-single-shadow.webp"
-        clip = self.theme / "backgrounds" / INTRO
-        self.assertEqual(clip.read_bytes(), (ROOT / "backgrounds" / INTRO).read_bytes())
+        self.check_intro_preferences("00-a-single-shadow.webp")
+
+    def test_ribbon_preferences(self):
+        self.command("omarchy", "theme", "bg", "next")
+        self.check_intro_preferences("01-the-black-ribbon.webp")
+
+    def check_intro_preferences(self, name):
+        selected = self.theme / "backgrounds" / name
+        clip = self.theme / "backgrounds" / INTROS[name]
+        self.assertEqual(clip.read_bytes(), (ROOT / "backgrounds" / INTROS[name]).read_bytes())
         flag = self.link.parent.parent / "toggles/background-intros-off"
         flag.parent.mkdir(exist_ok=True)
         flag.touch()

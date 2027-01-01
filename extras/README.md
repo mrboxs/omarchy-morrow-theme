@@ -36,7 +36,7 @@ If setup stops at a conflict, copy your edits outside the managed path. Review t
 | --- | --- |
 | [Desktop identity](identity/README.md) | Cursors, screensaver, menu, app launcher, dock, notifications and OSD |
 | [Terminal and developer experience](terminal/README.md) | Starship, Neovim, [VS Code](#vs-code), Lazygit, btop, tmux, FZF and Herdr |
-| [Luna Lace motion](motion/README.md) | Window animations, Foot transparency, reduced motion and the *One Shadow* intro |
+| [Luna Lace motion](motion/README.md) | Window animations, Foot transparency, reduced motion and the first two wallpaper intros |
 | [Application ecosystem](applications/README.md) | Spotify, Discord, Zen, Chromium, Obsidian, GTK and Qt |
 | [Assets](../assets/README.md) | The Full Story wallpapers, Moon Dial artwork, Luna Wing and cursors |
 

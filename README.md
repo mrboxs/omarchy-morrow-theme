@@ -94,7 +94,9 @@ The [full install](#2-full-install) adds 28 designs at 24, 32 and 48 px for XCur
 
 [The Full Story](assets/README.md#wallpapers) follows the *Seven Years Earlier* sequence. A fresh profile opens with [A Single Shadow](backgrounds/00-a-single-shadow.webp). The next scene takes you back seven years to [The Black Ribbon](backgrounds/01-the-black-ribbon.webp). After [The Second Day](backgrounds/08-the-second-day.webp), the dance begins again.
 
-Only *A Single Shadow* has a [four-second opening film](backgrounds/intros/00-a-single-shadow.mp4). Light runs along a single shadow, catches the fairy’s wings and reaches the knight’s shoulder through their joined hands. The last six frames hold the wallpaper. Use `omarchy theme bg intro disable` to go straight to the still, or `omarchy theme bg intro enable` to restore the film. See [playback and reduced motion](extras/motion/README.md#one-shadow).
+The first two wallpapers open with silent four-second films. In [One Shadow](backgrounds/intros/00-a-single-shadow.mp4), light runs along the dancers’ shadow, catches the fairy’s wings and reaches the knight’s shoulder through their joined hands. In [The Black Ribbon](backgrounds/intros/01-the-black-ribbon.mp4), a gust carries an ember past the knight’s glove. The ribbon lifts, catches the light at the knot and settles against his sleeve.
+
+Both films hold the original wallpaper for the last six frames. Use `omarchy theme bg intro disable` to go straight to the still, or `omarchy theme bg intro enable` to restore playback. See [playback and reduced motion](extras/motion/README.md#wallpaper-intros).
 
 Run `omarchy theme bg next` to advance. Use `omarchy theme refresh` to reload without changing your wallpaper. Selecting the active theme again also advances the sequence. Omarchy remembers your choice when you switch away and return.
 
@@ -107,7 +109,7 @@ Choose one method. Both install Morrow in `~/.config/omarchy/themes/morrow`. Use
 | What you get | [1. Omarchy](#1-omarchy-install) | [2. Full](#2-full-install) |
 | --- | :---: | :---: |
 | Shell and terminal colors, VS Code, btop and Chromium palettes | ✓ | ✓ |
-| Nine 4K wallpapers, the *One Shadow* intro and static ASCII artwork | ✓ | ✓ |
+| Nine 4K wallpapers, two intros and static ASCII artwork | ✓ | ✓ |
 | Moonlit Arch menu and launcher, custom dock, notifications and volume display | — | ✓ |
 | Moon Dial lock screen, Luna Wing animation and 28 cursors | — | ✓ |
 | Fastfetch, window motion, terminal tools and [app integrations](#setup-guides) | — | ✓ |

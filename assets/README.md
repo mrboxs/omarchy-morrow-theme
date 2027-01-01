@@ -1,6 +1,6 @@
 # Morrow assets
 
-The [Omarchy install](../README.md#1-omarchy-install) supplies the [palette](../colors.toml), wallpapers, opening film, Shell colors and static artwork. The [Full install](../README.md#2-full-install) also builds the cursors and activates Moon Dial, the animated Luna Wing screensaver and the Fastfetch profile. Run the checks below from the repository root.
+The [Omarchy install](../README.md#1-omarchy-install) supplies the [palette](../colors.toml), wallpapers, opening films, Shell colors and static artwork. The [Full install](../README.md#2-full-install) also builds the cursors and activates Moon Dial, the animated Luna Wing screensaver and the Fastfetch profile. Run the checks below from the repository root.
 
 ## Updating and keeping personal artwork
 
@@ -67,7 +67,7 @@ With Pillow installed, run `python3 -B extras/identity/test_identity.py -v` to c
 | 8 | 08 | [The Third Turn](../backgrounds/07-the-third-turn.webp) |
 | 9 | 09 | [The Second Day](../backgrounds/08-the-second-day.webp) |
 
-[One Shadow](../backgrounds/intros/00-a-single-shadow.mp4) opens the first wallpaper. The [renderer and verification steps](../extras/motion/README.md#rebuild-and-check-the-intro) use only the bundled WebP. [The Third Turn](../extras/README.md#lock-screen) plays after a successful unlock with Full.
+[One Shadow](../backgrounds/intros/00-a-single-shadow.mp4) opens the first wallpaper and [The Black Ribbon](../backgrounds/intros/01-the-black-ribbon.mp4) opens the second. Each [renderer](../extras/motion/README.md#rebuild-and-check-the-intros) uses its wallpaper as the only artwork. [The Third Turn](../extras/README.md#lock-screen) plays after a successful unlock with Full.
 
 Keep the original WebP files intact. Run `python3 -B extras/test_theme.py -v` to check their names, dimensions and production SHA-256 digests. On Omarchy the same suite checks the first scene, wraparound and saved selections in a temporary profile.
 
