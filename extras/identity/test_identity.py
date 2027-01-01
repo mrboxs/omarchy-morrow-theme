@@ -181,23 +181,28 @@ class Hooks(unittest.TestCase):
         self.assertEqual(self.gtk, "custom")
         self.assertEqual(self.default.read_text(), "[Icon Theme]\nInherits=user\n")
 
-    def test_upgrade_active_menu_button_without_replacing_layout(self):
+    def test_upgrade_adds_menu_to_existing_panels_without_touching_the_bar(self):
         original = {"bar": {"layout": {"left": [{"id": "omarchy.menu"}, {"id": "omarchy.workspaces"}]}},
                     "plugins": []}
         self.shell.write_text(json.dumps(original))
         activate.sync()
-        # The previous release enabled the clone but left the native widget in the bar.
+        for name in ("notifications", "osd"):
+            plugin = activate.CONFIG / f"plugins/morrow.{name}"
+            plugin.mkdir(parents=True)
+            (plugin / "manifest.json").write_text("{}")
+        activate.sync()
+        activate.sync()
         current = json.loads(self.shell.read_text())
+        self.assertEqual(current["bar"], original["bar"])
+        self.assertEqual([p["id"] for p in current["plugins"]],
+                         ["morrow.dock", "morrow.notifications", "morrow.osd"])
+        self.assertNotIn("omarchy.menu", current["disabledPlugins"])
+        menu = activate.CONFIG / "plugins/morrow.menu"
+        menu.mkdir()
+        (menu / "manifest.json").write_text("{}")
+        activate.sync()
+        activate.sync()
         current["plugins"].append({"id": "morrow.menu"})
-        current["disabledPlugins"].append("omarchy.menu")
-        current["cloneSourceRestores"].append("morrow.menu")
-        self.shell.write_text(json.dumps(current))
-        saved = json.loads(activate.SAVED.read_text())
-        saved["panels"] = ["menu"]
-        activate.SAVED.write_text(json.dumps(saved))
-        activate.sync()
-        activate.sync()
-        current["bar"]["layout"]["left"][0]["id"] = "morrow.menu"
         self.assertEqual(json.loads(self.shell.read_text()), current)
         activate.sync(remove=True)
         self.assertEqual(json.loads(self.shell.read_text()), original)

@@ -129,23 +129,16 @@ def sync(request=None, remove=False):
     if request and name != request:
         return  # A later theme selection overtook this hook.
     active = name == "morrow" and not remove
-    saved = json.loads(SAVED.read_text()) if SAVED.exists() else {}
+    previous_state = SAVED.read_bytes() if SAVED.exists() else None
+    saved = json.loads(previous_state) if previous_state else {}
     if not active and not saved:
         return
     # An upgrade can add shell views without changing the original dock or cursor settings.
     resuming = active and bool(saved)
-    add_panels = active and "panels" not in saved and (CONFIG / "plugins/morrow.menu/manifest.json").is_file()
-    # Older installations enabled the menu clone without switching its bar widget.
-    link_button = active and "menu" in saved.get("panels", []) and "menuButton" not in saved
     source = shell_source()
     raw = source.read_bytes()
     config = json.loads(raw)
-    if link_button:
-        desktop.link_menu_button(config, saved)
-    if resuming and not add_panels and not (link_button and saved.get("menuButton")):
-        cursors(saved, True)
-        return
-
+    desktop.restore_menu_button(config, saved)
     if active and not resuming:
         previous = cursor_theme()
         size = os.environ.get("HYPRCURSOR_SIZE") or output("gsettings", "get", SCHEMA, "cursor-size")
@@ -159,11 +152,11 @@ def sync(request=None, remove=False):
             saved["createdShell"] = True
     if not resuming:
         shell_settings(config, saved, active)
-    if add_panels:
+    if active:
         desktop.activate(config, CONFIG / "plugins", saved)
     if shell_source() != source or source.read_bytes() != raw:
         raise RuntimeError("Shell settings changed during setup. Run setup again.")
-    if active:
+    if active and (not previous_state or saved != json.loads(previous_state)):
         write_json(SAVED, saved)
     if config != json.loads(raw) and (active or source == SHELL):
         if (not active and saved.get("createdShell") and not SHELL.is_symlink()
@@ -171,7 +164,8 @@ def sync(request=None, remove=False):
             SHELL.unlink()
         else:
             write_json(SHELL, config)
-    screensaver(saved, active)
+    if not resuming:
+        screensaver(saved, active)
     cursors(saved, active)
     if not active:
         SAVED.unlink()
