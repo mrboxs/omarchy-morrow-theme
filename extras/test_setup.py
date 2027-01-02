@@ -779,6 +779,8 @@ id: numberMarker
         existing = self.home / "Work/.obsidian/snippets"
         existing.mkdir()
         self.call_script("install")
+        for name in ("LICENSE", "assets/CC-BY-4.0.txt", "THIRD_PARTY_NOTICES.md"):
+            self.assertEqual((self.theme / name).read_bytes(), (ROOT / name).read_bytes())
         self.assertTrue((zen / "chrome/morrow-applications.css").is_file())
         self.assertTrue((self.home / "Notes/.obsidian/snippets/morrow-manuscript.css").is_file())
         personal = self.put("Drafts/.obsidian/snippets/own.css", "/* personal */")

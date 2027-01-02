@@ -460,7 +460,8 @@ def prepare_theme(receipt):
         new.mkdir()
         for part in ("assets", "backgrounds", "notifications", "extras"):
             shutil.copytree(ROOT / part, new / part, ignore=shutil.ignore_patterns("__pycache__"))
-        for pattern in ("*.toml", "*.theme", "*.txt", "*.md", "vscode-theme.json", "preview.png", "install", "uninstall"):
+        for pattern in ("*.toml", "*.theme", "*.txt", "*.md", "LICENSE", "vscode-theme.json",
+                        "preview.png", "install", "uninstall"):
             for path in ROOT.glob(pattern):
                 shutil.copy2(path, new)
         receipt["copy"] = fingerprint(new)

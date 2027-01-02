@@ -2,6 +2,25 @@
 
 The [Omarchy install](../README.md#1-omarchy-install) supplies the [palette](../colors.toml), wallpapers, opening films, Shell colors and static artwork. The [Full install](../README.md#2-full-install) also builds the cursors and activates Moon Dial, the animated Luna Wing screensaver and the Fastfetch profile. Run the checks below from the repository root.
 
+## Artwork license
+
+[mrboxs](https://github.com/mrboxs) licenses Morrow’s original artwork under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) ([full text](CC-BY-4.0.txt)). This covers the following work, subject to the [brand exclusions](#brand-identity).
+
+- The nine [wallpapers](#wallpapers), both opening films and the [unlock animation](../extras/lock/dial/third-turn.mp4).
+- [Cursor artwork](cursors/), [notification icons](../notifications/), [desktop illustrations](../extras/identity/desktop/art/), [Moon Dial artwork](../extras/lock/dial/) and Luna Lace ornaments.
+- The [Luna Wing illustration](../screensaver.txt), its animation and *The Winged Oath* (the `oath` entry in [Fastfetch artwork](../extras/fastfetch/artwork.json)).
+- Morrow’s original artwork in the [desktop previews](#desktop-previews) and palette illustrations. Third-party interfaces, logos and icons belong to their respective owners.
+
+You can share and adapt the artwork, including commercially. When sharing it, credit mrboxs, link to the source and license, retain the supplied notices and indicate any changes. For example, if you crop the first wallpaper, you can use this credit.
+
+> [A Single Shadow](https://github.com/mrboxs/omarchy-morrow-theme/blob/main/backgrounds/00-a-single-shadow.webp) © 2026–2027 [mrboxs](https://github.com/mrboxs) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Cropped from the original.
+
+The code that renders the artwork, along with configuration files such as the cursor maps, uses the [MIT License](../LICENSE).
+
+## Brand identity
+
+mrboxs reserves all rights to the Morrow name, logo, wordmark and brand identity. Both licenses exclude the `morrow-*` files in [brand](brand/), the [ASCII logo](../about.txt) and the `turn` entry in [Fastfetch artwork](../extras/fastfetch/artwork.json). The wallpaper and unlock animation titled *The Third Turn* remain under CC BY 4.0.
+
 ## Updating and keeping personal artwork
 
 Keep personal backgrounds in `~/.config/omarchy/backgrounds/morrow/` so they survive updates and removal. Both methods share the theme directory. [Update](../README.md#update) the same way you installed Morrow. Omarchy can replace the entire directory on a fresh install.

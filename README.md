@@ -214,9 +214,17 @@ The [compatibility report](COMPATIBILITY.md) covers installation, upgrades and r
 
 ## Credits and license
 
-Morrow is a theme by [mrboxs](https://github.com/mrboxs) for [Omarchy](https://omarchy.org/). The [asset guide](assets/README.md) covers The Third Turn, the desktop gallery, cursors and wallpaper collection.
+[mrboxs](https://github.com/mrboxs) designed and developed Morrow for [Omarchy](https://omarchy.org/). Morrow builds on [Aurelorn](https://github.com/mrboxs/omarchy-aurelorn-theme) and adapts the One Dark highlighting rules from [Boxsmarchy](https://github.com/mrboxs/omarchy-boxsmarchy-theme) for Neovim and VS Code.
 
-This repository does not specify a license for the code or artwork.
+Thanks to David Heinemeier Hansson and the Omarchy contributors, Neil Jagdish Patel for [Omapager](https://github.com/omacom/omapager), and the [Quickshell](https://quickshell.org/) contributors.
+
+| What you’re using | License |
+| --- | --- |
+| Morrow code, scripts, configuration and documentation | [MIT](LICENSE) |
+| Original wallpapers, animations, cursors and illustrations | [CC BY 4.0](assets/CC-BY-4.0.txt) · [Artwork guide and example credit](assets/README.md#artwork-license) |
+| Morrow logo, wordmark and brand identity | [All rights reserved](assets/README.md#brand-identity) |
+
+Copyright © 2026–2027 mrboxs. See the [third-party notices](THIRD_PARTY_NOTICES.md) for Omarchy, Omapager and Boxsmarchy.
 
 <p align="center">
   <a href="#desktop-showcase">Desktop</a> &nbsp; · &nbsp; <a href="#install">Install</a> &nbsp; · &nbsp; <a href="#setup-guides">Guides</a>
