@@ -273,6 +273,8 @@ ShellRoot {
       show("player-next", "Two"), show("player-previous", "One"),
       show("media", "One"), show("player", "Play/pause"),
       show("media-source", "Radio"), show("player-source", "Browser"),
+      show("media-source", "One - Luna"), show("media-source", "Source"),
+      show("player-source"), show("media-other", "Other"),
       show("volume-muted"), show("touchpad", "Off")
     ]))
     Qt.quit()
@@ -286,7 +288,8 @@ ShellRoot {
             ["Next", "Two - Three - Four"], ["Previous", "One"],
             ["Play"], ["Pause", "One"], ["Next", "Two"], ["Previous", "One"],
             ["Play/pause", "One"], ["Play/pause"],
-            ["native", "Radio"], ["native", "Browser"], ["mute", "45%"], ["native", "Off"],
+            ["Source", "Radio"], ["Source", "Browser"], ["Source", "One - Luna"],
+            ["Source"], ["Source"], ["native", "Other"], ["mute", "45%"], ["native", "Off"],
         ]], log)
 
     @unittest.skipUnless(shutil.which("quickshell") and build.SHELL.is_dir(), "Needs Omarchy and Quickshell")

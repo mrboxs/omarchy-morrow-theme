@@ -4,18 +4,17 @@ import qs.Commons
 Item {
   id: card
   required property var osd
-  // Source switching uses the same prefix but keeps Omarchy's own card.
   readonly property string action: {
-    const match = /^(?:media|player)(?:-(play|pause|next|previous))?$/.exec(osd.iconKey)
+    const match = /^(?:media|player)(?:-(play|pause|next|previous|source))?$/.exec(osd.iconKey)
     return match ? match[1] || "playPause" : ""
   }
   readonly property string label: action ? I18n.t("media." + action) : ""
-  // Omarchy already combines the title and artist, or sends just the action.
-  readonly property string track: action ? osd.message.replace(/\s+/g, " ").trim() : ""
-  readonly property bool hasTrack: track !== "" && track !== label
+  // Omarchy sends track details, the player name or just the action.
+  readonly property string detail: action ? osd.message.replace(/\s+/g, " ").trim() : ""
+  readonly property bool hasDetail: detail !== "" && detail !== label
 
-  width: Math.max(hasTrack ? 420 : 228, Math.ceil(heading.implicitWidth) + 104)
-  height: hasTrack ? 82 : 70
+  width: Math.max(hasDetail ? 420 : 228, Math.ceil(heading.implicitWidth) + 104)
+  height: hasDetail ? 82 : 70
   transformOrigin: Item.Bottom
   scale: Math.min(Style.fontScale, Math.max(1, parent.width - 16) / width)
 
@@ -63,10 +62,10 @@ Item {
       color: "#FFF0D3"
     }
     Text {
-      visible: card.hasTrack
+      visible: card.hasDetail
       width: parent.width
       textFormat: Text.PlainText
-      text: card.track
+      text: card.detail
       horizontalAlignment: Text.AlignLeft
       elide: Text.ElideMiddle
       font.family: "Liberation Sans"
