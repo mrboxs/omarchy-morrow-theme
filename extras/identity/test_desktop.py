@@ -227,7 +227,7 @@ class Views(unittest.TestCase):
         self.assertEqual(theme["scrim-alpha"], 0.5)
 
     @unittest.skipUnless(shutil.which("quickshell") and build.SHELL.is_dir(), "Needs Omarchy and Quickshell")
-    def test_playback_osd(self):
+    def test_status_osd(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         for module in ("Commons", "Ui"):
             (root / module).symlink_to(build.SHELL / module)
@@ -256,14 +256,15 @@ ShellRoot {
     if (cards.length !== 1) return ["visible", cards.length]
     const card = cards[0]
     if (card instanceof LunaOsd) return [card.art, osd.message]
-    if (!(card instanceof LunaPlayback)) return ["native", osd.message]
+    if (!(card instanceof LunaStatus)) return ["native", osd.message]
     if (card.width * card.scale > osd.width) return ["overflow"]
     const column = card.children.find(item => item instanceof Column)
-    return column.children.filter(item => item.visible).map(item =>
+    const labels = column.children.filter(item => item.visible).map(item =>
       item.textFormat === Text.PlainText ? item.text : "unsafe")
+    return card.device ? [card.device, card.deviceOff, ...labels] : labels
   }
   Component.onCompleted: Qt.callLater(function() {
-    console.log("Playback", JSON.stringify([
+    console.log("Status", JSON.stringify([
       show("volume", "", 45),
       show("media-play", "<b>Night</b> - Luna"),
       show("media-pause", "Pause"),
@@ -275,21 +276,30 @@ ShellRoot {
       show("media-source", "Radio"), show("player-source", "Browser"),
       show("media-source", "One - Luna"), show("media-source", "Source"),
       show("player-source"), show("media-other", "Other"),
-      show("volume-muted"), show("touchpad", "Off")
+      show("touchpad", "Touchpad enabled"), show("touchpad", "Touchpad disabled"),
+      show("touch", "Touchscreen enabled"), show("touch", "Touchscreen disabled"),
+      show("touchscreen", "Touchscreen enabled"), show("touchpad", "Off"),
+      show("touchscreen"), show("touch", "<b>Touch</b>"),
+      show("media-play", "One"), show("volume-muted"), show("power", "Off")
     ]))
     Qt.quit()
   })
 }
 """)
         log = self.shell_log(root)
-        rows = [json.loads(line.split("qml: Playback ")[1]) for line in log.splitlines() if "qml: Playback " in line]
+        rows = [json.loads(line.split("qml: Status ")[1]) for line in log.splitlines() if "qml: Status " in line]
         self.assertEqual(rows, [[
             ["volume", "45%"], ["Play", "<b>Night</b> - Luna"], ["Pause"],
             ["Next", "Two - Three - Four"], ["Previous", "One"],
             ["Play"], ["Pause", "One"], ["Next", "Two"], ["Previous", "One"],
             ["Play/pause", "One"], ["Play/pause"],
             ["Source", "Radio"], ["Source", "Browser"], ["Source", "One - Luna"],
-            ["Source"], ["Source"], ["native", "Other"], ["mute", "45%"], ["native", "Off"],
+            ["Source"], ["Source"], ["native", "Other"],
+            ["Touchpad", False, "Touchpad enabled"], ["Touchpad", True, "Touchpad disabled"],
+            ["Touchscreen", False, "Touchscreen enabled"], ["Touchscreen", True, "Touchscreen disabled"],
+            ["Touchscreen", False, "Touchscreen enabled"], ["Touchpad", True, "Off"],
+            ["Touchscreen", False, "Touchscreen"], ["Touchscreen", False, "<b>Touch</b>"],
+            ["Play", "One"], ["mute", "45%"], ["native", "Off"],
         ]], log)
 
     @unittest.skipUnless(shutil.which("quickshell") and build.SHELL.is_dir(), "Needs Omarchy and Quickshell")

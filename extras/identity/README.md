@@ -16,6 +16,7 @@
 | Luna Lace | Check the notification artwork and action buttons. Change the volume and watch the star follow the end of the slider fill. Muting keeps the star in place and the volume visible. |
 | Media playback | Press **Play/Pause**, **Next** or **Previous**. The Luna Lace card shows the action in your Shell language and the track details supplied by the player. If only the action is available, the card shrinks to one line. |
 | Media source | Press **Shift + Play/Pause** to switch players. The Luna Lace **Source** card shows the selected player’s track or, when the title is unavailable, the player’s name. |
+| Touchpad and touchscreen | When you toggle either device, Luna Lace shows Omarchy’s status message in your language. The device icon turns gold when enabled and pink when disabled. |
 
 ## Install
 

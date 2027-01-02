@@ -228,7 +228,7 @@ def menu(target):
 def osd(target):
     assets(target, "LunaOsd.qml", "LunaLevel.qml", "volume.png", "mute.png", "micOn.png",
            "micOff.png", "headphones.png", "brightness.png", "keyboard.png",
-           "LunaPlayback.qml", "toast.png", "medal.png")
+           "LunaStatus.qml", "toast.png", "medal.png")
     view = View(target / "Osd.qml")
     view.change("  property bool opened: false", """  property bool opened: false
   property int lastVolume: 0
@@ -251,10 +251,10 @@ def osd(target):
       anchors.bottomMargin: Style.space(67)
     }
 
-    LunaPlayback {
-      id: playback
+    LunaStatus {
+      id: statusCard
       osd: root
-      visible: root.opened && playback.action !== ""
+      visible: root.opened && statusCard.supported
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
       anchors.bottomMargin: Style.space(67)
@@ -262,7 +262,7 @@ def osd(target):
 
     BorderSurface {
       id: card
-      visible: !root.luna && !playback.action""")
+      visible: !root.luna && !statusCard.supported""")
     view.save()
 
 
