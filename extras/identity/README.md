@@ -14,6 +14,7 @@
 | Moonlit Arch | The menu and launcher open in the center of the screen and dim the desktop behind them. The launcher fits 7 × 4 apps at 9 px, 6 × 4 at 12 px, 6 × 3 at 14 px and 5 × 3 at 20 px. It reserves two lines per name and fits fewer apps on smaller screens. Use **Page Up**, **Page Down**, arrow keys, **Enter** and **Esc**. |
 | Text Size | Change **Text Size** in Omarchy from 9 to 20 px. The menu, launcher, notifications, OSD and lock screen follow the setting. The launcher adjusts the number of apps per page and keeps the selected app in view. Reset to **12 px** for the default size. |
 | Luna Lace | Check the notification artwork and action buttons. Change the volume and watch the star follow the end of the slider fill. Muting keeps the star in place and the volume visible. |
+| Media playback | Press **Play/Pause**, **Next** or **Previous**. The Luna Lace card shows the action in your Shell language and the track details supplied by the player. If only the action is available, the card shrinks to one line. Switching media sources keeps Omarchy’s standard display. |
 
 ## Install
 

@@ -110,7 +110,7 @@ Choose one method. Both install Morrow in `~/.config/omarchy/themes/morrow`. Use
 | --- | :---: | :---: |
 | Shell and terminal colors, VS Code, btop and Chromium palettes | ✓ | ✓ |
 | Nine 4K wallpapers, two intros and static ASCII artwork | ✓ | ✓ |
-| Moonlit Arch menu and launcher, custom dock, notifications and volume display | — | ✓ |
+| Moonlit Arch menu and launcher, custom dock, notifications, volume and media playback displays | — | ✓ |
 | Moon Dial lock screen, Luna Wing animation and 28 cursors | — | ✓ |
 | Fastfetch, window motion, terminal tools and [app integrations](#setup-guides) | — | ✓ |
 

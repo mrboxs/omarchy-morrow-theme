@@ -161,6 +161,15 @@ class Desktop(unittest.TestCase):
 
 
 class Views(unittest.TestCase):
+    def shell_log(self, root):
+        env = dict(HOME=str(root), XDG_RUNTIME_DIR=str(root), PATH=os.environ["PATH"],
+                   OMARCHY_PATH=str(build.SHELL.parent), QT_QPA_PLATFORM="offscreen")
+        result = subprocess.run(["quickshell", "-n", "-p", root, "--no-color"], env=env,
+                                capture_output=True, text=True, timeout=10)
+        log = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, log)
+        return log
+
     def test_updated_import_changes_the_entry_url(self):
         def entry(label_size):
             root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -216,6 +225,69 @@ class Views(unittest.TestCase):
                 self.assertIn("opacity: root.dragging ? 0 : 1", backdrop)
         theme = tomllib.loads((ROOT / "shell.menu.toml").read_text())["menu"]
         self.assertEqual(theme["scrim-alpha"], 0.5)
+
+    @unittest.skipUnless(shutil.which("quickshell") and build.SHELL.is_dir(), "Needs Omarchy and Quickshell")
+    def test_playback_osd(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for module in ("Commons", "Ui"):
+            (root / module).symlink_to(build.SHELL / module)
+        target = build.clone("osd", root)
+        build.osd(target)
+        for name in ("toast.png", "medal.png"):
+            self.assertTrue((target / name).is_file())
+        # Feed successive IPC payloads to one OSD, without a compositor or an audio server.
+        view = build.View(target / "Osd.qml")
+        view.change("    var port = audioSink ? PulseAudio.ports[audioSink] : PulseAudio.defaultPort",
+                    "    var port = null")
+        view.section("  OverlayWindow {", "    LunaOsd {", """  readonly property alias surface: panel
+  Item {
+    id: panel
+    anchors.fill: parent
+""")
+        view.save()
+        (root / "shell.qml").write_text("""import QtQuick
+import Quickshell
+import "morrow.osd"
+ShellRoot {
+  Osd { id: osd; width: 360; height: 640 }
+  function show(icon, message, value) {
+    osd.open(JSON.stringify({icon, message, value}))
+    const cards = osd.surface.children.filter(item => item.visible)
+    if (cards.length !== 1) return ["visible", cards.length]
+    const card = cards[0]
+    if (card instanceof LunaOsd) return [card.art, osd.message]
+    if (!(card instanceof LunaPlayback)) return ["native", osd.message]
+    if (card.width * card.scale > osd.width) return ["overflow"]
+    const column = card.children.find(item => item instanceof Column)
+    return column.children.filter(item => item.visible).map(item =>
+      item.textFormat === Text.PlainText ? item.text : "unsafe")
+  }
+  Component.onCompleted: Qt.callLater(function() {
+    console.log("Playback", JSON.stringify([
+      show("volume", "", 45),
+      show("media-play", "<b>Night</b> - Luna"),
+      show("media-pause", "Pause"),
+      show("media-next", "Two - Three - Four"),
+      show("media-previous", "One"),
+      show("player-play"), show("player-pause", "One"),
+      show("player-next", "Two"), show("player-previous", "One"),
+      show("media", "One"), show("player", "Play/pause"),
+      show("media-source", "Radio"), show("player-source", "Browser"),
+      show("volume-muted"), show("touchpad", "Off")
+    ]))
+    Qt.quit()
+  })
+}
+""")
+        log = self.shell_log(root)
+        rows = [json.loads(line.split("qml: Playback ")[1]) for line in log.splitlines() if "qml: Playback " in line]
+        self.assertEqual(rows, [[
+            ["volume", "45%"], ["Play", "<b>Night</b> - Luna"], ["Pause"],
+            ["Next", "Two - Three - Four"], ["Previous", "One"],
+            ["Play"], ["Pause", "One"], ["Next", "Two"], ["Previous", "One"],
+            ["Play/pause", "One"], ["Play/pause"],
+            ["native", "Radio"], ["native", "Browser"], ["mute", "45%"], ["native", "Off"],
+        ]], log)
 
     @unittest.skipUnless(shutil.which("quickshell") and build.SHELL.is_dir(), "Needs Omarchy and Quickshell")
     def test_live_text_size(self):
@@ -297,11 +369,7 @@ ShellRoot {
   }
 }
 """)
-        env = dict(HOME=str(root), XDG_RUNTIME_DIR=str(root), PATH=os.environ["PATH"],
-                   QT_QPA_PLATFORM="offscreen")
-        result = subprocess.run(["quickshell", "-n", "-p", root, "--no-color"], env=env,
-                                capture_output=True, text=True, timeout=10)
-        log = result.stdout + result.stderr
+        log = self.shell_log(root)
         screens = [json.loads(line.split("qml: Layout ")[1]) for line in log.splitlines() if "qml: Layout " in line]
         self.assertEqual(len(screens), 2, log)
         for screen in screens:
