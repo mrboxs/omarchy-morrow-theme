@@ -250,8 +250,8 @@ import Quickshell
 import "morrow.osd"
 ShellRoot {
   Osd { id: osd; width: 360; height: 640 }
-  function show(icon, message, value) {
-    osd.open(JSON.stringify({icon, message, value}))
+  function show(icon, message, value, duration) {
+    osd.open(JSON.stringify({icon, message, value, duration}))
     const cards = osd.surface.children.filter(item => item.visible)
     if (cards.length !== 1) return ["visible", cards.length]
     const card = cards[0]
@@ -261,6 +261,11 @@ ShellRoot {
     const column = card.children.find(item => item instanceof Column)
     const labels = column.children.filter(item => item.visible).map(item =>
       item.textFormat === Text.PlainText ? item.text : "unsafe")
+    if (duration === 0) {
+      if (osd.duration !== 0) return ["timed"]
+      osd.close()
+      if (card.visible) return ["still open"]
+    }
     return card.device ? [card.device, card.deviceOff, ...labels] : labels
   }
   Component.onCompleted: Qt.callLater(function() {
@@ -280,7 +285,10 @@ ShellRoot {
       show("touch", "Touchscreen enabled"), show("touch", "Touchscreen disabled"),
       show("touchscreen", "Touchscreen enabled"), show("touchpad", "Off"),
       show("touchscreen"), show("touch", "<b>Touch</b>"),
-      show("media-play", "One"), show("volume-muted"), show("power", "Off")
+      show("reboot", "Rebooting", undefined, 0), show("reboot", "Rebooting to BIOS"),
+      show("shutdown", "Mematikan", undefined, 0), show("logout", "Logging out", undefined, 0),
+      show("restart"), show("poweroff"), show("power", "Off"), show("sign-out"), show("leave"),
+      show("suspend", "Sleep"), show("media-play", "One"), show("volume-muted")
     ]))
     Qt.quit()
   })
@@ -299,7 +307,9 @@ ShellRoot {
             ["Touchscreen", False, "Touchscreen enabled"], ["Touchscreen", True, "Touchscreen disabled"],
             ["Touchscreen", False, "Touchscreen enabled"], ["Touchpad", True, "Off"],
             ["Touchscreen", False, "Touchscreen"], ["Touchscreen", False, "<b>Touch</b>"],
-            ["Play", "One"], ["mute", "45%"], ["native", "Off"],
+            ["Rebooting"], ["Rebooting to BIOS"], ["Mematikan"], ["Logging out"],
+            ["Rebooting"], ["Shutting down"], ["Off"], ["Logging out"], ["Logging out"],
+            ["native", "Sleep"], ["Play", "One"], ["mute", "45%"],
         ]], log)
 
     @unittest.skipUnless(shutil.which("quickshell") and build.SHELL.is_dir(), "Needs Omarchy and Quickshell")
