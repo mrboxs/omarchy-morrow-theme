@@ -250,8 +250,8 @@ import Quickshell
 import "morrow.osd"
 ShellRoot {
   Osd { id: osd; width: 360; height: 640 }
-  function show(icon, message, value, duration) {
-    osd.open(JSON.stringify({icon, message, value, duration}))
+  function show(icon, message, value, duration, max, progressText) {
+    osd.open(JSON.stringify({icon, message, value, duration, max, progressText}))
     const cards = osd.surface.children.filter(item => item.visible)
     if (cards.length !== 1) return ["visible", cards.length]
     const card = cards[0]
@@ -259,8 +259,16 @@ ShellRoot {
     if (!(card instanceof LunaStatus)) return ["native", osd.message]
     if (card.width * card.scale > osd.width) return ["overflow"]
     const column = card.children.find(item => item instanceof Column)
-    const labels = column.children.filter(item => item.visible).map(item =>
+    const labels = column.children.filter(item => item.visible && item instanceof Text).map(item =>
       item.textFormat === Text.PlainText ? item.text : "unsafe")
+    if (!card.mediaAction && !card.device && !card.session) {
+      const medal = card.children.find(item => item instanceof Image)
+      const glyph = medal.children.find(item => item instanceof Text)
+      if (!column.visible && medal.x * 2 + medal.width !== card.width) return ["off center"]
+      labels.unshift(glyph.textFormat === Text.PlainText ? glyph.text : "unsafe")
+      const track = column.children.find(item => item instanceof LunaLevel)
+      if (track.visible) labels.push(track.fraction)
+    }
     if (duration === 0) {
       if (osd.duration !== 0) return ["timed"]
       osd.close()
@@ -288,7 +296,11 @@ ShellRoot {
       show("reboot", "Rebooting", undefined, 0), show("reboot", "Rebooting to BIOS"),
       show("shutdown", "Mematikan", undefined, 0), show("logout", "Logging out", undefined, 0),
       show("restart"), show("poweroff"), show("power", "Off"), show("sign-out"), show("leave"),
-      show("suspend", "Sleep"), show("media-play", "One"), show("volume-muted")
+      show("suspend", "Sleep"), show("custom-icon"), show("󰍉"),
+      show(undefined, "  <b>Halo</b>\\n Morrow  "), show("", "A".repeat(240)),
+      show("󱓞", "Launching Files…"), show("volume-high", "Speakers"), show("volume-muted", "USB"),
+      show("󰇚", "", 65), show("󰇚", "", 3, 0, 5, "3 / 5"), show("", "", 0),
+      show("", "Ready", 65), show("media-play", "One"), show("volume-muted")
     ]))
     Qt.quit()
   })
@@ -302,14 +314,18 @@ ShellRoot {
             ["Play"], ["Pause", "One"], ["Next", "Two"], ["Previous", "One"],
             ["Play/pause", "One"], ["Play/pause"],
             ["Source", "Radio"], ["Source", "Browser"], ["Source", "One - Luna"],
-            ["Source"], ["Source"], ["native", "Other"],
+            ["Source"], ["Source"], ["✦", "Other"],
             ["Touchpad", False, "Touchpad enabled"], ["Touchpad", True, "Touchpad disabled"],
             ["Touchscreen", False, "Touchscreen enabled"], ["Touchscreen", True, "Touchscreen disabled"],
             ["Touchscreen", False, "Touchscreen enabled"], ["Touchpad", True, "Off"],
             ["Touchscreen", False, "Touchscreen"], ["Touchscreen", False, "<b>Touch</b>"],
             ["Rebooting"], ["Rebooting to BIOS"], ["Mematikan"], ["Logging out"],
             ["Rebooting"], ["Shutting down"], ["Off"], ["Logging out"], ["Logging out"],
-            ["native", "Sleep"], ["Play", "One"], ["mute", "45%"],
+            ["✦", "Sleep"], ["✦", "custom-icon"], ["󰍉"],
+            ["✦", "<b>Halo</b> Morrow"], ["✦", "A" * 240],
+            ["󱓞", "Launching Files…"], ["", "Speakers"], ["", "USB"],
+            ["󰇚", "65%", 0.65], ["󰇚", "3 / 5", 0.6], ["✦", "0%", 0],
+            ["✦", "Ready"], ["Play", "One"], ["mute", "45%"],
         ]], log)
 
     @unittest.skipUnless(shutil.which("quickshell") and build.SHELL.is_dir(), "Needs Omarchy and Quickshell")

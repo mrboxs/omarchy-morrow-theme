@@ -20,15 +20,20 @@ Item {
       return { key: "system.loggingOut", fallback: "Logging out", color: "#DBC1FF" }
     return null
   }
-  readonly property bool supported: mediaAction !== "" || device !== "" || session !== null
-  readonly property string message: supported ? osd.message.replace(/\s+/g, " ").trim() : ""
+  // Omarchy supplies a speaker when the icon is omitted and echoes unknown
+  // icon names verbatim. Only put a single glyph inside the medal.
+  readonly property string symbol: osd.iconKey ? osd.icon.replace(/\s+/g, " ").trim() : ""
+  readonly property bool hasGlyph: /^.[\uFE0E\uFE0F]?$/u.test(symbol)
+  readonly property string message: osd.message.replace(/\s+/g, " ").trim()
   readonly property string label: {
     if (mediaAction) return I18n.t("media." + mediaAction)
     // The reboot icon also carries the more specific reboot-to-firmware message.
     if (session && !message) return I18n.parseCatalog(cli.text())[session.key] || session.fallback
-    return message || device
+    return message || device || (hasGlyph ? "" : symbol)
   }
   readonly property bool hasDetail: mediaAction !== "" && message !== "" && message !== label
+  readonly property bool progress: osd.hasProgress && !mediaAction && !device && !session
+  readonly property bool iconOnly: !label && !progress
 
   // The toggle sends a translated CLI message and the same icon for both states.
   FileView {
@@ -45,8 +50,9 @@ Item {
   }
   readonly property color accent: session ? session.color : deviceOff ? "#FFB1BF" : "#FFE2A7"
 
-  width: Math.min(512, Math.max(hasDetail ? 420 : 228, Math.ceil(heading.implicitWidth) + 104))
-  height: hasDetail ? 82 : 70
+  readonly property int minimumWidth: hasDetail ? 420 : progress ? 362 : 228
+  width: iconOnly ? 144 : Math.min(512, Math.max(minimumWidth, Math.ceil(heading.implicitWidth) + 104))
+  height: hasDetail ? 82 : progress ? 78 : 70
   transformOrigin: Item.Bottom
   scale: Math.min(Style.fontScale, Math.max(1, parent.width - 16) / width)
 
@@ -57,7 +63,7 @@ Item {
   }
   Image {
     anchors.left: parent.left
-    anchors.leftMargin: 14
+    anchors.leftMargin: card.iconOnly ? (card.width - width) / 2 : 14
     anchors.verticalCenter: parent.verticalCenter
     anchors.verticalCenterOffset: 5
     source: "medal.png"
@@ -65,7 +71,7 @@ Item {
       id: glyph
       anchors.centerIn: parent
       textFormat: Text.PlainText
-      text: card.supported ? card.osd.icon : ""
+      text: card.hasGlyph ? card.symbol : "✦"
       transform: Scale {
         origin.x: glyph.width / 2
         xScale: I18n.rightToLeft && (card.mediaAction === "next" || card.mediaAction === "previous") ? -1 : 1
@@ -76,6 +82,7 @@ Item {
     }
   }
   Column {
+    visible: !card.iconOnly
     anchors.left: parent.left
     anchors.leftMargin: 78
     anchors.right: parent.right
@@ -87,12 +94,13 @@ Item {
       width: parent.width
       textFormat: Text.PlainText
       text: card.label
-      horizontalAlignment: Text.AlignLeft
+      horizontalAlignment: card.progress ? Text.AlignHCenter : Text.AlignLeft
       elide: Text.ElideMiddle
-      font.family: "Liberation Serif"
-      font.pixelSize: 22
-      font.italic: true
-      color: card.session || card.deviceOff ? card.accent : "#FFF0D3"
+      font.family: card.progress ? "monospace" : "Liberation Serif"
+      font.pixelSize: card.progress ? 15 : 22
+      font.bold: card.progress
+      font.italic: !card.progress
+      color: card.session || card.deviceOff || card.progress ? card.accent : "#FFF0D3"
     }
     Text {
       visible: card.hasDetail
@@ -104,6 +112,14 @@ Item {
       font.family: "Liberation Sans"
       font.pixelSize: 16
       color: "#FFE2A7"
+    }
+    LunaLevel {
+      visible: card.progress
+      width: parent.width
+      ticks: true
+      level: card.osd.value / Math.max(1, card.osd.maxValue)
+      animate: visible && card.osd.opened
+      rotation: I18n.rightToLeft ? 180 : 0
     }
   }
 }

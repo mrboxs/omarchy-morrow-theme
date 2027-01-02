@@ -18,6 +18,7 @@
 | Media source | Press **Shift + Play/Pause** to switch players. The Luna Lace **Source** card shows the selected player’s track or, when the title is unavailable, the player’s name. |
 | Touchpad and touchscreen | When you toggle either device, Luna Lace shows Omarchy’s status message in your language. The device icon turns gold when enabled and pink when disabled. |
 | Reboot, shutdown and logout | Preview the gold, pink and lavender cards with `omarchy osd -i reboot`, `omarchy osd -i shutdown` and `omarchy osd -i logout`. These previews leave your session running. During an actual exit, Omarchy shows the card after two seconds only if its full-screen cover is absent. |
+| Other OSD messages | Run `omarchy osd -m "Hello"` to see the gold star that Luna Lace uses when no icon is supplied. App launches and audio output changes keep their own icons. Preview download progress with `omarchy osd -i '󰇚' -p 65`. |
 
 ## Install
 

@@ -232,7 +232,7 @@ def osd(target):
     view = View(target / "Osd.qml")
     view.change("  property bool opened: false", """  property bool opened: false
   property int lastVolume: 0
-  readonly property bool luna: /^(mic|microphone)(-off|-muted)?$/.test(iconKey) ||
+  readonly property bool meterOrMic: /^(mic|microphone)(-off|-muted)?$/.test(iconKey) ||
     (hasProgress && /^(volume(-.*)?|mute|muted|display|brightness|keyboard)$/.test(iconKey))""")
     view.change("    iconKey = next.iconKey", """    if (/^(volume(-.*)?|mute|muted)$/.test(next.iconKey)) {
       if (next.hasProgress) lastVolume = next.value
@@ -243,8 +243,12 @@ def osd(target):
       }
     }
     iconKey = next.iconKey""")
-    view.change("    BorderSurface {\n      id: card", """    LunaOsd {
-      visible: root.luna && root.opened
+    # Both cards use their own measurements. Keep Omarchy's model, IPC, timer
+    # and click-through surface, without measuring a third, hidden card.
+    view.section("  readonly property bool mediaOsd:", "  function iconFor(", "")
+    view.section("  TextMetrics {\n    id: messageMetrics", "  ShellIpc {", "")
+    view.section("    BorderSurface {\n      id: card", "\n  }\n}", """    LunaOsd {
+      visible: root.opened && root.meterOrMic
       osd: root
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
@@ -252,17 +256,12 @@ def osd(target):
     }
 
     LunaStatus {
-      id: statusCard
       osd: root
-      visible: root.opened && statusCard.supported
+      visible: root.opened && !root.meterOrMic
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
       anchors.bottomMargin: Style.space(67)
-    }
-
-    BorderSurface {
-      id: card
-      visible: !root.luna && !statusCard.supported""")
+    }""")
     view.save()
 
 
